@@ -1,0 +1,106 @@
+# Pinned source datasets for the alert corpus.
+#
+# Every file is fetched from ONE fixed Git commit, never from "master", so the corpus can be
+# rebuilt byte-for-byte years from now. Checksums are recorded in data/manifest-raw.json.
+#
+# Fetch with:  python -m corpus fetch
+
+[source]
+name = "OTRF Security-Datasets"
+repo = "OTRF/Security-Datasets"
+commit = "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87"   # last commit on master, 2023-09-20
+license = "MIT"
+homepage = "https://github.com/OTRF/Security-Datasets"
+
+# One entry per dataset. `technique` is copied from the dataset's own metadata file.
+# Only the Host (Windows event log) archive is used; network captures are out of scope.
+
+[[dataset]]
+id = "SDWIN-190319023812"
+title = "Empire Userland Registry Run Keys"
+technique = "T1547.001"
+host_file = "datasets/atomic/windows/persistence/host/empire_persistence_registry_modification_run_keys_standard_user.zip"
+
+[[dataset]]
+id = "SDWIN-190319024742"
+title = "Empire Userland Scheduled Tasks"
+technique = "T1053.005"
+host_file = "datasets/atomic/windows/persistence/host/empire_schtasks_creation_standard_user.zip"
+
+[[dataset]]
+id = "SDWIN-190518202151"
+title = "Empire Mimikatz LogonPasswords"
+technique = "T1003.001"
+host_file = "datasets/atomic/windows/credential_access/host/empire_mimikatz_logonpasswords.zip"
+
+[[dataset]]
+id = "SDWIN-190518210652"
+title = "Empire Invoke PsExec"
+technique = "T1021"
+host_file = "datasets/atomic/windows/lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip"
+
+[[dataset]]
+id = "SDWIN-200721232741"
+title = "Empire Regsvr32 Execution"
+technique = "T1218.010"
+host_file = "datasets/atomic/windows/defense_evasion/host/empire_launcher_sct_regsvr32.zip"
+
+[[dataset]]
+id = "SDWIN-201018195009"
+title = "Lsass Memory Dump via Comsvcs.dll"
+technique = "T1003.001"
+host_file = "datasets/atomic/windows/credential_access/host/psh_lsass_memory_dump_comsvcs.zip"
+
+[[dataset]]
+id = "SDWIN-201019002900"
+title = "SAM Copy via Esentutl VSS"
+technique = "T1003.002"
+host_file = "datasets/atomic/windows/credential_access/host/cmd_sam_copy_esentutl.zip"
+
+[[dataset]]
+id = "SDWIN-201022025808"
+title = "Mshta VBScript Execute PowerShell"
+technique = "T1218.005"
+host_file = "datasets/atomic/windows/defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip"
+
+[[dataset]]
+id = "SDWIN-201023023651"
+title = "Bitsadmin Download Malicious File"
+technique = "T1197"
+host_file = "datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip"
+
+[[dataset]]
+id = "SDWIN-200904032946"
+title = "Invoke BypassUAC FodHelper"
+technique = "T1548.002"
+host_file = "datasets/atomic/windows/privilege_escalation/host/empire_uac_shellapi_fodhelper.zip"
+
+[[dataset]]
+id = "SDWIN-201021001911"
+title = "Netsh Open FW Proxy Ports"
+technique = "T1562.004"
+host_file = "datasets/atomic/windows/defense_evasion/host/cmd_netsh_fw_mod_open_ports.zip"
+
+[[dataset]]
+id = "SDWIN-200921001437"
+title = "Empire Invoke WMI"
+technique = "T1047"
+host_file = "datasets/atomic/windows/lateral_movement/host/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod.zip"
+
+[[dataset]]
+id = "SDWIN-191027223020"
+title = "Covenant ShellCmd InstallUtil"
+technique = "T1218.004"
+host_file = "datasets/atomic/windows/defense_evasion/host/covenant_installutil.zip"
+
+[[dataset]]
+id = "SDWIN-230718151900"
+title = "Dumping NTDS.dit using NTDSutil"
+technique = "T1003.003"
+host_file = "datasets/atomic/windows/credential_access/host/cmd_dumping_ntds_dit_file_ntdsutil.zip"
+
+[[dataset]]
+id = "SDWIN-190319020147"
+title = "Empire Net Local Administrators Group"
+technique = "T1069.001"
+host_file = "datasets/atomic/windows/discovery/host/empire_shell_net_localgroup_administrators.zip"

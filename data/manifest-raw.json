@@ -1,0 +1,369 @@
+{
+  "datasets": {
+    "SDWIN-190319020147": {
+      "archive": {
+        "bytes": 107970,
+        "path": "data/raw/SDWIN-190319020147/empire_shell_net_localgroup_administrators.zip",
+        "sha256": "7331af9e09f7cb457e7b5a44494e4b2612a810ae50254c6a2d996914d66fe663",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/discovery/host/empire_shell_net_localgroup_administrators.zip"
+      },
+      "members": [
+        {
+          "bytes": 2426321,
+          "events": 884,
+          "name": "empire_shell_net_localgroup_administrators_2020-09-21191843.json",
+          "sha256": "ec94dae13d66fbc80cae2226497fad0187b01b1c5a7222346e1c650b91e82129"
+        }
+      ],
+      "metadata": {
+        "bytes": 2103,
+        "path": "data/metadata/SDWIN-190319020147.yaml",
+        "sha256": "5ddf25477a9947f7a615249ed565e7f6f8f800ce5e7b699d273eead247a8a04c",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-190319020147.yaml"
+      },
+      "technique": "T1069.001",
+      "title": "Empire Net Local Administrators Group"
+    },
+    "SDWIN-190319023812": {
+      "archive": {
+        "bytes": 3550216,
+        "path": "data/raw/SDWIN-190319023812/empire_persistence_registry_modification_run_keys_standard_user.zip",
+        "sha256": "2965f791bcaf5e6ccfc4059985e81fd7e67ec87f17855b6c383edd1b03a19c36",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/persistence/host/empire_persistence_registry_modification_run_keys_standard_user.zip"
+      },
+      "members": [
+        {
+          "bytes": 80321735,
+          "events": 40569,
+          "name": "empire_persistence_registry_modification_run_keys_standard_user_2020-09-04030609.json",
+          "sha256": "9a781f7c44c2f625c6eb66f673261d7820a7c8d662dc9c91668acd50e51b9725"
+        }
+      ],
+      "metadata": {
+        "bytes": 8434,
+        "path": "data/metadata/SDWIN-190319023812.yaml",
+        "sha256": "3e6ccb71dff81e4a0c267d58ab9ab989634fdd9a2ca86a4c18c8a6c422f5c9ae",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-190319023812.yaml"
+      },
+      "technique": "T1547.001",
+      "title": "Empire Userland Registry Run Keys"
+    },
+    "SDWIN-190319024742": {
+      "archive": {
+        "bytes": 263732,
+        "path": "data/raw/SDWIN-190319024742/empire_schtasks_creation_standard_user.zip",
+        "sha256": "b073a18420c90394cd2b6ad7589c78d90eba32dc155ed04b12ac824a8fc591b4",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/persistence/host/empire_schtasks_creation_standard_user.zip"
+      },
+      "members": [
+        {
+          "bytes": 5105815,
+          "events": 1297,
+          "name": "empire_schtasks_creation_standard_user_2020-09-21031526.json",
+          "sha256": "6ba0e877d1e0757ddd7dbe9edc7abc885fa92f9ee01fe8fdfa2f16241eeaff0f"
+        }
+      ],
+      "metadata": {
+        "bytes": 6944,
+        "path": "data/metadata/SDWIN-190319024742.yaml",
+        "sha256": "565926240158ba33ef6687497dcb1270a37cb77c6a64e336b55aba4fc6a9cfa7",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-190319024742.yaml"
+      },
+      "technique": "T1053.005",
+      "title": "Empire Userland Scheduled Tasks"
+    },
+    "SDWIN-190518202151": {
+      "archive": {
+        "bytes": 716749,
+        "path": "data/raw/SDWIN-190518202151/empire_mimikatz_logonpasswords.zip",
+        "sha256": "bb4c057b62d781be5426e011872ba1a15070c07afbb24848a14458f4b22b06fb",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/credential_access/host/empire_mimikatz_logonpasswords.zip"
+      },
+      "members": [
+        {
+          "bytes": 43478765,
+          "events": 6026,
+          "name": "empire_mimikatz_logonpasswords_2020-08-07103224.json",
+          "sha256": "eee28c885baa43b564ee1c123aecf0d2a5e456b5e2ff756a83180bd92e8c4ba8"
+        }
+      ],
+      "metadata": {
+        "bytes": 16355,
+        "path": "data/metadata/SDWIN-190518202151.yaml",
+        "sha256": "1530efc89ef4a509cda4ac70bf804894b793432fd84faa332a6eb0c5f77dba8f",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-190518202151.yaml"
+      },
+      "technique": "T1003.001",
+      "title": "Empire Mimikatz LogonPasswords"
+    },
+    "SDWIN-190518210652": {
+      "archive": {
+        "bytes": 656179,
+        "path": "data/raw/SDWIN-190518210652/empire_psexec_dcerpc_tcp_svcctl.zip",
+        "sha256": "8f40e7fc86bbbf31ebd50b3ba537cf0f4378392ae3e74de84bee00aeb0de1fa5",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/lateral_movement/host/empire_psexec_dcerpc_tcp_svcctl.zip"
+      },
+      "members": [
+        {
+          "bytes": 12650959,
+          "events": 4348,
+          "name": "empire_psexec_dcerpc_tcp_svcctl_2020-09-20121608.json",
+          "sha256": "968c4b699f7239d106577b2b8e206edfaf812f193a60e663966258af67a56acc"
+        }
+      ],
+      "metadata": {
+        "bytes": 7524,
+        "path": "data/metadata/SDWIN-190518210652.yaml",
+        "sha256": "27d3c027f54d3fd8501f6565a8aa8d418e2a0762ae975c5edd27daff9e627da7",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-190518210652.yaml"
+      },
+      "technique": "T1021",
+      "title": "Empire Invoke PsExec"
+    },
+    "SDWIN-191027223020": {
+      "archive": {
+        "bytes": 111142,
+        "path": "data/raw/SDWIN-191027223020/covenant_installutil.zip",
+        "sha256": "9be5698bd46e2869b34d0a6ef712725d1e611eb32d87d2d29f37c9e34872fabe",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/covenant_installutil.zip"
+      },
+      "members": [
+        {
+          "bytes": 2502483,
+          "events": 1730,
+          "name": "covenant_installutil_2020-09-19211702.json",
+          "sha256": "dbd0f57bb39e12affde7bcc210673158c954b1945523f22a550e338475a8388c"
+        }
+      ],
+      "metadata": {
+        "bytes": 1200,
+        "path": "data/metadata/SDWIN-191027223020.yaml",
+        "sha256": "8362bf75fcf30c4fffbd4a821f93c307d6d217434039defad9ff00940ed112a9",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-191027223020.yaml"
+      },
+      "technique": "T1218.004",
+      "title": "Covenant ShellCmd InstallUtil"
+    },
+    "SDWIN-200721232741": {
+      "archive": {
+        "bytes": 310095,
+        "path": "data/raw/SDWIN-200721232741/empire_launcher_sct_regsvr32.zip",
+        "sha256": "abeb5c52c75286386e5eb999d7423d738a624191f4a95fb62694b471a10b2dab",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/empire_launcher_sct_regsvr32.zip"
+      },
+      "members": [
+        {
+          "bytes": 5349638,
+          "events": 2390,
+          "name": "empire_launcher_sct_regsvr32_2020-07-21232741.json",
+          "sha256": "8b619d07ad79713ae96234344c4ba9618eae7119c360ee008b5e0c2cfe4954d7"
+        }
+      ],
+      "metadata": {
+        "bytes": 4253,
+        "path": "data/metadata/SDWIN-200721232741.yaml",
+        "sha256": "127fd981d0f6328291b4eb58baa80d37f51817ec1d1658c69dae1c7fd10681ae",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-200721232741.yaml"
+      },
+      "technique": "T1218.010",
+      "title": "Empire Regsvr32 Execution"
+    },
+    "SDWIN-200904032946": {
+      "archive": {
+        "bytes": 712457,
+        "path": "data/raw/SDWIN-200904032946/empire_uac_shellapi_fodhelper.zip",
+        "sha256": "b8cc7aae826f5e4aea3ea47b2b6db69b062c39201de8de9621d5081622d3c504",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/privilege_escalation/host/empire_uac_shellapi_fodhelper.zip"
+      },
+      "members": [
+        {
+          "bytes": 12633800,
+          "events": 4139,
+          "name": "empire_uac_shellapi_fodhelper_2020-09-04032946.json",
+          "sha256": "437b0cd3b4f34371d0dd2395b419e4ad9e61cadffc81ec5d70a5e82f112cdf52"
+        }
+      ],
+      "metadata": {
+        "bytes": 6416,
+        "path": "data/metadata/SDWIN-200904032946.yaml",
+        "sha256": "c58c34fdc8a361e1a2e5e15e7f8a2d836d113b80c498aa7d38b40a2839d484d9",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-200904032946.yaml"
+      },
+      "technique": "T1548.002",
+      "title": "Invoke BypassUAC FodHelper"
+    },
+    "SDWIN-200921001437": {
+      "archive": {
+        "bytes": 675407,
+        "path": "data/raw/SDWIN-200921001437/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod.zip",
+        "sha256": "96f1dbd9c5b077c8951b6e1f43b7fe01a2620c649889262481f15139a1746d88",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/lateral_movement/host/empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod.zip"
+      },
+      "members": [
+        {
+          "bytes": 14321138,
+          "events": 6383,
+          "name": "empire_wmi_dcerpc_wmi_IWbemServices_ExecMethod_2020-09-21001437.json",
+          "sha256": "b796a97fac2b94e03cce777b88960d227c1ae5e4ce4824f2f1540b28ff3479f3"
+        }
+      ],
+      "metadata": {
+        "bytes": 7903,
+        "path": "data/metadata/SDWIN-200921001437.yaml",
+        "sha256": "e049ff3062a6f0a1a92df4310c0ebc392edaa32dc4923a033e6c648b5192dd2a",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-200921001437.yaml"
+      },
+      "technique": "T1047",
+      "title": "Empire Invoke WMI"
+    },
+    "SDWIN-201018195009": {
+      "archive": {
+        "bytes": 17957,
+        "path": "data/raw/SDWIN-201018195009/psh_lsass_memory_dump_comsvcs.zip",
+        "sha256": "0af9e920220d746432f0972be83ad057629695540aecd68c15869d190786e1ae",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/credential_access/host/psh_lsass_memory_dump_comsvcs.zip"
+      },
+      "members": [
+        {
+          "bytes": 286839,
+          "events": 184,
+          "name": "psh_lsass_memory_dump_comsvcs_2020-10-18T19500924.json",
+          "sha256": "264d9048698e79bb7dbca12a770edd9ed947ea8a518965af747ed64e57f176e5"
+        }
+      ],
+      "metadata": {
+        "bytes": 1460,
+        "path": "data/metadata/SDWIN-201018195009.yaml",
+        "sha256": "8bdae73ea97738b5cfd5303dc0d78fa292a9db713d3a4bee141fe1565c9a1550",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-201018195009.yaml"
+      },
+      "technique": "T1003.001",
+      "title": "Lsass Memory Dump via Comsvcs.dll"
+    },
+    "SDWIN-201019002900": {
+      "archive": {
+        "bytes": 40653,
+        "path": "data/raw/SDWIN-201019002900/cmd_sam_copy_esentutl.zip",
+        "sha256": "f7a71135778aeff605abcb88a14a076f0814ab5cb136d07103bdf13c45551b64",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/credential_access/host/cmd_sam_copy_esentutl.zip"
+      },
+      "members": [
+        {
+          "bytes": 1238943,
+          "events": 915,
+          "name": "cmd_sam_copy_esentutl_2020-10-1900290001.json",
+          "sha256": "5adfa103d6af4f1320fdbb4ddeffc56b548cb1e717c0621ec7c50d21686182c7"
+        }
+      ],
+      "metadata": {
+        "bytes": 2105,
+        "path": "data/metadata/SDWIN-201019002900.yaml",
+        "sha256": "04f4085fe5b12238e9fdee68f54b310950596339aeef068156ed9aadfbfc11d2",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-201019002900.yaml"
+      },
+      "technique": "T1003.002",
+      "title": "SAM Copy via Esentutl VSS"
+    },
+    "SDWIN-201021001911": {
+      "archive": {
+        "bytes": 97711,
+        "path": "data/raw/SDWIN-201021001911/cmd_netsh_fw_mod_open_ports.zip",
+        "sha256": "3d887b38c6a92892f950029f40114fe4598a798ad20453671dbe3d111b9ce4a2",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_netsh_fw_mod_open_ports.zip"
+      },
+      "members": [
+        {
+          "bytes": 3094265,
+          "events": 2366,
+          "name": "cmd_netsh_fw_mod_open_ports_2020-10-2100191105.json",
+          "sha256": "73456392a2de0f3d0bf61373c78ba512b3ea26718cf2c0fe0e3318b3e348389b"
+        }
+      ],
+      "metadata": {
+        "bytes": 1297,
+        "path": "data/metadata/SDWIN-201021001911.yaml",
+        "sha256": "824c7bc24b8fe24a3765ba9c2911e3aa537538affd1f440f45002a1eefdc17eb",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-201021001911.yaml"
+      },
+      "technique": "T1562.004",
+      "title": "Netsh Open FW Proxy Ports"
+    },
+    "SDWIN-201022025808": {
+      "archive": {
+        "bytes": 88544,
+        "path": "data/raw/SDWIN-201022025808/cmd_mshta_vbscript_execute_psh.zip",
+        "sha256": "f5f700bc986bbe73edcc209754b28a3e0ad38c56877f7fc5ed6fd04bc036d9f4",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_mshta_vbscript_execute_psh.zip"
+      },
+      "members": [
+        {
+          "bytes": 1673900,
+          "events": 1127,
+          "name": "cmd_mshta_vbscript_execute_psh_2020-10-2202580804.json",
+          "sha256": "25aa24b5f631f19ac23f64db116c23e632295fb5f59040e966fa47e7758b2a32"
+        }
+      ],
+      "metadata": {
+        "bytes": 1290,
+        "path": "data/metadata/SDWIN-201022025808.yaml",
+        "sha256": "24e22d6aff8c1586c2c12f90cfe0a950b6449e2eaf6cfc8b47974d8fa888b9e7",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-201022025808.yaml"
+      },
+      "technique": "T1218.005",
+      "title": "Mshta VBScript Execute PowerShell"
+    },
+    "SDWIN-201023023651": {
+      "archive": {
+        "bytes": 51563,
+        "path": "data/raw/SDWIN-201023023651/cmd_bitsadmin_download_psh_script.zip",
+        "sha256": "8fb7bc9f3d82f672dc39a55e50006137aa540c4a9860acdcc5d08a4fd609b594",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/defense_evasion/host/cmd_bitsadmin_download_psh_script.zip"
+      },
+      "members": [
+        {
+          "bytes": 698602,
+          "events": 424,
+          "name": "cmd_bitsadmin_download_psh_script_2020-10-2302365189.json",
+          "sha256": "6df7ba6cdb38189b39d9b7b090c12a49eea5fce71679f7027b683365e16c1118"
+        }
+      ],
+      "metadata": {
+        "bytes": 1391,
+        "path": "data/metadata/SDWIN-201023023651.yaml",
+        "sha256": "dfbd2247bd2b898be68e07415e52fab53741b0d1b8e7f9959c55cc91a5e6fa41",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-201023023651.yaml"
+      },
+      "technique": "T1197",
+      "title": "Bitsadmin Download Malicious File"
+    },
+    "SDWIN-230718151900": {
+      "archive": {
+        "bytes": 472024,
+        "path": "data/raw/SDWIN-230718151900/cmd_dumping_ntds_dit_file_ntdsutil.zip",
+        "sha256": "4633882ab1e9eadd156b29a89a5a6e24b680ead1b11ee259fdbe0d19ddbf77cf",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/windows/credential_access/host/cmd_dumping_ntds_dit_file_ntdsutil.zip"
+      },
+      "members": [
+        {
+          "bytes": 22433240,
+          "events": 11184,
+          "name": "cmd_dumping_ntds_dit_file_ntdsutil.json",
+          "sha256": "2efe04d297dece4b018744c2d581a517337f28d4dae2c5fa2507df34a443ee6e"
+        }
+      ],
+      "metadata": {
+        "bytes": 2798,
+        "path": "data/metadata/SDWIN-230718151900.yaml",
+        "sha256": "230d6112bdf6a364b688f57f8aaa58c2721c666a4cc01e762d9e12e8a02e752e",
+        "url": "https://raw.githubusercontent.com/OTRF/Security-Datasets/d9d40ef123d2c87d5d3df28c96bcab4f0faccc87/datasets/atomic/_metadata/SDWIN-230718151900.yaml"
+      },
+      "technique": "T1003.003",
+      "title": "Dumping NTDS.dit using NTDSutil"
+    }
+  },
+  "source": {
+    "commit": "d9d40ef123d2c87d5d3df28c96bcab4f0faccc87",
+    "license": "MIT",
+    "repo": "OTRF/Security-Datasets"
+  }
+}
