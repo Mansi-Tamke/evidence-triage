@@ -1,0 +1,20 @@
+# Pinned Sigma detection rules used to turn raw events into alerts.
+#
+# Rules come from ONE fixed SigmaHQ release asset. Its SHA-256 is recorded in
+# data/manifest-rules.json on first download and must match on every later run.
+#
+# Fetch and select with:  python -m corpus rules
+
+[release]
+name = "SigmaHQ rules"
+tag = "r2026-07-01"
+asset = "sigma_all_rules.zip"
+url = "https://github.com/SigmaHQ/sigma/releases/download/r2026-07-01/sigma_all_rules.zip"
+license = "Detection Rule License (DRL) 1.1"
+homepage = "https://github.com/SigmaHQ/sigma"
+
+# Selection policy. Chosen on detection-engineering grounds, never tuned to detection results.
+[selection]
+path_prefix = "rules/windows/"      # Windows host rules only; the datasets are Windows event logs
+statuses = ["stable", "test"]       # experimental, deprecated and unsupported rules are excluded
+min_level = "medium"                # stated explicitly: the release asset itself ships only medium, high and critical rules

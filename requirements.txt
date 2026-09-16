@@ -1,2 +1,8 @@
 pydantic>=2.12,<3
 pytest>=8.4
+
+# Sigma rule engine: pinned exactly, because a different version can convert a rule differently
+pysigma==1.5.0
+pysigma-backend-sqlite==1.2.4
+pysigma-pipeline-sysmon==2.0.0
+pysigma-pipeline-windows==2.0.0

@@ -5,8 +5,6 @@ from __future__ import annotations
 import argparse
 import sys
 
-from corpus import check, fetch
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -21,11 +19,22 @@ def main(argv: list[str] | None = None) -> int:
     p_fetch.add_argument("--offline", action="store_true",
                          help="verify files already on disk against the manifest; no network access")
 
+    p_rules = sub.add_parser("rules", help="download pinned Sigma rules, verify, apply selection policy")
+    p_rules.add_argument("--offline", action="store_true",
+                         help="use the rule asset already on disk; no network access")
+
     args = parser.parse_args(argv)
+
+    # Imports happen per command, so `check` still works before the Sigma packages are installed.
     if args.command == "check":
+        from corpus import check
         return check.run()
     if args.command == "fetch":
+        from corpus import fetch
         return fetch.run(offline=args.offline)
+    if args.command == "rules":
+        from corpus import rules
+        return rules.run(offline=args.offline)
     parser.error(f"unknown command: {args.command}")
     return 2
 
