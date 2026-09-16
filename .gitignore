@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environment
+.venv/
+
+# Secrets and local settings
+.env
+.vscode/
+
+# Raw downloaded datasets: large, re-downloadable, checksummed in a manifest instead
+data/raw/*
+!data/raw/.gitkeep
