@@ -20,6 +20,7 @@ def raw_event(**fields) -> dict:
         "EventID": "1",
         "Hostname": "WKST-01",
         "Image": "C:\\Temp\\evil.exe",
+        "CommandLine": "C:\\Temp\\evil.exe -run",
         "User": "SHIRE\\frodo",
         "Message": "A process has been created ...",
         "SourceModuleName": "eventlog",
@@ -69,6 +70,16 @@ def test_collector_fields_and_message_are_removed():
     view = normalise.event_view(raw_event())
     assert "SourceModuleName" not in view and "Message" not in view
     assert view["Image"] == "C:\\Temp\\evil.exe"
+
+
+def test_message_is_kept_when_the_event_has_no_other_content():
+    # PowerShell and some Security events put everything in the rendered Message. Dropping it
+    # there would leave the alert with nothing a human or a model could judge.
+    powershell = {"@timestamp": "2020-10-18T19:50:09.000Z", "Channel": "Microsoft-Windows-PowerShell/Operational",
+                  "EventID": "4103", "Hostname": "WKST-01", "AccountName": "frodo",
+                  "Message": "CommandInvocation(Where-Object): \"Where-Object\"..."}
+    view = normalise.event_view(powershell)
+    assert view["Message"].startswith("CommandInvocation")
 
 
 def test_placeholder_and_empty_values_are_dropped():

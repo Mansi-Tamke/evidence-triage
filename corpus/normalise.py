@@ -16,7 +16,8 @@ Declared policy (set before the corpus was built, not tuned to results):
   - every dropped detection is counted in the summary, so the sampling is auditable;
   - transport and collector fields (NOISE_FIELDS) are removed from the event view: they describe
     the log pipeline, not the activity, and would only distract a human or a model;
-  - Message is dropped because it is a rendered restatement of the structured fields;
+  - Message is dropped where the event has structured content fields (Sysmon), and KEPT where it
+    does not (PowerShell and some Security events), because there it is the only content;
   - long values are truncated at MAX_VALUE_CHARS with a visible marker.
 
 Output: data/alerts/real.jsonl plus data/alerts/normalisation-summary.json
@@ -51,6 +52,12 @@ NOISE_FIELDS = frozenset({
     "OpcodeValue", "RecordNumber", "Severity", "SeverityValue", "SourceModuleName",
     "SourceModuleType", "ThreadID", "Version", "host", "port", "tags",
 })
+# Fields that carry what actually happened. Sysmon events have them; PowerShell and some Security
+# events do not, and keep their content in the rendered Message instead - so for those, and only
+# those, Message is kept. Dropping it there would leave an alert with nothing to judge.
+CONTENT_FIELDS = ("CommandLine", "ScriptBlockText", "Payload", "ContextInfo", "TargetObject",
+                  "TargetFilename", "ImageLoaded", "SourceImage", "TargetImage", "CallTrace",
+                  "ObjectName", "Details", "ServiceFileName", "IpAddress")
 TIMESTAMP_FIELDS = ("@timestamp", "UtcTime", "TimeCreated", "EventTime")
 HOST_FIELDS = ("Hostname", "ComputerName")
 USER_FIELDS = ("User", "SubjectUserName", "AccountName", "TargetUserName")
@@ -76,8 +83,9 @@ def parse_timestamp(event: dict) -> tuple[datetime, str]:
 def event_view(event: dict) -> dict[str, str]:
     """The analyst-visible fields: activity only, no collector plumbing."""
     view: dict[str, str] = {}
+    keeps_message = not any(str(event.get(field, "")).strip() for field in CONTENT_FIELDS)
     for key in sorted(event):
-        if key in NOISE_FIELDS:
+        if key in NOISE_FIELDS and not (key == "Message" and keeps_message):
             continue
         value = event[key]
         if value in (None, "", "-"):
