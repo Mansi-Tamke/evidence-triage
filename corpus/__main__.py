@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("propose", help="propose ground-truth labels under protocol rule R1")
 
+    sub.add_parser("merge", help="merge labellers into one ground truth and score agreement")
+
     sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
 
     p_review = sub.add_parser("review", help="interactive label review, one alert at a time")
@@ -58,6 +60,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "propose":
         from corpus import labelling
         return labelling.run()
+    if args.command == "merge":
+        from corpus import merge
+        return merge.run()
     if args.command == "lookalike":
         from corpus import lookalike
         return lookalike.run()

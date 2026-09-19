@@ -1,0 +1,36 @@
+{
+  "agreement": {
+    "agreed": 0,
+    "alerts_judged_by_two_labellers": 0,
+    "cohens_kappa": null,
+    "disagreed": 0,
+    "kappa_note": "kappa needs both labellers and at least two label values among the shared alerts",
+    "kappa_target": 0.8,
+    "raw_agreement": null
+  },
+  "coverage": {
+    "lookalike_alerts": 8,
+    "lookalike_labelled": 8,
+    "real_alerts": 150,
+    "real_labelled": 56,
+    "real_unlabelled": 94
+  },
+  "disagreements": [],
+  "labellers": {
+    "lookalike": 8,
+    "mansi": 56
+  },
+  "settled": {
+    "by_label": {
+      "benign": 8,
+      "malicious": 56
+    },
+    "by_source": {
+      "dataset_metadata": 55,
+      "lookalike_template": 8,
+      "manual_review": 1
+    },
+    "total": 64
+  },
+  "suspect_rationales": []
+}
