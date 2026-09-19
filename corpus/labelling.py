@@ -39,9 +39,20 @@ SUMMARY_PATH = PROJECT_ROOT / "data" / "alerts" / "label-proposals-summary.json"
 COMMAND_FIELDS = ("CommandLine", "Image", "ParentCommandLine", "ParentImage", "TargetObject",
                   "TargetFilename", "Details", "ScriptBlockText", "Payload", "ContextInfo",
                   "ImageLoaded", "SourceImage", "TargetImage", "ObjectName")
-# Fields shown to the human reviewer for a needs_review alert.
-REVIEW_FIELDS = ("CommandLine", "Image", "ParentImage", "ParentCommandLine", "TargetObject",
-                 "TargetFilename", "ImageLoaded", "IntegrityLevel", "LogonId", "Details")
+# Fields shown to the human reviewer, in this order. PowerShell and Security-log alerts keep
+# their content in different fields from process-creation alerts, so the list spans all of them.
+REVIEW_FIELDS = ("CommandLine", "Image", "ParentImage", "ParentCommandLine", "ScriptBlockText",
+                 "Payload", "ContextInfo", "HostApplication", "TargetObject", "TargetFilename",
+                 "ImageLoaded", "SourceImage", "TargetImage", "GrantedAccess", "CallTrace",
+                 "ServiceName", "ServiceFileName", "ObjectName", "SubjectUserName",
+                 "TargetUserName", "IntegrityLevel", "LogonId", "Details", "Path", "Data")
+# Housekeeping fields that identify the log source rather than the activity. They are never
+# evidence on their own, so they only appear if nothing else is available.
+CONTEXT_ONLY_FIELDS = ("Channel", "EventID", "@timestamp", "EventTime", "UtcTime", "Hostname",
+                       "AccountType", "EventType", "Task", "Category", "SourceName", "ProviderGuid",
+                       "ProcessGuid", "ParentProcessGuid", "LogonGuid", "RecordNumber")
+MIN_EVIDENCE_FIELDS = 2
+MAX_EVIDENCE_FIELDS = 14
 TOKEN_PATTERN = re.compile(r"[A-Za-z0-9_\-.\\/:]{4,}")
 # Words that appear in almost any Windows command line. Matching one of these proves nothing,
 # so they never count as evidence that the alert is the documented attack step.
@@ -138,6 +149,21 @@ def technique_signal(alert: dict, metadata: dict) -> tuple[list[str], list[str]]
     return sorted(shared), []
 
 
+def evidence_fields(alert: dict) -> dict[str, str]:
+    """The fields a reviewer needs. Never returns an empty set while the event has any content:
+    if none of the preferred fields are present, whatever the event does carry is shown instead."""
+    event = alert["event"]
+    chosen = {field: event[field] for field in REVIEW_FIELDS if event.get(field)}
+    if len(chosen) < MIN_EVIDENCE_FIELDS:
+        for field in sorted(event):
+            if len(chosen) >= MAX_EVIDENCE_FIELDS:
+                break
+            if field in chosen or field in CONTEXT_ONLY_FIELDS:
+                continue
+            chosen[field] = event[field]
+    return chosen
+
+
 def propose_one(alert: dict, metadata: dict) -> dict:
     shared, near = technique_signal(alert, metadata)
     binaries, arguments = command_signal(alert, metadata)
@@ -152,8 +178,7 @@ def propose_one(alert: dict, metadata: dict) -> dict:
         "host": alert["host"],
         "user": alert["user"],
         "timestamp": alert["timestamp"],
-        "evidence_fields": {field: alert["event"][field] for field in REVIEW_FIELDS
-                            if alert["event"].get(field)},
+        "evidence_fields": evidence_fields(alert),
         "signals": {"technique_match": shared,
                     "technique_near_match": near,
                     "command_executables": binaries,

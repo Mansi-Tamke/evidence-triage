@@ -105,8 +105,8 @@ def test_a_proposal_can_be_overridden_by_the_human(workspace):
 
 def test_unknown_rule_and_short_rationale_are_refused_until_corrected(workspace):
     said: list[str] = []
-    # "R9" is not a protocol rule; "short" is not a rationale. Each refusal re-asks from the top.
-    answers = ["m", "R9", "R3", "short", "R3", "rundll32 dumped lsass memory to a temp file", ""]
+    # "R9" is not a protocol rule; "short" is not a rationale. Each refusal re-asks that question.
+    answers = ["m", "R9", "R3", "short", "rundll32 dumped lsass memory to a temp file", ""]
     review.review([proposal()], "mansi", "all", None,
                   ask=scripted(answers), say=said.append, now=NOW)
     assert any("not one of" in line for line in said)
@@ -122,6 +122,29 @@ def test_a_bad_technique_id_is_refused_and_nothing_is_written(workspace):
                   ask=scripted(answers), say=said.append, now=NOW)
     assert any("rejected" in line for line in said)
     assert labels_of(workspace) == []
+
+def test_enter_at_the_rule_prompt_goes_back_to_the_keys(workspace):
+    # Pressing Enter to back out, then choosing benign properly.
+    answers = ["b", "", "b", "R4", "signed backup agent writing to its own log folder"]
+    review.review([proposal()], "mansi", "all", None, ask=scripted(answers),
+                  say=lambda *_: None, now=NOW)
+    assert labels_of(workspace)[0]["label"] == "benign"
+
+
+def test_typing_the_rule_code_as_the_reason_is_refused(workspace):
+    said: list[str] = []
+    answers = ["b", "R4", "R4", "signed backup agent writing to its own log folder"]
+    review.review([proposal()], "mansi", "all", None, ask=scripted(answers), say=said.append, now=NOW)
+    assert any("rule code again" in line for line in said)
+    assert labels_of(workspace)[0]["rationale"].startswith("Protocol R4:")
+
+
+def test_ctrl_c_saves_finished_work_instead_of_crashing(workspace):
+    def ask(_prompt: str) -> str:
+        raise KeyboardInterrupt
+    items = [proposal("A-000000000001", "proposed"), proposal("A-000000000002")]
+    counts = review.review(items, "mansi", "all", None, ask=ask, say=lambda *_: None, now=NOW)
+    assert counts["skipped"] == 2 and labels_of(workspace) == []
 
 
 def test_exclusion_is_recorded_with_its_reason_and_is_not_a_label(workspace):

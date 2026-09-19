@@ -35,6 +35,13 @@ PROPOSALS_PATH = ALERTS_DIR / "label-proposals.jsonl"
 
 MANUAL_RULES = ("R2", "R3", "R4")
 EXCLUSION_RULES = ("R5", "R6")
+RULE_HELP = {
+    "R2": "documented legitimate activity - the dataset or template says this is normal",
+    "R3": "deciding facts make it malicious - suspicious path, parent, obfuscation, credential access",
+    "R4": "a legitimate explanation covers it - signed agent, documented service account, maintenance",
+    "R5": "conflict: suspicious and legitimate explanations both fit, nothing settles it",
+    "R6": "undecidable from what the system can ever see",
+}
 MIN_RATIONALE_CHARS = 20
 PREVIEW_CHARS = 300
 
@@ -106,20 +113,28 @@ def format_alert(proposal: dict, position: int, total: int) -> str:
 
 
 def ask_rationale(ask, say, rules: tuple[str, ...]) -> tuple[str, str] | None:
-    """Return (rule, full rationale) or None if the reviewer backs out."""
+    """Return (rule, full rationale), or None if the reviewer backs out to the key prompt."""
     while True:
-        rule = ask(f"  which protocol rule decided it {'/'.join(rules)} (or 'back'): ").strip().upper()
-        if rule.lower() == "back":
+        for rule in rules:
+            say(f"    {rule}  {RULE_HELP[rule]}")
+        rule = ask(f"  rule [{'/'.join(rules)}], or Enter to go back: ").strip().upper()
+        if rule in ("", "BACK"):
             return None
         if rule not in rules:
-            say(f"  not one of {', '.join(rules)}")
+            say(f"  not one of {', '.join(rules)} - type just the code, e.g. {rules[-1]}")
             continue
-        text = ask("  rationale, in your own words: ").strip()
-        rationale = f"Protocol {rule}: {text}"
-        if len(rationale) < MIN_RATIONALE_CHARS or len(text) < 10:
-            say("  too short - name the field values that decided it")
-            continue
-        return rule, rationale
+        while True:
+            text = ask("  why? name the field values that decided it: ").strip()
+            if text.lower() == "back":
+                break
+            if text.upper() in rules:
+                say("  that is the rule code again - write the reason in words")
+                continue
+            rationale = f"Protocol {rule}: {text}"
+            if len(rationale) < MIN_RATIONALE_CHARS or len(text) < 10:
+                say("  too short - name the field values that decided it")
+                continue
+            return rule, rationale
 
 
 def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
@@ -137,7 +152,13 @@ def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
     for position, proposal in enumerate(queue, start=1):
         say(format_alert(proposal, position, total))
         while True:
-            key = ask("  > ").strip().lower()
+            try:
+                key = ask("  > ").strip().lower()
+            except (KeyboardInterrupt, EOFError):
+                # Ctrl+C means "stop now". Everything decided so far is already on disk.
+                say("")
+                counts["skipped"] += total - position + 1
+                return counts
             if key == "q":
                 counts["skipped"] += total - position + 1
                 return counts
@@ -151,6 +172,7 @@ def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
                 append_jsonl(labels_path(labeller), json.loads(label.model_dump_json()))
                 counts["malicious"] += 1
                 counts["accepted_proposals"] += 1
+                say("  saved: malicious (R1 proposal accepted)")
                 break
             if key in ("m", "b"):
                 answer = ask_rationale(ask, say, MANUAL_RULES)
@@ -170,6 +192,7 @@ def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
                     continue
                 append_jsonl(labels_path(labeller), json.loads(label.model_dump_json()))
                 counts["malicious" if key == "m" else "benign"] += 1
+                say(f"  saved: {'malicious' if key == 'm' else 'benign'}")
                 break
             if key == "x":
                 answer = ask_rationale(ask, say, EXCLUSION_RULES)
@@ -182,6 +205,7 @@ def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
                     "excluded_at": (now or datetime.now(timezone.utc)).isoformat(),
                 })
                 counts["excluded"] += 1
+                say(f"  saved: excluded ({rule})")
                 break
             say("  keys: m malicious, b benign, x exclude, s skip, q quit"
                 + (", Enter accept proposal" if proposal["status"] == "proposed" else ""))

@@ -117,6 +117,26 @@ def test_every_proposal_shows_the_reviewer_the_deciding_fields():
     assert proposal["evidence_fields"]["ParentImage"] == "C:\\Windows\\explorer.exe"
     assert proposal["host"] == "WKST-01" and proposal["rule_level"] == "high"
 
+def test_an_alert_with_none_of_the_preferred_fields_still_shows_evidence():
+    # PowerShell script-block alerts carry no CommandLine or Image at all. A reviewer must still
+    # see something, otherwise the alert cannot be judged.
+    script_alert = alert()
+    script_alert["event"] = {"Channel": "Microsoft-Windows-PowerShell/Operational", "EventID": "4104",
+                             "ScriptBlockText": "IF($PSVErsIoNTaBLe...GETFIe`Ld('cachedGroupPolicySettings')",
+                             "ScriptBlockId": "15ca6879-8a8b-40db-b137-45f954f98ebf"}
+    proposal = labelling.propose_one(script_alert, metadata())
+    assert "ScriptBlockText" in proposal["evidence_fields"]
+    assert proposal["evidence_fields"]
+
+
+def test_evidence_falls_back_to_whatever_the_event_carries():
+    odd = alert()
+    odd["event"] = {"Channel": "Security", "EventID": "4688", "SomeOddField": "value here",
+                    "AnotherField": "second value"}
+    fields = labelling.evidence_fields(odd)
+    assert fields == {"AnotherField": "second value", "SomeOddField": "value here"}
+    assert "Channel" not in fields          # log-source housekeeping is not evidence
+
 
 def test_documented_command_is_truncated_not_dumped_whole():
     long_view = "rundll32.exe minidump " + "x" * 5000
