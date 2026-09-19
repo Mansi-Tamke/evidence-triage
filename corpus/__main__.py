@@ -29,6 +29,12 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("propose", help="propose ground-truth labels under protocol rule R1")
 
+    p_review = sub.add_parser("review", help="interactive label review, one alert at a time")
+    p_review.add_argument("--labeller", required=True,
+                          help="your name; each labeller writes their own file")
+    p_review.add_argument("--only", choices=("all", "proposed", "needs-review"), default="all")
+    p_review.add_argument("--limit", type=int, default=None, help="review at most this many now")
+
     args = parser.parse_args(argv)
 
     # Imports happen per command, so `check` still works before the Sigma packages are installed.
@@ -50,6 +56,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "propose":
         from corpus import labelling
         return labelling.run()
+    if args.command == "review":
+        from corpus import review
+        return review.run(args.labeller, args.only, args.limit)
     parser.error(f"unknown command: {args.command}")
     return 2
 
