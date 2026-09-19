@@ -1,0 +1,487 @@
+{
+  "detections": {
+    "by_dataset": {
+      "SDWIN-190319020147": 2,
+      "SDWIN-190319023812": 187,
+      "SDWIN-190319024742": 3,
+      "SDWIN-190518202151": 36,
+      "SDWIN-190518210652": 16,
+      "SDWIN-191027223020": 9,
+      "SDWIN-200721232741": 12,
+      "SDWIN-200904032946": 113,
+      "SDWIN-200921001437": 280,
+      "SDWIN-201018195009": 11,
+      "SDWIN-201019002900": 40,
+      "SDWIN-201021001911": 2,
+      "SDWIN-201022025808": 4,
+      "SDWIN-201023023651": 4,
+      "SDWIN-230718151900": 246
+    },
+    "by_level": {
+      "critical": 1,
+      "high": 249,
+      "medium": 715
+    },
+    "by_rule": [
+      {
+        "count": 476,
+        "rule_id": "64e8e417-c19a-475a-8d19-98ea705394cc",
+        "title": "Alternate PowerShell Hosts - PowerShell Module"
+      },
+      {
+        "count": 186,
+        "rule_id": "12ba6a38-adb3-4d6b-91ba-a7fb248e3199",
+        "title": "Password Policy Enumerated"
+      },
+      {
+        "count": 96,
+        "rule_id": "bbb80e91-5746-4fbe-8898-122e2cafdbf4",
+        "title": "Suspicious PowerShell Invocations - Generic - PowerShell Module"
+      },
+      {
+        "count": 54,
+        "rule_id": "c3e5c1b1-45e9-4632-b242-27939c170239",
+        "title": "Sysmon Blocked File Shredding"
+      },
+      {
+        "count": 37,
+        "rule_id": "5aad0995-46ab-41bd-a9ff-724f41114971",
+        "title": "Esentutl Volume Shadow Copy Service Keys"
+      },
+      {
+        "count": 7,
+        "rule_id": "4a1b6da0-d94f-4fc3-98fc-2d9cb9e5ee76",
+        "title": "Potentially Suspicious AccessMask Requested From LSASS"
+      },
+      {
+        "count": 6,
+        "rule_id": "79f4ede3-402e-41c8-bc3e-ebbf5f162581",
+        "title": "HackTool - Empire PowerShell Launch Parameters"
+      },
+      {
+        "count": 6,
+        "rule_id": "b5de0c9a-6f19-43e0-af4e-55ad01f550af",
+        "title": "Unsigned DLL Loaded by Windows Utility"
+      },
+      {
+        "count": 5,
+        "rule_id": "ae7fbf8e-f3cb-49fd-8db4-5f3bed522c71",
+        "title": "Suspicious PowerShell Invocations - Specific"
+      },
+      {
+        "count": 5,
+        "rule_id": "e0d6c087-2d1c-47fd-8799-3904103c5a98",
+        "title": "AMSI Bypass Pattern Assembly GetType"
+      },
+      {
+        "count": 5,
+        "rule_id": "fb843269-508c-4b76-8b8d-88679db22ce7",
+        "title": "Suspicious Execution of Powershell with Base64"
+      },
+      {
+        "count": 4,
+        "rule_id": "333cdbe8-27bb-4246-bf82-b41a0dca4b70",
+        "title": "Suspicious Volume Shadow Copy VSS_PS.dll Load"
+      },
+      {
+        "count": 4,
+        "rule_id": "c86133ad-4725-4bd0-8170-210788e0a7ba",
+        "title": "Net WebClient Casing Anomalies"
+      },
+      {
+        "count": 3,
+        "rule_id": "5ef9853e-4d0e-4a70-846f-a9ca37d876da",
+        "title": "Potential Credential Dumping Activity Via LSASS"
+      },
+      {
+        "count": 2,
+        "rule_id": "1027d292-dd87-4a1a-8701-2abe04d7783c",
+        "title": "PSScriptPolicyTest Creation By Uncommon Process"
+      },
+      {
+        "count": 2,
+        "rule_id": "152f3630-77c1-4284-bcc0-4cc68ab2f6e7",
+        "title": "Shell Open Registry Keys Manipulation"
+      },
+      {
+        "count": 2,
+        "rule_id": "259a9cdf-c4dd-4fa2-b243-2269e5ab18a2",
+        "title": "External Remote RDP Logon from Public IP"
+      },
+      {
+        "count": 2,
+        "rule_id": "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09",
+        "title": "Suspicious SYSTEM User Process Creation"
+      },
+      {
+        "count": 2,
+        "rule_id": "754ed792-634f-40ae-b3bc-e0448d33f695",
+        "title": "Suspicious PowerShell Parent Process"
+      },
+      {
+        "count": 2,
+        "rule_id": "78d5cab4-557e-454f-9fb9-a222bd0d5edc",
+        "title": "External Remote SMB Logon from Public IP"
+      },
+      {
+        "count": 2,
+        "rule_id": "962fe167-e48d-4fd6-9974-11e5b9a5d6d1",
+        "title": "LSASS Access From Non System Account"
+      },
+      {
+        "count": 2,
+        "rule_id": "96f697b0-b499-4e5d-9908-a67bec11cdb6",
+        "title": "Removal of Potential COM Hijacking Registry Keys"
+      },
+      {
+        "count": 2,
+        "rule_id": "a49fa4d5-11db-418c-8473-1e014a8dd462",
+        "title": "Lsass Memory Dump via Comsvcs DLL"
+      },
+      {
+        "count": 2,
+        "rule_id": "bd8b828d-0dca-48e1-8a63-8a58ecf2644f",
+        "title": "Group Membership Reconnaissance Via Whoami.EXE"
+      },
+      {
+        "count": 2,
+        "rule_id": "c260b6db-48ba-4b4a-a76f-2f67644e99d2",
+        "title": "HackTool - Covenant PowerShell Launcher"
+      },
+      {
+        "count": 2,
+        "rule_id": "d95de845-b83c-4a9a-8a6a-4fc802ebf6c0",
+        "title": "Suspicious Group And Account Reconnaissance Activity Using Net.EXE"
+      },
+      {
+        "count": 1,
+        "rule_id": "03cc0c25-389f-4bf8-b48d-11878079f1ca",
+        "title": "Suspicious MSHTA Child Process"
+      },
+      {
+        "count": 1,
+        "rule_id": "092bc4b9-3d1d-43b4-a6b4-8c8acd83522f",
+        "title": "PowerShell Core DLL Loaded By Non PowerShell Process"
+      },
+      {
+        "count": 1,
+        "rule_id": "13addce7-47b2-4ca0-a98f-1de964d1d669",
+        "title": "SCM Database Handle Failure"
+      },
+      {
+        "count": 1,
+        "rule_id": "1a5fefe6-734f-452e-a07d-fc1c35bce4b2",
+        "title": "Firewall Rule Deleted Via Netsh.EXE"
+      },
+      {
+        "count": 1,
+        "rule_id": "20f0ee37-5942-4e45-b7d5-c5b5db9df5cd",
+        "title": "CurrentVersion Autorun Keys Modification"
+      },
+      {
+        "count": 1,
+        "rule_id": "2a926e6a-4b81-4011-8a96-e36cc8c04302",
+        "title": "PowerShell Scripts Installed as Services - Security"
+      },
+      {
+        "count": 1,
+        "rule_id": "2afafd61-6aae-4df4-baed-139fa1f4c345",
+        "title": "Invocation of Active Directory Diagnostic Tool (ntdsutil.exe)"
+      },
+      {
+        "count": 1,
+        "rule_id": "2c28c248-7f50-417a-9186-a85b223010ee",
+        "title": "Wscript Shell Run In CommandLine"
+      },
+      {
+        "count": 1,
+        "rule_id": "2dd2c217-bf68-437a-b57c-fe9fd01d5de8",
+        "title": "Potentially Suspicious Regsvr32 HTTP IP Pattern"
+      },
+      {
+        "count": 1,
+        "rule_id": "2ddef153-167b-4e89-86b6-757a9e65dcac",
+        "title": "File Download Via Bitsadmin To A Suspicious Target Folder"
+      },
+      {
+        "count": 1,
+        "rule_id": "3268b746-88d8-4cd3-bffc-30077d02c787",
+        "title": "HackTool - Empire PowerShell UAC Bypass"
+      },
+      {
+        "count": 1,
+        "rule_id": "3a6586ad-127a-4d3b-a677-1e6eacdf8fde",
+        "title": "Windows Shell/Scripting Processes Spawning Suspicious Programs"
+      },
+      {
+        "count": 1,
+        "rule_id": "46dd5308-4572-4d12-aa43-8938f0184d4f",
+        "title": "Bypass UAC Using DelegateExecute"
+      },
+      {
+        "count": 1,
+        "rule_id": "4a5f5a5e-ac01-474b-9b4e-d61298c9df1d",
+        "title": "PowerShell as a Service in Registry"
+      },
+      {
+        "count": 1,
+        "rule_id": "4e87b8e2-2ee9-4b2a-a715-4727d297ece0",
+        "title": "Potential SAM Database Dump"
+      },
+      {
+        "count": 1,
+        "rule_id": "5b80a791-ad9b-4b75-bcc1-ad4e1e89c200",
+        "title": "File With Suspicious Extension Downloaded Via Bitsadmin"
+      },
+      {
+        "count": 1,
+        "rule_id": "61a7697c-cb79-42a8-a2ff-5f0cdfae0130",
+        "title": "Potential CobaltStrike Service Installations - Registry"
+      },
+      {
+        "count": 1,
+        "rule_id": "646ea171-dded-4578-8a4d-65e9822892e3",
+        "title": "Process Memory Dump Via Comsvcs.DLL"
+      },
+      {
+        "count": 1,
+        "rule_id": "692f0bec-83ba-4d04-af7e-e884a96059b6",
+        "title": "Potential WMI Lateral Movement WmiPrvSE Spawned PowerShell"
+      },
+      {
+        "count": 1,
+        "rule_id": "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca",
+        "title": "Potentially Suspicious Child Process Of Regsvr32"
+      },
+      {
+        "count": 1,
+        "rule_id": "79ce34ca-af29-4d0e-b832-fc1b377020db",
+        "title": "Whoami.EXE Execution From Privileged Process"
+      },
+      {
+        "count": 1,
+        "rule_id": "7d0d0329-0ef1-4e84-a9f5-49500f9d7c6c",
+        "title": "Malicious PowerShell Commandlets - PoshModule"
+      },
+      {
+        "count": 1,
+        "rule_id": "7f741dcf-fc22-4759-87b4-9ae8376676a2",
+        "title": "Bypass UAC via Fodhelper.exe"
+      },
+      {
+        "count": 1,
+        "rule_id": "8518ed3d-f7c9-4601-a26c-f361a4256a0c",
+        "title": "Suspicious Download From File-Sharing Website Via Bitsadmin"
+      },
+      {
+        "count": 1,
+        "rule_id": "867356ee-9352-41c9-a8f2-1be690d78216",
+        "title": "Potentially Suspicious Regsvr32 HTTP/FTP Pattern"
+      },
+      {
+        "count": 1,
+        "rule_id": "8bc64091-6875-4881-aaf9-7bd25b5dda08",
+        "title": "Suspicious Process Patterns NTDS.DIT Exfil"
+      },
+      {
+        "count": 1,
+        "rule_id": "8d85cf08-bf97-4260-ba49-986a2a65129c",
+        "title": "Suspicious PowerShell In Registry Run Keys"
+      },
+      {
+        "count": 1,
+        "rule_id": "a58353df-af43-4753-bad0-cd83ef35eef5",
+        "title": "Suspicious Usage Of Active Directory Diagnostic Tool (ntdsutil.exe)"
+      },
+      {
+        "count": 1,
+        "rule_id": "a5a2d357-1ab8-4675-a967-ef9990a59391",
+        "title": "LSASS Process Memory Dump Files"
+      },
+      {
+        "count": 1,
+        "rule_id": "ab37a6ec-6068-432b-a64e-2c7bf95b1d22",
+        "title": "Scripting/CommandLine Process Spawned Regsvr32"
+      },
+      {
+        "count": 1,
+        "rule_id": "ad1f4bb9-8dfb-4765-adb6-2a7cfb6c0f94",
+        "title": "Suspicious WSMAN Provider Image Loads"
+      },
+      {
+        "count": 1,
+        "rule_id": "b236190c-1c61-41e9-84b3-3fe03f6d76b0",
+        "title": "Potential Regsvr32 Commandline Flag Anomaly"
+      },
+      {
+        "count": 1,
+        "rule_id": "c7e91a02-d771-4a6d-a700-42587e0b1095",
+        "title": "Network Connection Initiated By Regsvr32.EXE"
+      },
+      {
+        "count": 1,
+        "rule_id": "cc7abbd0-762b-41e3-8a26-57ad50d2eea3",
+        "title": "MSHTA Execution with Suspicious File Extensions"
+      },
+      {
+        "count": 1,
+        "rule_id": "cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c",
+        "title": "New Firewall Rule Added Via Netsh.EXE"
+      },
+      {
+        "count": 1,
+        "rule_id": "d042284c-a296-4988-9be5-f424fadcc28c",
+        "title": "Suspicious Execution of InstallUtil Without Log"
+      },
+      {
+        "count": 1,
+        "rule_id": "d059842b-6b9d-4ed1-b5c3-5b89143c6ede",
+        "title": "File Download Via Bitsadmin"
+      },
+      {
+        "count": 1,
+        "rule_id": "d21374ff-f574-44a7-9998-4a8c8bf33d7d",
+        "title": "WmiPrvSE Spawned A Process"
+      },
+      {
+        "count": 1,
+        "rule_id": "d3c3861d-c504-4c77-ba55-224ba82d0118",
+        "title": "New Network Trace Capture Started Via Netsh.EXE"
+      },
+      {
+        "count": 1,
+        "rule_id": "d522eca2-2973-4391-a3e0-ef0374321dae",
+        "title": "Abused Debug Privilege by Arbitrary Parent Processes"
+      },
+      {
+        "count": 1,
+        "rule_id": "d7a95147-145f-4678-b85d-d1ff4a3bb3f6",
+        "title": "CobaltStrike Service Installations - Security"
+      },
+      {
+        "count": 1,
+        "rule_id": "e32d4572-9826-4738-b651-95fa63747e8a",
+        "title": "Base64 Encoded PowerShell Command Detected"
+      },
+      {
+        "count": 1,
+        "rule_id": "e593cf51-88db-4ee1-b920-37e89012a3c9",
+        "title": "Potentially Suspicious Rundll32 Activity"
+      },
+      {
+        "count": 1,
+        "rule_id": "e7be6119-fc37-43f0-ad4f-1f3f99be2f9f",
+        "title": "Copying Sensitive Files with Credential Data"
+      },
+      {
+        "count": 1,
+        "rule_id": "ed965133-513f-41d9-a441-e38076a0798f",
+        "title": "Suspicious PowerShell Invocations - Generic"
+      },
+      {
+        "count": 1,
+        "rule_id": "f2c64357-b1d2-41b7-849f-34d2682c0fad",
+        "title": "Suspicious Command Patterns In Scheduled Task Creation"
+      },
+      {
+        "count": 1,
+        "rule_id": "ffa6861c-4461-4f59-8a41-578c39f3f23e",
+        "title": "LSASS Dump Keyword In CommandLine"
+      }
+    ],
+    "total": 965
+  },
+  "engine": {
+    "pysigma": "1.5.0",
+    "pysigma-backend-sqlite": "1.2.4",
+    "pysigma-pipeline-sysmon": "2.0.0",
+    "pysigma-pipeline-windows": "2.0.0"
+  },
+  "events": {
+    "fields": 394,
+    "fields_named_by_rules_but_absent_from_the_corpus": [
+      "AllowedToDelegateTo",
+      "AppID",
+      "ApplicationPath",
+      "AttributeLDAPDisplayName",
+      "AttributeValue",
+      "AuditPolicyChanges",
+      "Binary",
+      "Caption",
+      "CertThumbprint",
+      "Configuration",
+      "Data",
+      "Destination",
+      "DistinguishedName",
+      "Feature_Name",
+      "FileNameBuffer",
+      "HiveName",
+      "ImageName",
+      "LocalName",
+      "Name",
+      "NewName",
+      "NewTargetUserName",
+      "NewTemplateContent",
+      "NewUacValue",
+      "ObjectClass",
+      "OldUacValue",
+      "PackageFullName",
+      "PackagePath",
+      "ProcessPath",
+      "Provider_Name",
+      "RemoteName",
+      "SamAccountName",
+      "SearchFilter",
+      "ServerName",
+      "ServicePrincipalNames",
+      "SidHistory",
+      "SidList",
+      "SourceCommandLine",
+      "SourceParentImage",
+      "SubStatus",
+      "SubcategoryGuid",
+      "TargetName",
+      "TargetParentProcessId",
+      "TemplateContent",
+      "Type",
+      "Value",
+      "Workstation",
+      "process",
+      "subjectName"
+    ],
+    "loaded": 83966,
+    "merged_case_variant_fields": {
+      "IpAddress": [
+        "IpAddress",
+        "Ipaddress"
+      ],
+      "LogonId": [
+        "LogonID",
+        "LogonId"
+      ],
+      "ProcessId": [
+        "ProcessID",
+        "ProcessId"
+      ],
+      "SourceProcessGUID": [
+        "SourceProcessGUID",
+        "SourceProcessGuid"
+      ],
+      "TargetProcessGUID": [
+        "TargetProcessGUID",
+        "TargetProcessGuid"
+      ]
+    }
+  },
+  "rules": {
+    "fired": 73,
+    "not_run": {
+      "engine error: Expression tree is too large (maximum depth 1000)": [
+        "7aaaf4b8-e47c-4295-92ee-6ed40a6f60c8",
+        "f9578658-9e71-4711-b634-3f9b50cd3c06"
+      ]
+    },
+    "run": 2074,
+    "selected": 2076
+  }
+}

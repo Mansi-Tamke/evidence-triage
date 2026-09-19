@@ -23,6 +23,8 @@ def main(argv: list[str] | None = None) -> int:
     p_rules.add_argument("--offline", action="store_true",
                          help="use the rule asset already on disk; no network access")
 
+    sub.add_parser("detect", help="run the selected Sigma rules over the downloaded events")
+
     args = parser.parse_args(argv)
 
     # Imports happen per command, so `check` still works before the Sigma packages are installed.
@@ -35,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "rules":
         from corpus import rules
         return rules.run(offline=args.offline)
+    if args.command == "detect":
+        from corpus import detect
+        return detect.run()
     parser.error(f"unknown command: {args.command}")
     return 2
 
