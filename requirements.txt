@@ -6,3 +6,6 @@ pysigma==1.5.0
 pysigma-backend-sqlite==1.2.4
 pysigma-pipeline-sysmon==2.0.0
 pysigma-pipeline-windows==2.0.0
+
+# Reading the datasets' own metadata files, which are the evidence behind protocol rule R1
+pyyaml>=6.0

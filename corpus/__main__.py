@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("normalise", help="turn raw detections into normalised, deduplicated alerts")
 
+    sub.add_parser("propose", help="propose ground-truth labels under protocol rule R1")
+
     args = parser.parse_args(argv)
 
     # Imports happen per command, so `check` still works before the Sigma packages are installed.
@@ -45,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "normalise":
         from corpus import normalise
         return normalise.run()
+    if args.command == "propose":
+        from corpus import labelling
+        return labelling.run()
     parser.error(f"unknown command: {args.command}")
     return 2
 

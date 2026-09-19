@@ -1,0 +1,76 @@
+{
+  "by_dataset": {
+    "SDWIN-190319020147": {
+      "needs_review": 2
+    },
+    "SDWIN-190319023812": {
+      "needs_review": 20,
+      "proposed": 2
+    },
+    "SDWIN-190319024742": {
+      "needs_review": 2,
+      "proposed": 1
+    },
+    "SDWIN-190518202151": {
+      "needs_review": 5,
+      "proposed": 3
+    },
+    "SDWIN-190518210652": {
+      "needs_review": 14,
+      "proposed": 2
+    },
+    "SDWIN-191027223020": {
+      "needs_review": 5,
+      "proposed": 3
+    },
+    "SDWIN-200721232741": {
+      "needs_review": 2,
+      "proposed": 10
+    },
+    "SDWIN-200904032946": {
+      "needs_review": 17,
+      "proposed": 5
+    },
+    "SDWIN-200921001437": {
+      "needs_review": 10,
+      "proposed": 2
+    },
+    "SDWIN-201018195009": {
+      "proposed": 11
+    },
+    "SDWIN-201019002900": {
+      "needs_review": 1,
+      "proposed": 7
+    },
+    "SDWIN-201021001911": {
+      "needs_review": 2
+    },
+    "SDWIN-201022025808": {
+      "needs_review": 2,
+      "proposed": 2
+    },
+    "SDWIN-201023023651": {
+      "proposed": 4
+    },
+    "SDWIN-230718151900": {
+      "needs_review": 13,
+      "proposed": 3
+    }
+  },
+  "counts": {
+    "alerts": 150,
+    "both_signals": 18,
+    "command_signal_only": 8,
+    "needs_review": 95,
+    "proposed": 55,
+    "technique_signal_only": 29
+  },
+  "policy": {
+    "needs_review_alerts_get_no_proposed_label": true,
+    "rule_applied": "R1 only",
+    "signals": [
+      "technique tag match",
+      "documented command match"
+    ]
+  }
+}
