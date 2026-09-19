@@ -23,6 +23,7 @@ Exit codes: 0 ok, 2 input missing.
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -33,7 +34,10 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALERTS_DIR = PROJECT_ROOT / "data" / "alerts"
 PROPOSALS_PATH = ALERTS_DIR / "label-proposals.jsonl"
 
-MANUAL_RULES = ("R2", "R3", "R4")
+# A rule can only be offered for the label it supports. R3 is the malicious rule; R2 and R4 are
+# the benign ones. Offering all three let a reviewer save "benign, because R3", a contradiction.
+MALICIOUS_RULES = ("R3",)
+BENIGN_RULES = ("R2", "R4")
 EXCLUSION_RULES = ("R5", "R6")
 RULE_HELP = {
     "R2": "documented legitimate activity - the dataset or template says this is normal",
@@ -107,22 +111,45 @@ def format_alert(proposal: dict, position: int, total: int) -> str:
         lines.append(f"    {proposal['proposed_rationale']}")
         lines.append("  [Enter] accept   m malicious   b benign   x exclude   s skip   q quit")
     else:
-        lines.append("  no label proposed - protocol R3/R4 apply")
+        lines.append("  no label proposed - decide from the evidence above")
         lines.append("  m malicious   b benign   x exclude   s skip   q quit")
     return "\n".join(lines)
+
+
+def ask_rule(ask, say, rules: tuple[str, ...]) -> str | None:
+    """Ask which rule applies. With only one possible rule, it is used without asking."""
+    if len(rules) == 1:
+        say(f"  rule {rules[0]}: {RULE_HELP[rules[0]]}")
+        return rules[0]
+    while True:
+        for rule in rules:
+            say(f"    {rule}  {RULE_HELP[rule]}")
+        answer = ask(f"  rule [{'/'.join(rules)}], or Enter to go back: ").strip().upper()
+        if answer in ("", "BACK", "S", "SKIP"):
+            return None
+        if answer not in rules:
+            say(f"  not one of {', '.join(rules)} - type just the code, e.g. {rules[-1]}")
+            continue
+        return answer
+
+
+def ask_techniques(ask, say) -> list[str]:
+    """Ask for ATT&CK ids until they are valid or the reviewer leaves it blank."""
+    while True:
+        raw = ask("  ATT&CK techniques, comma separated, or blank: ").strip()
+        techniques = [t.strip().upper() for t in raw.split(",") if t.strip()]
+        bad = [t for t in techniques if not re.fullmatch(r"T\d{4}(\.\d{3})?", t)]
+        if not bad:
+            return techniques
+        say(f"  not ATT&CK ids: {', '.join(bad)} - use the form T1059.001, or leave blank")
 
 
 def ask_rationale(ask, say, rules: tuple[str, ...]) -> tuple[str, str] | None:
     """Return (rule, full rationale), or None if the reviewer backs out to the key prompt."""
     while True:
-        for rule in rules:
-            say(f"    {rule}  {RULE_HELP[rule]}")
-        rule = ask(f"  rule [{'/'.join(rules)}], or Enter to go back: ").strip().upper()
-        if rule in ("", "BACK"):
+        rule = ask_rule(ask, say, rules)
+        if rule is None:
             return None
-        if rule not in rules:
-            say(f"  not one of {', '.join(rules)} - type just the code, e.g. {rules[-1]}")
-            continue
         while True:
             text = ask("  why? name the field values that decided it: ").strip()
             if text.lower() == "back":
@@ -175,14 +202,11 @@ def review(proposals: list[dict], labeller: str, only: str, limit: int | None,
                 say("  saved: malicious (R1 proposal accepted)")
                 break
             if key in ("m", "b"):
-                answer = ask_rationale(ask, say, MANUAL_RULES)
+                answer = ask_rationale(ask, say, MALICIOUS_RULES if key == "m" else BENIGN_RULES)
                 if answer is None:
                     continue
                 _, rationale = answer
-                techniques: list[str] = []
-                if key == "m":
-                    raw = ask("  ATT&CK techniques, comma separated, or blank: ").strip()
-                    techniques = [t.strip().upper() for t in raw.split(",") if t.strip()]
+                techniques = ask_techniques(ask, say) if key == "m" else []
                 try:
                     label = make_label(proposal, "malicious" if key == "m" else "benign", rationale,
                                        techniques, labeller, now or datetime.now(timezone.utc),

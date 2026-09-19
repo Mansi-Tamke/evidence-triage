@@ -88,7 +88,7 @@ def test_manual_benign_decision_records_rule_and_rationale(workspace):
 
 
 def test_manual_malicious_decision_can_carry_techniques(workspace):
-    answers = ["m", "R3", "lsass memory written to a dmp file in the user temp folder", "T1003.001, T1059"]
+    answers = ["m", "lsass memory written to a dmp file in the user temp folder", "T1003.001, T1059"]
     review.review([proposal()], "mansi", "all", None, ask=scripted(answers), say=lambda *_: None, now=NOW)
     assert labels_of(workspace)[0]["attack_techniques"] == ["T1003.001", "T1059"]
 
@@ -105,8 +105,8 @@ def test_a_proposal_can_be_overridden_by_the_human(workspace):
 
 def test_unknown_rule_and_short_rationale_are_refused_until_corrected(workspace):
     said: list[str] = []
-    # "R9" is not a protocol rule; "short" is not a rationale. Each refusal re-asks that question.
-    answers = ["m", "R9", "R3", "short", "rundll32 dumped lsass memory to a temp file", ""]
+    # "R9" is not a benign rule; "short" is not a rationale. Each refusal re-asks that question.
+    answers = ["b", "R9", "R4", "short", "signed backup agent writing to its own log folder"]
     review.review([proposal()], "mansi", "all", None,
                   ask=scripted(answers), say=said.append, now=NOW)
     assert any("not one of" in line for line in said)
@@ -114,14 +114,35 @@ def test_unknown_rule_and_short_rationale_are_refused_until_corrected(workspace)
     assert len(labels_of(workspace)) == 1
 
 
-def test_a_bad_technique_id_is_refused_and_nothing_is_written(workspace):
+def test_a_malicious_decision_never_offers_a_benign_rule(workspace):
+    # Pressing m applies R3 directly: "benign because R3" must be unrepresentable.
     said: list[str] = []
-    answers = ["m", "R3", "lsass memory written to a dmp file in the user temp folder", "not-a-technique",
-               "s"]
+    answers = ["m", "lsass memory written to a dmp file in the user temp folder", "T1003.001"]
+    review.review([proposal()], "mansi", "all", None, ask=scripted(answers), say=said.append, now=NOW)
+    label = labels_of(workspace)[0]
+    assert label["label"] == "malicious" and label["rationale"].startswith("Protocol R3:")
+    assert not any("R4" in line for line in said)
+
+
+def test_a_benign_decision_is_only_offered_benign_rules(workspace):
+    said: list[str] = []
+    answers = ["b", "R4", "signed Defender binary from Program Files, no attack command present"]
+    review.review([proposal()], "mansi", "all", None, ask=scripted(answers), say=said.append, now=NOW)
+    assert labels_of(workspace)[0]["rationale"].startswith("Protocol R4:")
+    assert not any("R3  " in line for line in said)
+
+
+def test_a_bad_technique_id_is_re_asked_without_losing_the_rationale(workspace):
+    said: list[str] = []
+    answers = ["m", "lsass memory written to a dmp file in the user temp folder",
+               "ScriptBlockLogging", "T1003.001"]
     review.review([proposal()], "mansi", "all", None,
                   ask=scripted(answers), say=said.append, now=NOW)
-    assert any("rejected" in line for line in said)
-    assert labels_of(workspace) == []
+    assert any("not ATT&CK ids" in line for line in said)
+    label = labels_of(workspace)[0]
+    assert label["attack_techniques"] == ["T1003.001"]
+    assert label["rationale"].startswith("Protocol R3:")
+
 
 def test_enter_at_the_rule_prompt_goes_back_to_the_keys(workspace):
     # Pressing Enter to back out, then choosing benign properly.
