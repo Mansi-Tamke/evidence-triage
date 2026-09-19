@@ -33,6 +33,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
 
+    p_split = sub.add_parser("split", help="build or verify the frozen dev/test split")
+    p_split.add_argument("--refreeze", action="store_true",
+                         help="deliberately replace a frozen split; disclose this in the datasheet")
+
     p_review = sub.add_parser("review", help="interactive label review, one alert at a time")
     p_review.add_argument("--labeller", required=True,
                           help="your name; each labeller writes their own file")
@@ -66,6 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "lookalike":
         from corpus import lookalike
         return lookalike.run()
+    if args.command == "split":
+        from corpus import split
+        return split.run(refreeze=args.refreeze)
     if args.command == "review":
         from corpus import review
         return review.run(args.labeller, args.only, args.limit)
