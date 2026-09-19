@@ -29,6 +29,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("propose", help="propose ground-truth labels under protocol rule R1")
 
+    sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
+
     p_review = sub.add_parser("review", help="interactive label review, one alert at a time")
     p_review.add_argument("--labeller", required=True,
                           help="your name; each labeller writes their own file")
@@ -56,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "propose":
         from corpus import labelling
         return labelling.run()
+    if args.command == "lookalike":
+        from corpus import lookalike
+        return lookalike.run()
     if args.command == "review":
         from corpus import review
         return review.run(args.labeller, args.only, args.limit)

@@ -1,0 +1,91 @@
+{
+  "counts": {
+    "benign_twins": 8,
+    "malicious_share": 0.0,
+    "malicious_twins": 0,
+    "parents_labelled": 56,
+    "per_template": {
+      "LT-01": 2,
+      "LT-02": 2,
+      "LT-03": 1,
+      "LT-04": 3
+    },
+    "rejected": 4,
+    "twins": 8
+  },
+  "policy": {
+    "min_malicious_share": 0.3,
+    "rule_must_still_fire": true,
+    "templates": [
+      {
+        "changed_fields": [
+          "CommandLine"
+        ],
+        "direction": "malicious -> benign",
+        "id": "LT-01",
+        "reason": "the remote scriptlet on a bare IP is replaced by a DLL already installed under Program Files, so nothing is fetched from the network",
+        "title": "regsvr32 registering a locally installed vendor DLL"
+      },
+      {
+        "changed_fields": [
+          "CommandLine"
+        ],
+        "direction": "malicious -> benign",
+        "id": "LT-02",
+        "reason": "the download source becomes the vendor's own distribution host and the target moves from the user's Temp folder to a managed ProgramData folder",
+        "title": "bitsadmin fetching a vendor patch to a managed folder"
+      },
+      {
+        "changed_fields": [
+          "CommandLine"
+        ],
+        "direction": "malicious -> benign",
+        "id": "LT-03",
+        "reason": "the same shadow-copy flags are used against an application database and written to a backup folder, so no credential store is touched",
+        "title": "esentutl copying an application database, not the SAM hive"
+      },
+      {
+        "changed_fields": [
+          "CommandLine"
+        ],
+        "direction": "malicious -> benign",
+        "id": "LT-04",
+        "reason": "the export target moves from a Temp folder to the documented backup volume used by the directory maintenance job",
+        "title": "ntdsutil IFM export to the documented backup volume"
+      },
+      {
+        "changed_fields": [
+          "Image",
+          "ParentImage",
+          "ParentCommandLine"
+        ],
+        "direction": "benign -> malicious",
+        "id": "LT-05",
+        "reason": "an identical command line runs from the user's Temp folder and is launched by wscript instead of the shell, which is what makes it an attack",
+        "title": "the same tool run from a user-writable path by a script host"
+      }
+    ]
+  },
+  "rejected": [
+    {
+      "parent": "A-35f2931f2289",
+      "reason": "the parent's rule would not have produced this twin",
+      "template": "LT-02"
+    },
+    {
+      "parent": "A-d9107d683e13",
+      "reason": "the parent's rule would not have produced this twin",
+      "template": "LT-01"
+    },
+    {
+      "parent": "A-eb1b041c7195",
+      "reason": "the parent's rule would not have produced this twin",
+      "template": "LT-01"
+    },
+    {
+      "parent": "A-fa18c9df1484",
+      "reason": "the parent's rule would not have produced this twin",
+      "template": "LT-02"
+    }
+  ]
+}
