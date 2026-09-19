@@ -25,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("detect", help="run the selected Sigma rules over the downloaded events")
 
+    sub.add_parser("normalise", help="turn raw detections into normalised, deduplicated alerts")
+
     args = parser.parse_args(argv)
 
     # Imports happen per command, so `check` still works before the Sigma packages are installed.
@@ -40,6 +42,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "detect":
         from corpus import detect
         return detect.run()
+    if args.command == "normalise":
+        from corpus import normalise
+        return normalise.run()
     parser.error(f"unknown command: {args.command}")
     return 2
 

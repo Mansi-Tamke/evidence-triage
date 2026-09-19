@@ -1,0 +1,380 @@
+{
+  "alerts_by_dataset": {
+    "SDWIN-190319020147": 2,
+    "SDWIN-190319023812": 22,
+    "SDWIN-190319024742": 3,
+    "SDWIN-190518202151": 8,
+    "SDWIN-190518210652": 16,
+    "SDWIN-191027223020": 8,
+    "SDWIN-200721232741": 12,
+    "SDWIN-200904032946": 22,
+    "SDWIN-200921001437": 12,
+    "SDWIN-201018195009": 11,
+    "SDWIN-201019002900": 8,
+    "SDWIN-201021001911": 2,
+    "SDWIN-201022025808": 4,
+    "SDWIN-201023023651": 4,
+    "SDWIN-230718151900": 16
+  },
+  "alerts_by_level": {
+    "critical": 1,
+    "high": 77,
+    "medium": 72
+  },
+  "alerts_by_rule": [
+    {
+      "count": 15,
+      "rule_id": "64e8e417-c19a-475a-8d19-98ea705394cc"
+    },
+    {
+      "count": 7,
+      "rule_id": "4a1b6da0-d94f-4fc3-98fc-2d9cb9e5ee76"
+    },
+    {
+      "count": 6,
+      "rule_id": "79f4ede3-402e-41c8-bc3e-ebbf5f162581"
+    },
+    {
+      "count": 5,
+      "rule_id": "12ba6a38-adb3-4d6b-91ba-a7fb248e3199"
+    },
+    {
+      "count": 5,
+      "rule_id": "5aad0995-46ab-41bd-a9ff-724f41114971"
+    },
+    {
+      "count": 5,
+      "rule_id": "ae7fbf8e-f3cb-49fd-8db4-5f3bed522c71"
+    },
+    {
+      "count": 5,
+      "rule_id": "b5de0c9a-6f19-43e0-af4e-55ad01f550af"
+    },
+    {
+      "count": 5,
+      "rule_id": "bbb80e91-5746-4fbe-8898-122e2cafdbf4"
+    },
+    {
+      "count": 5,
+      "rule_id": "c3e5c1b1-45e9-4632-b242-27939c170239"
+    },
+    {
+      "count": 5,
+      "rule_id": "e0d6c087-2d1c-47fd-8799-3904103c5a98"
+    },
+    {
+      "count": 5,
+      "rule_id": "fb843269-508c-4b76-8b8d-88679db22ce7"
+    },
+    {
+      "count": 4,
+      "rule_id": "333cdbe8-27bb-4246-bf82-b41a0dca4b70"
+    },
+    {
+      "count": 4,
+      "rule_id": "c86133ad-4725-4bd0-8170-210788e0a7ba"
+    },
+    {
+      "count": 3,
+      "rule_id": "5ef9853e-4d0e-4a70-846f-a9ca37d876da"
+    },
+    {
+      "count": 2,
+      "rule_id": "1027d292-dd87-4a1a-8701-2abe04d7783c"
+    },
+    {
+      "count": 2,
+      "rule_id": "152f3630-77c1-4284-bcc0-4cc68ab2f6e7"
+    },
+    {
+      "count": 2,
+      "rule_id": "259a9cdf-c4dd-4fa2-b243-2269e5ab18a2"
+    },
+    {
+      "count": 2,
+      "rule_id": "2617e7ed-adb7-40ba-b0f3-8f9945fe6c09"
+    },
+    {
+      "count": 2,
+      "rule_id": "754ed792-634f-40ae-b3bc-e0448d33f695"
+    },
+    {
+      "count": 2,
+      "rule_id": "78d5cab4-557e-454f-9fb9-a222bd0d5edc"
+    },
+    {
+      "count": 2,
+      "rule_id": "962fe167-e48d-4fd6-9974-11e5b9a5d6d1"
+    },
+    {
+      "count": 2,
+      "rule_id": "96f697b0-b499-4e5d-9908-a67bec11cdb6"
+    },
+    {
+      "count": 2,
+      "rule_id": "a49fa4d5-11db-418c-8473-1e014a8dd462"
+    },
+    {
+      "count": 2,
+      "rule_id": "bd8b828d-0dca-48e1-8a63-8a58ecf2644f"
+    },
+    {
+      "count": 2,
+      "rule_id": "c260b6db-48ba-4b4a-a76f-2f67644e99d2"
+    },
+    {
+      "count": 2,
+      "rule_id": "d95de845-b83c-4a9a-8a6a-4fc802ebf6c0"
+    },
+    {
+      "count": 1,
+      "rule_id": "03cc0c25-389f-4bf8-b48d-11878079f1ca"
+    },
+    {
+      "count": 1,
+      "rule_id": "092bc4b9-3d1d-43b4-a6b4-8c8acd83522f"
+    },
+    {
+      "count": 1,
+      "rule_id": "13addce7-47b2-4ca0-a98f-1de964d1d669"
+    },
+    {
+      "count": 1,
+      "rule_id": "1a5fefe6-734f-452e-a07d-fc1c35bce4b2"
+    },
+    {
+      "count": 1,
+      "rule_id": "20f0ee37-5942-4e45-b7d5-c5b5db9df5cd"
+    },
+    {
+      "count": 1,
+      "rule_id": "2a926e6a-4b81-4011-8a96-e36cc8c04302"
+    },
+    {
+      "count": 1,
+      "rule_id": "2afafd61-6aae-4df4-baed-139fa1f4c345"
+    },
+    {
+      "count": 1,
+      "rule_id": "2c28c248-7f50-417a-9186-a85b223010ee"
+    },
+    {
+      "count": 1,
+      "rule_id": "2dd2c217-bf68-437a-b57c-fe9fd01d5de8"
+    },
+    {
+      "count": 1,
+      "rule_id": "2ddef153-167b-4e89-86b6-757a9e65dcac"
+    },
+    {
+      "count": 1,
+      "rule_id": "3268b746-88d8-4cd3-bffc-30077d02c787"
+    },
+    {
+      "count": 1,
+      "rule_id": "3a6586ad-127a-4d3b-a677-1e6eacdf8fde"
+    },
+    {
+      "count": 1,
+      "rule_id": "46dd5308-4572-4d12-aa43-8938f0184d4f"
+    },
+    {
+      "count": 1,
+      "rule_id": "4a5f5a5e-ac01-474b-9b4e-d61298c9df1d"
+    },
+    {
+      "count": 1,
+      "rule_id": "4e87b8e2-2ee9-4b2a-a715-4727d297ece0"
+    },
+    {
+      "count": 1,
+      "rule_id": "5b80a791-ad9b-4b75-bcc1-ad4e1e89c200"
+    },
+    {
+      "count": 1,
+      "rule_id": "61a7697c-cb79-42a8-a2ff-5f0cdfae0130"
+    },
+    {
+      "count": 1,
+      "rule_id": "646ea171-dded-4578-8a4d-65e9822892e3"
+    },
+    {
+      "count": 1,
+      "rule_id": "692f0bec-83ba-4d04-af7e-e884a96059b6"
+    },
+    {
+      "count": 1,
+      "rule_id": "6f0947a4-1c5e-4e0d-8ac7-53159b8f23ca"
+    },
+    {
+      "count": 1,
+      "rule_id": "79ce34ca-af29-4d0e-b832-fc1b377020db"
+    },
+    {
+      "count": 1,
+      "rule_id": "7d0d0329-0ef1-4e84-a9f5-49500f9d7c6c"
+    },
+    {
+      "count": 1,
+      "rule_id": "7f741dcf-fc22-4759-87b4-9ae8376676a2"
+    },
+    {
+      "count": 1,
+      "rule_id": "8518ed3d-f7c9-4601-a26c-f361a4256a0c"
+    },
+    {
+      "count": 1,
+      "rule_id": "867356ee-9352-41c9-a8f2-1be690d78216"
+    },
+    {
+      "count": 1,
+      "rule_id": "8bc64091-6875-4881-aaf9-7bd25b5dda08"
+    },
+    {
+      "count": 1,
+      "rule_id": "8d85cf08-bf97-4260-ba49-986a2a65129c"
+    },
+    {
+      "count": 1,
+      "rule_id": "a58353df-af43-4753-bad0-cd83ef35eef5"
+    },
+    {
+      "count": 1,
+      "rule_id": "a5a2d357-1ab8-4675-a967-ef9990a59391"
+    },
+    {
+      "count": 1,
+      "rule_id": "ab37a6ec-6068-432b-a64e-2c7bf95b1d22"
+    },
+    {
+      "count": 1,
+      "rule_id": "ad1f4bb9-8dfb-4765-adb6-2a7cfb6c0f94"
+    },
+    {
+      "count": 1,
+      "rule_id": "b236190c-1c61-41e9-84b3-3fe03f6d76b0"
+    },
+    {
+      "count": 1,
+      "rule_id": "c7e91a02-d771-4a6d-a700-42587e0b1095"
+    },
+    {
+      "count": 1,
+      "rule_id": "cc7abbd0-762b-41e3-8a26-57ad50d2eea3"
+    },
+    {
+      "count": 1,
+      "rule_id": "cd5cfd80-aa5f-44c0-9c20-108c4ae12e3c"
+    },
+    {
+      "count": 1,
+      "rule_id": "d042284c-a296-4988-9be5-f424fadcc28c"
+    },
+    {
+      "count": 1,
+      "rule_id": "d059842b-6b9d-4ed1-b5c3-5b89143c6ede"
+    },
+    {
+      "count": 1,
+      "rule_id": "d21374ff-f574-44a7-9998-4a8c8bf33d7d"
+    },
+    {
+      "count": 1,
+      "rule_id": "d3c3861d-c504-4c77-ba55-224ba82d0118"
+    },
+    {
+      "count": 1,
+      "rule_id": "d522eca2-2973-4391-a3e0-ef0374321dae"
+    },
+    {
+      "count": 1,
+      "rule_id": "d7a95147-145f-4678-b85d-d1ff4a3bb3f6"
+    },
+    {
+      "count": 1,
+      "rule_id": "e32d4572-9826-4738-b651-95fa63747e8a"
+    },
+    {
+      "count": 1,
+      "rule_id": "e593cf51-88db-4ee1-b920-37e89012a3c9"
+    },
+    {
+      "count": 1,
+      "rule_id": "e7be6119-fc37-43f0-ad4f-1f3f99be2f9f"
+    },
+    {
+      "count": 1,
+      "rule_id": "ed965133-513f-41d9-a441-e38076a0798f"
+    },
+    {
+      "count": 1,
+      "rule_id": "f2c64357-b1d2-41b7-849f-34d2682c0fad"
+    },
+    {
+      "count": 1,
+      "rule_id": "ffa6861c-4461-4f59-8a41-578c39f3f23e"
+    }
+  ],
+  "counts": {
+    "alerts_out": 150,
+    "detections_in": 965,
+    "dropped_over_cap": 815,
+    "dropped_unreadable": 0,
+    "duplicates_merged": 0
+  },
+  "most_capped_rules": [
+    {
+      "detections_dropped": 461,
+      "title": "Alternate PowerShell Hosts - PowerShell Module"
+    },
+    {
+      "detections_dropped": 181,
+      "title": "Password Policy Enumerated"
+    },
+    {
+      "detections_dropped": 91,
+      "title": "Suspicious PowerShell Invocations - Generic - PowerShell Module"
+    },
+    {
+      "detections_dropped": 49,
+      "title": "Sysmon Blocked File Shredding"
+    },
+    {
+      "detections_dropped": 32,
+      "title": "Esentutl Volume Shadow Copy Service Keys"
+    },
+    {
+      "detections_dropped": 1,
+      "title": "Unsigned DLL Loaded by Windows Utility"
+    }
+  ],
+  "policy": {
+    "alerts_per_rule_per_dataset": 5,
+    "max_value_chars": 2000,
+    "noise_fields_removed": [
+      "@version",
+      "EventReceivedTime",
+      "ExecutionProcessID",
+      "Keywords",
+      "Message",
+      "Opcode",
+      "OpcodeValue",
+      "RecordNumber",
+      "Severity",
+      "SeverityValue",
+      "SourceModuleName",
+      "SourceModuleType",
+      "ThreadID",
+      "Version",
+      "host",
+      "port",
+      "tags"
+    ]
+  },
+  "timestamp_field_used": {
+    "@timestamp": 129,
+    "TimeCreated": 4,
+    "UtcTime": 17
+  },
+  "unreadable": []
+}
