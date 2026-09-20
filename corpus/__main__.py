@@ -33,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
 
+    sub.add_parser("validate", help="re-check every promise the corpus makes")
+
     p_split = sub.add_parser("split", help="build or verify the frozen dev/test split")
     p_split.add_argument("--refreeze", action="store_true",
                          help="deliberately replace a frozen split; disclose this in the datasheet")
@@ -70,6 +72,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "lookalike":
         from corpus import lookalike
         return lookalike.run()
+    if args.command == "validate":
+        from corpus import validate
+        return validate.run()
     if args.command == "split":
         from corpus import split
         return split.run(refreeze=args.refreeze)

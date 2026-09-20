@@ -1,0 +1,70 @@
+{
+  "counts": {
+    "labels": 64,
+    "lookalike_alerts": 8,
+    "real_alerts": 150
+  },
+  "results": [
+    {
+      "check": "alert schema",
+      "detail": "158 alerts valid, ids match their content",
+      "status": "PASS"
+    },
+    {
+      "check": "unique alert ids",
+      "detail": "158 distinct ids",
+      "status": "PASS"
+    },
+    {
+      "check": "answer key separated",
+      "detail": "no alert carries any of: label, label_source, rationale, split, pair_id",
+      "status": "PASS"
+    },
+    {
+      "check": "label schema",
+      "detail": "64 labels valid",
+      "status": "PASS"
+    },
+    {
+      "check": "label coverage",
+      "detail": "94 of 158 alerts are still unlabelled",
+      "status": "PENDING"
+    },
+    {
+      "check": "pairs",
+      "detail": "8 twins, each opposite to an existing parent",
+      "status": "PASS"
+    },
+    {
+      "check": "split integrity",
+      "detail": "no split yet - run `python -m corpus split`",
+      "status": "PENDING"
+    },
+    {
+      "check": "split leakage",
+      "detail": "no split yet",
+      "status": "PENDING"
+    },
+    {
+      "check": "class balance",
+      "detail": "benign 8, malicious 56 - minority class under 20%",
+      "status": "WARN"
+    },
+    {
+      "check": "rationale quality",
+      "detail": "all 64 rationales describe their alert",
+      "status": "PASS"
+    },
+    {
+      "check": "provenance",
+      "detail": "every real alert traces to a checksummed source file",
+      "status": "PASS"
+    }
+  ],
+  "status": {
+    "FAIL": 0,
+    "PASS": 7,
+    "PENDING": 3,
+    "WARN": 1
+  }
+}
