@@ -33,6 +33,11 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
 
+    p_score = sub.add_parser("score", help="score a prediction file against the ground truth")
+    p_score.add_argument("--predictions", required=True, help="path to a JSON Lines prediction file")
+    p_score.add_argument("--split", choices=("dev", "test"), default=None,
+                         help="score only this side of the split (default: everything labelled)")
+
     sub.add_parser("validate", help="re-check every promise the corpus makes")
 
     p_split = sub.add_parser("split", help="build or verify the frozen dev/test split")
@@ -72,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "lookalike":
         from corpus import lookalike
         return lookalike.run()
+    if args.command == "score":
+        from corpus import score
+        return score.run(args.predictions, args.split)
     if args.command == "validate":
         from corpus import validate
         return validate.run()
