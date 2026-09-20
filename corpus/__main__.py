@@ -33,6 +33,10 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("lookalike", help="build look-alike twins from labelled alerts")
 
+    p_baselines = sub.add_parser("baselines",
+                                help="run the trivial baselines and calibrate the scorer")
+    p_baselines.add_argument("--split", choices=("dev", "test", "all"), default="test")
+
     p_score = sub.add_parser("score", help="score a prediction file against the ground truth")
     p_score.add_argument("--predictions", required=True, help="path to a JSON Lines prediction file")
     p_score.add_argument("--split", choices=("dev", "test"), default=None,
@@ -77,6 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "lookalike":
         from corpus import lookalike
         return lookalike.run()
+    if args.command == "baselines":
+        from corpus import baselines
+        return baselines.run(None if args.split == "all" else args.split)
     if args.command == "score":
         from corpus import score
         return score.run(args.predictions, args.split)
