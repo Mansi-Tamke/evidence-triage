@@ -1,0 +1,292 @@
+{
+  "assertions": {
+    "by_operator": {
+      "absent": 1884,
+      "contains": 1365,
+      "contains_ci": 244,
+      "equals": 3699,
+      "matches": 652,
+      "not_equals": 34,
+      "not_matches": 141,
+      "present": 111
+    },
+    "by_reference_namespace": {
+      "attack": 446,
+      "baseline": 1580,
+      "rules": 812
+    },
+    "by_root": {
+      "alert": 5292,
+      "ref": 2838
+    },
+    "per_item": {
+      "max": 8,
+      "mean": 2.09,
+      "median": 2.0,
+      "min": 1,
+      "p10": 1,
+      "p90": 4
+    },
+    "total": 8130
+  },
+  "budget": {
+    "bundles_at_the_item_ceiling": 1,
+    "bundles_that_withheld": 1,
+    "headroom_chars": 18772,
+    "items_withheld": 1,
+    "max_chars": 24000,
+    "max_items": 40,
+    "rendered_evidence_chars": {
+      "max": 5228,
+      "mean": 2960.29,
+      "median": 2756.5,
+      "min": 1990,
+      "p10": 2181,
+      "p90": 4150
+    }
+  },
+  "bundles": 158,
+  "coverage": {
+    "alerts_carrying_each_kind": {
+      "absence": 158,
+      "account_context": 147,
+      "command_line": 58,
+      "file_path": 122,
+      "host_context": 158,
+      "network_indicator": 20,
+      "prevalence": 158,
+      "process_identity": 122,
+      "process_lineage": 86,
+      "rule_intent": 158,
+      "rule_reliability": 158,
+      "technique": 158
+    },
+    "event_derived_items": {
+      "histogram": {
+        "1": 5,
+        "10": 5,
+        "12": 12,
+        "13": 12,
+        "14": 2,
+        "15": 4,
+        "16": 20,
+        "18": 4,
+        "19": 11,
+        "2": 20,
+        "3": 12,
+        "4": 15,
+        "5": 19,
+        "6": 4,
+        "7": 3,
+        "8": 3,
+        "9": 7
+      },
+      "kinds": [
+        "account_context",
+        "command_line",
+        "file_path",
+        "network_indicator",
+        "process_identity",
+        "process_lineage"
+      ],
+      "max": 19,
+      "mean": 8.91,
+      "median": 8.0,
+      "min": 1,
+      "p10": 2,
+      "p90": 16
+    },
+    "items_per_alert": {
+      "max": 40,
+      "mean": 24.62,
+      "median": 24.0,
+      "min": 16,
+      "p10": 18,
+      "p90": 34
+    },
+    "kinds_per_alert": {
+      "max": 12,
+      "mean": 9.51,
+      "median": 9.0,
+      "min": 7,
+      "p10": 8,
+      "p90": 11
+    },
+    "thin": {
+      "alerts": [
+        "A-176fab276208",
+        "A-75789d6fdef3",
+        "A-872c9845867a",
+        "A-92f9573220c2",
+        "A-f8b9ad331da1"
+      ],
+      "by_rule": {
+        "Alternate PowerShell Hosts - PowerShell Module": 5
+      },
+      "count": 5,
+      "criterion": "at most 1 event-derived evidence item(s)",
+      "note": "not a defect to fix with more enrichers: these events carry no image and no command line, which is what their K12 absence evidence states",
+      "share": 0.0316
+    }
+  },
+  "enrichers": {
+    "absence": {
+      "alerts": 158,
+      "items": 435,
+      "version": 1
+    },
+    "account_context": {
+      "alerts": 147,
+      "items": 218,
+      "version": 1
+    },
+    "command_line": {
+      "alerts": 58,
+      "items": 202,
+      "version": 1
+    },
+    "file_path": {
+      "alerts": 122,
+      "items": 209,
+      "version": 1
+    },
+    "host_context": {
+      "alerts": 158,
+      "items": 474,
+      "version": 1
+    },
+    "network_indicator": {
+      "alerts": 20,
+      "items": 36,
+      "version": 1
+    },
+    "prevalence": {
+      "alerts": 158,
+      "items": 316,
+      "version": 1
+    },
+    "process_identity": {
+      "alerts": 122,
+      "items": 520,
+      "version": 1
+    },
+    "process_lineage": {
+      "alerts": 86,
+      "items": 222,
+      "version": 1
+    },
+    "rule_intent": {
+      "alerts": 158,
+      "items": 290,
+      "version": 1
+    },
+    "rule_reliability": {
+      "alerts": 158,
+      "items": 522,
+      "version": 1
+    },
+    "technique": {
+      "alerts": 158,
+      "items": 446,
+      "version": 1
+    }
+  },
+  "evidence_items": 3890,
+  "field_policy": {
+    "alerts": 158,
+    "allowed_names": 89,
+    "dropped_names": 22,
+    "dropped_occurrences": 1309,
+    "kept_occurrences": 2692,
+    "names_seen_dropped": 22,
+    "names_seen_kept": 89,
+    "never_seen": [],
+    "placeholder_valued": 0,
+    "truncated_here": {},
+    "truncated_upstream": {
+      "CommandLine": 20,
+      "ContextInfo": 5,
+      "Details": 2,
+      "ParentCommandLine": 11,
+      "Payload": 6,
+      "ServiceFileName": 2
+    },
+    "unknown_names": {}
+  },
+  "report_version": 1,
+  "rules": {
+    "distinct_rules": 73,
+    "richest": [
+      {
+        "alerts": 4,
+        "median_event_derived_items": 18.5,
+        "rule": "Net WebClient Casing Anomalies"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 19.0,
+        "rule": "Base64 Encoded PowerShell Command Detected"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 19.0,
+        "rule": "Potentially Suspicious Child Process Of Regsvr32"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 19.0,
+        "rule": "Suspicious Command Patterns In Scheduled Task Creation"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 19.0,
+        "rule": "Windows Shell/Scripting Processes Spawning Suspicious Programs"
+      }
+    ],
+    "thinnest": [
+      {
+        "alerts": 15,
+        "median_event_derived_items": 2.0,
+        "rule": "Alternate PowerShell Hosts - PowerShell Module"
+      },
+      {
+        "alerts": 5,
+        "median_event_derived_items": 2.0,
+        "rule": "Esentutl Volume Shadow Copy Service Keys"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 2.0,
+        "rule": "Malicious PowerShell Commandlets - PoshModule"
+      },
+      {
+        "alerts": 5,
+        "median_event_derived_items": 2.0,
+        "rule": "Suspicious PowerShell Invocations - Generic - PowerShell Module"
+      },
+      {
+        "alerts": 1,
+        "median_event_derived_items": 3.0,
+        "rule": "Bypass UAC Using DelegateExecute"
+      }
+    ]
+  },
+  "views": {
+    "bare": {
+      "max": 5589,
+      "mean": 1946.32,
+      "median": 1518.5,
+      "min": 591,
+      "p10": 817,
+      "p90": 3583
+    },
+    "evidence": {
+      "max": 10828,
+      "mean": 4917.61,
+      "median": 4614.0,
+      "min": 2679,
+      "p10": 2893,
+      "p90": 7734
+    }
+  }
+}

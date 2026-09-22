@@ -1,0 +1,125 @@
+{
+  "budget": {
+    "max_chars": 24000,
+    "max_items": 40
+  },
+  "builder_version": 1,
+  "built_from": [
+    {
+      "bytes": 374071,
+      "path": "data/alerts/real.jsonl",
+      "sha256": "8410bfcd210b1bf596a62b98bfec950043e0f37a227ee0ac0f21c7c69017b87c"
+    },
+    {
+      "bytes": 15442,
+      "path": "data/alerts/lookalike.jsonl",
+      "sha256": "f7c4cf4a47e13aacbcdc579d70106064040807d8c5a464c2950a75d61a55e1bd"
+    },
+    {
+      "bytes": 1915,
+      "path": "data/manifest-enrich.json",
+      "sha256": "9e42c416b1ecc1e30abdc4ff57599796094808de67b5352c9f16089ec1ad4c11"
+    }
+  ],
+  "bundle_version": "1",
+  "enrichers": [
+    {
+      "name": "rule_intent",
+      "version": 1
+    },
+    {
+      "name": "rule_reliability",
+      "version": 1
+    },
+    {
+      "name": "technique",
+      "version": 1
+    },
+    {
+      "name": "process_identity",
+      "version": 1
+    },
+    {
+      "name": "process_lineage",
+      "version": 1
+    },
+    {
+      "name": "file_path",
+      "version": 1
+    },
+    {
+      "name": "command_line",
+      "version": 1
+    },
+    {
+      "name": "network_indicator",
+      "version": 1
+    },
+    {
+      "name": "account_context",
+      "version": 1
+    },
+    {
+      "name": "host_context",
+      "version": 1
+    },
+    {
+      "name": "prevalence",
+      "version": 1
+    },
+    {
+      "name": "absence",
+      "version": 1
+    }
+  ],
+  "manifest_version": "1",
+  "outputs": {
+    "bundles": {
+      "bytes": 2185747,
+      "path": "data/evidence/bundles.jsonl",
+      "records": 158,
+      "sha256": "88d0d8240752afb452f4f2ffe681b6d47c391cfd05356619aa9580c0a08468eb"
+    },
+    "views": {
+      "bytes": 1156706,
+      "path": "data/evidence/views.jsonl",
+      "sha256": "ebf605775afe03618f5da8465e6acdff3a3dd8a4c9699532ac8728b312543330"
+    }
+  },
+  "statistics": {
+    "bundles": 158,
+    "items": {
+      "by_kind": {
+        "absence": 435,
+        "account_context": 218,
+        "command_line": 202,
+        "file_path": 209,
+        "host_context": 474,
+        "network_indicator": 36,
+        "prevalence": 316,
+        "process_identity": 520,
+        "process_lineage": 222,
+        "rule_intent": 290,
+        "rule_reliability": 522,
+        "technique": 446
+      },
+      "max": 40,
+      "mean": 24.62,
+      "median": 24.0,
+      "min": 16,
+      "total": 3890
+    },
+    "rendered_chars": {
+      "max": 5228,
+      "median": 2756.5,
+      "min": 1990
+    },
+    "withheld": {
+      "bundles": 1,
+      "by_kind": {
+        "prevalence": 1
+      },
+      "items": 1
+    }
+  }
+}

@@ -1,0 +1,286 @@
+{
+  "audit_version": 1,
+  "bundles": 158,
+  "checks": [
+    {
+      "check": "every module under enrich/ is classified as on or off the build path",
+      "detail": "23 module(s); unclassified: []",
+      "ok": true
+    },
+    {
+      "check": "no module on the build path reads a forbidden attribute",
+      "detail": "scanned 17 module(s); offenders: none",
+      "ok": true
+    },
+    {
+      "check": "no module on the build path imports the leakage audit, which reads origin",
+      "detail": "importers: none",
+      "ok": true
+    },
+    {
+      "check": "no module compiles with a syntax warning",
+      "detail": "warnings: none",
+      "ok": true
+    },
+    {
+      "check": "SafeAlert exposes exactly the six permitted fields",
+      "detail": "fields: ['alert_id', 'event', 'host', 'rule', 'timestamp', 'user']",
+      "ok": true
+    },
+    {
+      "check": "no bundle contains a forbidden key at any depth",
+      "detail": "offenders: none",
+      "ok": true
+    },
+    {
+      "check": "no evidence item cites an alert file or dataset documentation",
+      "detail": "offenders: none",
+      "ok": true
+    },
+    {
+      "check": "no rendered view contains a value that would reveal the origin",
+      "detail": "offenders: none",
+      "ok": true
+    },
+    {
+      "check": "bundles are ordered by alert_id, so a line's position reveals nothing",
+      "detail": "158 bundle(s)",
+      "ok": true
+    },
+    {
+      "check": "a real build opens no forbidden file",
+      "detail": "12 alert(s) built, 3 file(s) opened; forbidden files touched: none",
+      "ok": true
+    },
+    {
+      "check": "a real build reads only pinned data files",
+      "detail": "under data/: data/reference/attack.json, data/reference/baseline.json, data/reference/rules.json",
+      "ok": true
+    }
+  ],
+  "failed_checks": [],
+  "ok": true,
+  "perfect_separators": [],
+  "separability": {
+    "binary": {
+      "alert_side_tells": 5,
+      "features_tested": 747,
+      "look_alike_only": [
+        {
+          "feature": "statement:The command line contains an http or https URL inside the command text: \"https://download.microsoft.com/download/patch-kb5001.msu\".",
+          "lookalike": 2,
+          "real": 0,
+          "source": "already in the alert"
+        },
+        {
+          "feature": "statement:The command text contains the URL https://download.microsoft.com/download/patch-kb5001.msu.",
+          "lookalike": 2,
+          "real": 0,
+          "source": "already in the alert"
+        },
+        {
+          "feature": "statement:The host \"download.microsoft.com\" in the command text is a name rather than an address, and this project resolves no names, so nothing further about i",
+          "lookalike": 2,
+          "real": 0,
+          "source": "already in the alert"
+        }
+      ],
+      "look_alike_only_added_by_enrichment": 0,
+      "look_alike_only_total": 3,
+      "perfect_separators": []
+    },
+    "counts": {
+      "lookalike": 8,
+      "real": 150
+    },
+    "nearest_neighbour": {
+      "applicable": true,
+      "expected_by_chance": 0.36,
+      "look_alikes": 8,
+      "nearest_neighbour_also_look_alike": 2,
+      "note": "a weak 1-NN on kind counts; published, not thresholded"
+    },
+    "numeric": {
+      "disjoint_ranges": [],
+      "features_tested": 16,
+      "ranges": [
+        {
+          "feature": "chars:bare",
+          "lookalike": [
+            1448,
+            1640
+          ],
+          "real": [
+            591,
+            5589
+          ]
+        },
+        {
+          "feature": "chars:evidence",
+          "lookalike": [
+            4118,
+            5277
+          ],
+          "real": [
+            2679,
+            10828
+          ]
+        },
+        {
+          "feature": "count:absence",
+          "lookalike": [
+            1,
+            2
+          ],
+          "real": [
+            1,
+            4
+          ]
+        },
+        {
+          "feature": "count:account_context",
+          "lookalike": [
+            1,
+            2
+          ],
+          "real": [
+            0,
+            7
+          ]
+        },
+        {
+          "feature": "count:command_line",
+          "lookalike": [
+            0,
+            2
+          ],
+          "real": [
+            0,
+            7
+          ]
+        },
+        {
+          "feature": "count:file_path",
+          "lookalike": [
+            2,
+            2
+          ],
+          "real": [
+            0,
+            2
+          ]
+        },
+        {
+          "feature": "count:host_context",
+          "lookalike": [
+            3,
+            3
+          ],
+          "real": [
+            3,
+            3
+          ]
+        },
+        {
+          "feature": "count:network_indicator",
+          "lookalike": [
+            0,
+            2
+          ],
+          "real": [
+            0,
+            2
+          ]
+        },
+        {
+          "feature": "count:prevalence",
+          "lookalike": [
+            1,
+            2
+          ],
+          "real": [
+            1,
+            3
+          ]
+        },
+        {
+          "feature": "count:process_identity",
+          "lookalike": [
+            6,
+            6
+          ],
+          "real": [
+            0,
+            7
+          ]
+        },
+        {
+          "feature": "count:process_lineage",
+          "lookalike": [
+            3,
+            4
+          ],
+          "real": [
+            0,
+            4
+          ]
+        },
+        {
+          "feature": "count:rule_intent",
+          "lookalike": [
+            2,
+            2
+          ],
+          "real": [
+            1,
+            2
+          ]
+        },
+        {
+          "feature": "count:rule_reliability",
+          "lookalike": [
+            3,
+            4
+          ],
+          "real": [
+            3,
+            5
+          ]
+        },
+        {
+          "feature": "count:technique",
+          "lookalike": [
+            2,
+            8
+          ],
+          "real": [
+            1,
+            10
+          ]
+        },
+        {
+          "feature": "total:event_fields",
+          "lookalike": [
+            20,
+            25
+          ],
+          "real": [
+            7,
+            26
+          ]
+        },
+        {
+          "feature": "total:items",
+          "lookalike": [
+            26,
+            34
+          ],
+          "real": [
+            16,
+            40
+          ]
+        }
+      ]
+    }
+  }
+}

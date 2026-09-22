@@ -1,0 +1,29 @@
+# Pinned MITRE ATT&CK release used to name the techniques and tactics a rule claims.
+#
+# Enrichment never reads this bundle. `python -m enrich refs` downloads it once,
+# pins its SHA-256 in data/manifest-attack.json, and extracts a small lookup into
+# data/reference/attack.json. Everything after that reads the extract.
+#
+# Version 19.2 is chosen to match the pinned Sigma release: SigmaHQ r2026-07-01
+# tags rules with the v19 tactic vocabulary, in which the old Defense Evasion
+# tactic is split into Stealth (TA0005) and Defense Impairment (TA0112). Pinning
+# an older ATT&CK would leave 968 rules' tactic tags unresolvable.
+#
+# attack-stix-data publishes no GitHub releases, so the version is carried by the
+# filename and the bytes are pinned by our own checksum instead of by a tag.
+
+[release]
+name = "MITRE ATT&CK Enterprise (STIX 2.1)"
+version = "19.2"
+released = "2026-08-06"
+asset = "enterprise-attack-19.2.json"
+url = "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-19.2.json"
+license = "MITRE ATT&CK Terms of Use"
+homepage = "https://attack.mitre.org/"
+
+# What the extract keeps. Deliberately not the technique descriptions: those run to
+# paragraphs, and the evidence that explains this alert is the rule's own
+# description (K1). A technique entry exists to put a readable name and tactic
+# against a tag, nothing more.
+[extract]
+objects = ["attack-pattern", "x-mitre-tactic", "malware", "tool"]

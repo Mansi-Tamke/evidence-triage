@@ -1,0 +1,55 @@
+{
+  "manifest_version": "1",
+  "namespaces": {
+    "attack": {
+      "builder_version": 1,
+      "built_from": [
+        {
+          "path": "data/raw/attack/enterprise-attack-19.2.json",
+          "sha256": "dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4"
+        },
+        {
+          "path": "data/attack.toml",
+          "sha256": "1f8bac78b4e16526a54d32ff0919c4ee1b92e6813c61960d52f0b42b3d07cc6d"
+        }
+      ],
+      "bytes": 377596,
+      "describes": "readable names for the ATT&CK techniques, tactics and software a rule's tags claim",
+      "entries": 1701,
+      "path": "data/reference/attack.json",
+      "sha256": "dd969c3a4906b6e3021dc2c211d5eb353aa94906bd3416ae67991fd7cc87e263"
+    },
+    "baseline": {
+      "builder_version": 3,
+      "built_from": [
+        {
+          "path": "data/manifest-raw.json",
+          "sha256": "6fccd77bb3336c302f55c35fe58daddbe7a7f5f0055553f41f7874e77775282f"
+        }
+      ],
+      "bytes": 88886,
+      "describes": "what is demonstrably widespread across the pinned recordings, and what each host is observed to log",
+      "entries": 158,
+      "path": "data/reference/baseline.json",
+      "sha256": "950ae6f4b2ae5d96c12e48c01d59a3e9aa42f4df317cb8b32bf9f7432e0966ce"
+    },
+    "rules": {
+      "builder_version": 1,
+      "built_from": [
+        {
+          "path": "data/raw/sigma/sigma_all_rules.zip",
+          "sha256": "5725c91b5813587ad6a4b0b8e0233fa44348b1595f818d8b7fd39d6033385085"
+        },
+        {
+          "path": "data/rules-selected.json",
+          "sha256": "7a3448b6f74d0490247db72b3fbdca3b9519b0953d9857194bb19750b549998f"
+        }
+      ],
+      "bytes": 1771456,
+      "describes": "what each pinned Sigma rule detects, and its author's caveats",
+      "entries": 2076,
+      "path": "data/reference/rules.json",
+      "sha256": "318e5bab54fb5a36acf0c9a5890773499c731c91a1296fcb887027afe89fa9f1"
+    }
+  }
+}

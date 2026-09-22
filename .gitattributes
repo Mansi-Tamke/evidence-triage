@@ -1,3 +1,22 @@
 # Checksummed evidence files: Git must store and check out these bytes unchanged.
 data/metadata/*.yaml  -text
 data/manifest-raw.json  text eol=lf
+
+# Module 2. data/attack.toml is hashed into built_from in data/manifest-enrich.json,
+# so a CRLF checkout would change that recorded hash on one platform and not another
+# even though the extract itself is identical. The reference extracts are single-line
+# canonical JSON with no newlines at all; -text keeps Git from touching them anyway.
+data/attack.toml  text eol=lf
+data/manifest-enrich.json  text eol=lf
+data/manifest-attack.json  text eol=lf
+data/reference/*.json  -text
+
+# Steps 2.11 to 2.15. bundles.jsonl and views.jsonl are written as ASCII bytes with
+# LF endings and their SHA-256 is recorded in data/evidence/manifest.json. A CRLF
+# checkout would change those hashes on Windows and not on Linux, which is exactly
+# the failure data/attack.toml already had once.
+data/evidence/bundles.jsonl  -text
+data/evidence/views.jsonl  -text
+data/evidence/manifest.json  text eol=lf
+data/evidence/leakage-report.json  text eol=lf
+data/evidence/health-report.json  text eol=lf
