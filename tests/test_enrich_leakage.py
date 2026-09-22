@@ -94,23 +94,42 @@ def test_the_audit_itself_is_off_the_enrichment_path():
     assert "leakage.py" not in ENRICHMENT_PATH
 
 
+SCRATCH_MODULE = paths.PROJECT_ROOT / "enrich" / "_scratch_for_a_test.py"
+
+
 def test_every_module_under_enrich_is_classified():
     present = {path.relative_to(paths.PROJECT_ROOT / "enrich").as_posix()
                for path in (paths.PROJECT_ROOT / "enrich").rglob("*.py")
                if "__pycache__" not in path.parts}
-    assert present == set(ENRICHMENT_PATH) | set(OFF_PATH)
+    classified = set(ENRICHMENT_PATH) | set(OFF_PATH)
+    stray = sorted(present - classified)
+    # Named explicitly, because an UNTRACKED leftover produces exactly this failure and the
+    # bare set comparison gives no hint where it came from. test_an_unclassified_module_is_reported
+    # below writes SCRATCH_MODULE and removes it again; an interrupted run leaves it behind, and
+    # then this test fails on a file nobody wrote deliberately.
+    assert not stray, (
+        f"unclassified module(s) under enrich/: {stray}. "
+        f"If {SCRATCH_MODULE.name} is among them it is a leftover from an interrupted test run, "
+        f"not a real module - delete it and re-run. Otherwise classify it in leakage.py.")
+    assert not sorted(classified - present), (
+        f"classified but missing from enrich/: {sorted(classified - present)}")
 
 
 def test_an_unclassified_module_is_reported(tmp_path, monkeypatch):
-    extra = paths.PROJECT_ROOT / "enrich" / "_scratch_for_a_test.py"
-    extra.write_text("x = 1\n", encoding="utf-8")
+    # Refuse to run if the file is already there. Writing over it would be harmless, but the
+    # unlink in the finally block would then delete a file this test did not create - which is
+    # how the evidence for the failure above quietly disappears before anyone can look at it.
+    assert not SCRATCH_MODULE.exists(), (
+        f"{SCRATCH_MODULE} already exists - a leftover from an interrupted run of this test. "
+        f"Delete it and re-run; this test will not remove a file it did not create.")
+    SCRATCH_MODULE.write_text("x = 1\n", encoding="utf-8")
     try:
         found = {finding.check: finding for finding in leakage.source_checks()}
         check = "every module under enrich/ is classified as on or off the build path"
         assert not found[check].ok
-        assert "_scratch_for_a_test.py" in found[check].detail
+        assert SCRATCH_MODULE.name in found[check].detail
     finally:
-        extra.unlink()
+        SCRATCH_MODULE.unlink()
 
 
 # --------------------------------------------------------------------------- #
