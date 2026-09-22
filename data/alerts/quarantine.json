@@ -1,0 +1,415 @@
+{
+  "alert_ids": [
+    "A-006da83ff040",
+    "A-0165b942d960",
+    "A-0208402f4143",
+    "A-0354b4aaf1dd",
+    "A-0b8f13941eeb",
+    "A-176fab276208",
+    "A-233c327c31d9",
+    "A-2851ae4b1a86",
+    "A-2fc641a4dcc4",
+    "A-35f2931f2289",
+    "A-3e3fe563a42c",
+    "A-5a3930fedb9f",
+    "A-64d9701f4eb6",
+    "A-708f0f1d94ab",
+    "A-75789d6fdef3",
+    "A-877d741f7150",
+    "A-9ca387d8da92",
+    "A-b43d6f53b2f4"
+  ],
+  "alerts": [
+    {
+      "alert_id": "A-006da83ff040",
+      "assertions": 70,
+      "bare_view_chars": 3742,
+      "criterion": "longest_event_value",
+      "event_derived_items": 19,
+      "event_id": "1",
+      "evidence_items": 35,
+      "evidence_view_chars": 8097,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 2014,
+      "rule_level": "medium",
+      "rule_title": "Suspicious Execution of Powershell with Base64",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-0165b942d960",
+      "assertions": 47,
+      "bare_view_chars": 1412,
+      "criterion": "lowest_rule_level",
+      "event_derived_items": 12,
+      "event_id": "1",
+      "evidence_items": 25,
+      "evidence_view_chars": 4139,
+      "host": "WORKSTATION5",
+      "longest_event_value": 195,
+      "rule_level": "medium",
+      "rule_title": "Wscript Shell Run In CommandLine",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-0208402f4143",
+      "assertions": 54,
+      "bare_view_chars": 1197,
+      "criterion": "estate_pandalab",
+      "event_derived_items": 10,
+      "event_id": "7",
+      "evidence_items": 26,
+      "evidence_view_chars": 4200,
+      "host": "DC01.pandalab.com",
+      "longest_event_value": 195,
+      "rule_level": "high",
+      "rule_title": "Suspicious Volume Shadow Copy VSS_PS.dll Load",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-0354b4aaf1dd",
+      "assertions": 45,
+      "bare_view_chars": 2611,
+      "criterion": "script_block_event",
+      "event_derived_items": 5,
+      "event_id": "4104",
+      "evidence_items": 19,
+      "evidence_view_chars": 5125,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 1909,
+      "rule_level": "high",
+      "rule_title": "Suspicious PowerShell Invocations - Specific",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-0b8f13941eeb",
+      "assertions": 47,
+      "bare_view_chars": 2644,
+      "criterion": "estate_mordor",
+      "event_derived_items": 5,
+      "event_id": "4104",
+      "evidence_items": 20,
+      "evidence_view_chars": 5260,
+      "host": "WORKSTATION5.mordor.local",
+      "longest_event_value": 1931,
+      "rule_level": "high",
+      "rule_title": "AMSI Bypass Pattern Assembly GetType",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-176fab276208",
+      "assertions": 44,
+      "bare_view_chars": 614,
+      "criterion": "thinnest_event_evidence",
+      "event_derived_items": 1,
+      "event_id": "4103",
+      "evidence_items": 18,
+      "evidence_view_chars": 2824,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 45,
+      "rule_level": "medium",
+      "rule_title": "Alternate PowerShell Hosts - PowerShell Module",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-233c327c31d9",
+      "assertions": 70,
+      "bare_view_chars": 3740,
+      "criterion": "most_command_line_evidence",
+      "event_derived_items": 19,
+      "event_id": "1",
+      "evidence_items": 35,
+      "evidence_view_chars": 8118,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 2014,
+      "rule_level": "high",
+      "rule_title": "HackTool - Empire PowerShell Launch Parameters",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-2851ae4b1a86",
+      "assertions": 37,
+      "bare_view_chars": 686,
+      "criterion": "min_evidence_items",
+      "event_derived_items": 2,
+      "event_id": "13",
+      "evidence_items": 16,
+      "evidence_view_chars": 2687,
+      "host": "WORKSTATION5",
+      "longest_event_value": 88,
+      "rule_level": "high",
+      "rule_title": "Esentutl Volume Shadow Copy Service Keys",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-2fc641a4dcc4",
+      "assertions": 52,
+      "bare_view_chars": 978,
+      "criterion": "discrete_network_fields",
+      "event_derived_items": 6,
+      "event_id": "3",
+      "evidence_items": 23,
+      "evidence_view_chars": 3667,
+      "host": "WORKSTATION5.mordor.local",
+      "longest_event_value": 36,
+      "rule_level": "medium",
+      "rule_title": "Network Connection Initiated By Regsvr32.EXE",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-35f2931f2289",
+      "assertions": 57,
+      "bare_view_chars": 1643,
+      "criterion": "most_network_indicator_evidence",
+      "event_derived_items": 16,
+      "event_id": "1",
+      "evidence_items": 34,
+      "evidence_view_chars": 5386,
+      "host": "WORKSTATION5",
+      "longest_event_value": 202,
+      "rule_level": "high",
+      "rule_title": "File With Suspicious Extension Downloaded Via Bitsadmin",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-3e3fe563a42c",
+      "assertions": 57,
+      "bare_view_chars": 1346,
+      "criterion": "process_access_pair",
+      "event_derived_items": 8,
+      "event_id": "10",
+      "evidence_items": 24,
+      "evidence_view_chars": 4351,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 420,
+      "rule_level": "medium",
+      "rule_title": "Potential Credential Dumping Activity Via LSASS",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-5a3930fedb9f",
+      "assertions": 74,
+      "bare_view_chars": 5589,
+      "criterion": "withheld_evidence",
+      "event_derived_items": 18,
+      "event_id": "1",
+      "evidence_items": 40,
+      "evidence_view_chars": 10828,
+      "host": "WORKSTATION6.theshire.local",
+      "longest_event_value": 2014,
+      "rule_level": "high",
+      "rule_title": "Suspicious SYSTEM User Process Creation",
+      "withheld": true
+    },
+    {
+      "alert_id": "A-64d9701f4eb6",
+      "assertions": 37,
+      "bare_view_chars": 678,
+      "criterion": "min_view_chars",
+      "event_derived_items": 2,
+      "event_id": "13",
+      "evidence_items": 16,
+      "evidence_view_chars": 2679,
+      "host": "WORKSTATION5",
+      "longest_event_value": 80,
+      "rule_level": "high",
+      "rule_title": "Esentutl Volume Shadow Copy Service Keys",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-708f0f1d94ab",
+      "assertions": 74,
+      "bare_view_chars": 3892,
+      "criterion": "max_evidence_items",
+      "event_derived_items": 19,
+      "event_id": "1",
+      "evidence_items": 38,
+      "evidence_view_chars": 8661,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 2014,
+      "rule_level": "high",
+      "rule_title": "Windows Shell/Scripting Processes Spawning Suspicious Programs",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-75789d6fdef3",
+      "assertions": 44,
+      "bare_view_chars": 614,
+      "criterion": "thinnest_event_evidence",
+      "event_derived_items": 1,
+      "event_id": "4103",
+      "evidence_items": 18,
+      "evidence_view_chars": 2824,
+      "host": "WORKSTATION5.theshire.local",
+      "longest_event_value": 45,
+      "rule_level": "medium",
+      "rule_title": "Alternate PowerShell Hosts - PowerShell Module",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-877d741f7150",
+      "assertions": 51,
+      "bare_view_chars": 1221,
+      "criterion": "no_actor_account",
+      "event_derived_items": 7,
+      "event_id": "10",
+      "evidence_items": 22,
+      "evidence_view_chars": 3857,
+      "host": "WORKSTATION5",
+      "longest_event_value": 525,
+      "rule_level": "medium",
+      "rule_title": "Potential Credential Dumping Activity Via LSASS",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-9ca387d8da92",
+      "assertions": 57,
+      "bare_view_chars": 1420,
+      "criterion": "estate_mordordc",
+      "event_derived_items": 9,
+      "event_id": "7",
+      "evidence_items": 26,
+      "evidence_view_chars": 4894,
+      "host": "MORDORDC.theshire.local",
+      "longest_event_value": 195,
+      "rule_level": "medium",
+      "rule_title": "PowerShell Core DLL Loaded By Non PowerShell Process",
+      "withheld": false
+    },
+    {
+      "alert_id": "A-b43d6f53b2f4",
+      "assertions": 67,
+      "bare_view_chars": 5503,
+      "criterion": "max_view_chars",
+      "event_derived_items": 18,
+      "event_id": "1",
+      "evidence_items": 35,
+      "evidence_view_chars": 10134,
+      "host": "WORKSTATION6.theshire.local",
+      "longest_event_value": 2014,
+      "rule_level": "high",
+      "rule_title": "Net WebClient Casing Anomalies",
+      "withheld": false
+    }
+  ],
+  "counts": {
+    "distinct_rules_quarantined": 15,
+    "quarantined": 18,
+    "real_alerts": 150,
+    "remaining_for_split": 132,
+    "thin_alerts_quarantined": 2,
+    "thin_alerts_remaining": 3
+  },
+  "criteria": [
+    {
+      "count": 1,
+      "name": "withheld_evidence",
+      "reason": "The only bundle whose evidence was dropped under the 40-item budget. Its view carries a disclosure line that is NOT an evidence id, so a parser must refuse a citation to it. n=1 in the corpus, so it could never have supported a measurement."
+    },
+    {
+      "count": 2,
+      "name": "thinnest_event_evidence",
+      "reason": "Fewest event-derived evidence items. These are the abstention cases: the bundle states its own ignorance and the correct behaviour is to escalate. Two of the five are spent here; three stay in the split so abstention is still measured."
+    },
+    {
+      "count": 1,
+      "name": "max_evidence_items",
+      "reason": "Most citable ids in one bundle - the widest space for a model to invent an id that does not exist."
+    },
+    {
+      "count": 1,
+      "name": "min_evidence_items",
+      "reason": "Smallest bundle, for the opposite failure: citing an id above the highest one present."
+    },
+    {
+      "count": 1,
+      "name": "max_view_chars",
+      "reason": "Largest rendered evidence view. This is the num_ctx stress case: if the context window is set too small, this is the alert whose prompt is silently truncated."
+    },
+    {
+      "count": 1,
+      "name": "min_view_chars",
+      "reason": "Smallest rendered evidence view, the floor of the prompt size range."
+    },
+    {
+      "count": 1,
+      "name": "longest_event_value",
+      "reason": "Longest single event value in the corpus. Quoting, escaping and per-value truncation all fail here first."
+    },
+    {
+      "count": 1,
+      "name": "discrete_network_fields",
+      "reason": "One of only five alerts carrying real DestinationIp / IpAddress fields rather than addresses extracted from command text."
+    },
+    {
+      "count": 1,
+      "name": "process_access_pair",
+      "reason": "A handle opened from one process into another, where K5 lineage describes two processes instead of a parent and a child - a shape the prompt must not confuse."
+    },
+    {
+      "count": 1,
+      "name": "no_actor_account",
+      "reason": "No actor account recorded at all, so K9 states the record's own identity instead. A model that reads that as 'ran as SYSTEM' is wrong, and this is where it shows."
+    },
+    {
+      "count": 1,
+      "name": "most_command_line_evidence",
+      "reason": "Most K6 command-line constructs in one bundle - the densest set of closely related statements, where a model is likeliest to cite the neighbour of what it meant."
+    },
+    {
+      "count": 1,
+      "name": "most_network_indicator_evidence",
+      "reason": "Most K8 network indicators, for the same reason in a different kind."
+    },
+    {
+      "count": 1,
+      "name": "estate_pandalab",
+      "reason": "One alert from the DC01.pandalab.com estate, the least represented of the three simulated environments."
+    },
+    {
+      "count": 1,
+      "name": "estate_mordor",
+      "reason": "One alert whose host string spells the mordor.local estate."
+    },
+    {
+      "count": 1,
+      "name": "estate_mordordc",
+      "reason": "One alert from MORDORDC, so all six host spellings in the corpus appear here and none of them is first seen during a scored run."
+    },
+    {
+      "count": 1,
+      "name": "lowest_rule_level",
+      "reason": "The least-trusted rule severity present. K2 reliability evidence matters most where the rule's own author trusts it least."
+    },
+    {
+      "count": 1,
+      "name": "script_block_event",
+      "reason": "An EventID 4104 script-block record: a single enormous text field rather than many small ones, which renders unlike every other event shape in the corpus."
+    }
+  ],
+  "policy": {
+    "chosen_by": "declared structural criteria, before any prompt or model output existed",
+    "eligible": "real alerts only; look-alike twins are excluded by design",
+    "excluded_from": [
+      "dev",
+      "test"
+    ],
+    "max_per_rule": 2,
+    "purpose": "alerts spent on Module 3 prompt development; never scored anywhere"
+  },
+  "quarantine_version": "1",
+  "ranges_quarantined": {
+    "event_derived_items": [
+      1,
+      19
+    ],
+    "evidence_items": [
+      16,
+      40
+    ],
+    "evidence_view_chars": [
+      2679,
+      10828
+    ]
+  },
+  "sha256": "d5d4b27d63527c555e55ca39ba86dd4200fc26f11144fd6b421df22ee063a1c1"
+}

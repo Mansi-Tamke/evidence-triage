@@ -109,16 +109,26 @@ def check_labels(alerts: list[dict], labels: list[dict]) -> list[Result]:
 
     alert_ids = {a["alert_id"] for a in alerts}
     labelled = {r["alert_id"] for r in labels}
+    # Quarantined alerts are scored nowhere, so they are not required to be labelled
+    # (corpus/split.py:readiness says why). Counting them here would disagree with what
+    # `corpus split` reports, and the two numbers have to mean the same thing.
+    from corpus.quarantine import quarantined_ids
+    quarantined = quarantined_ids()
+    scoreable = alert_ids - quarantined
     orphans = labelled - alert_ids
-    missing = alert_ids - labelled
+    missing = scoreable - labelled
+    held = len(quarantined & (alert_ids - labelled))
+    suffix = f" ({held} quarantined alert(s) unlabelled and not required)" if held else ""
     if orphans:
         results.append(Result("label coverage", FAIL,
                               f"{len(orphans)} labels point at alerts that do not exist"))
     elif missing:
         results.append(Result("label coverage", PENDING,
-                              f"{len(missing)} of {len(alert_ids)} alerts are still unlabelled"))
+                              f"{len(missing)} of {len(scoreable)} scoreable alerts are still "
+                              f"unlabelled{suffix}"))
     else:
-        results.append(Result("label coverage", PASS, f"all {len(alert_ids)} alerts are labelled"))
+        results.append(Result("label coverage", PASS,
+                              f"all {len(scoreable)} scoreable alerts are labelled{suffix}"))
     return results
 
 
@@ -173,7 +183,10 @@ def check_split(alerts: list[dict], labels: dict[str, dict]) -> list[Result]:
               if a["origin"] == "lookalike"
               and a["provenance"]["template_id"] in held_out
               and assignment.get(a["alert_id"]) == "dev"]
-    unassigned = [r for r in labels.values() if r.get("split") not in ("dev", "test")]
+    # "quarantine" is a real assignment (see corpus/quarantine.py), so it does not count as
+    # a label without a split. Only "unassigned" or a missing value does.
+    unassigned = [r for r in labels.values()
+                  if r.get("split") not in ("dev", "test", "quarantine")]
 
     problems = []
     if crossing:

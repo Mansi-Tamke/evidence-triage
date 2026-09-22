@@ -6,6 +6,10 @@ Run with:
 
 Why it works this way (docs/labelling-protocol.md, section 8):
   - prompts, thresholds and enrichment rules are tuned on DEV only; TEST is read at the end, once;
+  - alerts in data/alerts/quarantine.json are held out of BOTH sides. They are spent on
+    Module 3 prompt development, where model output is seen and the prompt changed in
+    response, so they can never support a measurement. See corpus/quarantine.py for why
+    that is the contaminating act rather than reading a label;
   - a look-alike and its parent share a GROUP and always land on the same side, otherwise the
     test set would contain the near-twin of something already tuned against;
   - the split is stratified by label and origin, so both sides keep the same class balance;
@@ -15,6 +19,7 @@ Why it works this way (docs/labelling-protocol.md, section 8):
     on any machine, and the frozen test set is recorded by hash.
 
 Output: data/alerts/split.json, and the split field filled in data/alerts/labels.jsonl
+        (dev, test, or quarantine)
 
 Exit codes: 0 ok, 2 input missing, 8 corpus not ready, 9 frozen split no longer matches.
 """
@@ -27,6 +32,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from corpus.fetch import EXIT_CONFIG, EXIT_OK, write_manifest
+from corpus.quarantine import quarantined_ids
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ALERTS_DIR = PROJECT_ROOT / "data" / "alerts"
@@ -47,12 +53,23 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def readiness(alerts: list[dict], labels: dict[str, dict]) -> list[str]:
-    """Everything that must be true before a split may be built."""
+def readiness(alerts: list[dict], labels: dict[str, dict],
+              quarantined: frozenset[str] = frozenset()) -> list[str]:
+    """Everything that must be true before a split may be built.
+
+    A QUARANTINED alert does not need a label. Its label could never be used: no metric is
+    computed over it, so labelling it would be effort spent on an alert no result depends on.
+    It also removes a temptation - with no label there is nothing to check a model's verdict
+    against during prompt development, which is the dev-only loop this whole arrangement
+    exists to protect. Module 3's own gate is label-free by construction.
+    """
     problems = []
-    unlabelled = [a["alert_id"] for a in alerts if a["alert_id"] not in labels]
+    unlabelled = [a["alert_id"] for a in alerts
+                  if a["alert_id"] not in labels and a["alert_id"] not in quarantined]
     if unlabelled:
-        problems.append(f"{len(unlabelled)} of {len(alerts)} alerts are still unlabelled")
+        scoreable = len(alerts) - len(quarantined)
+        problems.append(f"{len(unlabelled)} of {scoreable} scoreable alerts are still "
+                        f"unlabelled ({len(quarantined)} quarantined alert(s) need no label)")
     orphans = [a["alert_id"] for a in alerts
                if a["origin"] == "lookalike" and a["provenance"]["derived_from"] not in labels]
     if orphans:
@@ -83,8 +100,36 @@ def held_out_templates(alerts: list[dict]) -> list[str]:
     return sorted(templates, key=group_rank)[:count]
 
 
-def assign(alerts: list[dict], labels: dict[str, dict]) -> dict[str, str]:
-    """Return alert_id -> 'dev' or 'test', decided per group and stratified by label and origin."""
+def partition(alerts: list[dict],
+              quarantined: frozenset[str]) -> tuple[list[dict], list[dict]]:
+    """Split the corpus into (scoreable, quarantined), whole GROUPS at a time.
+
+    Group-wise, not alert-wise: if a quarantined alert ever had a look-alike twin, the twin
+    has to go with it or the pair would be broken across the boundary. corpus.quarantine
+    makes a twin's parent ineligible precisely so this never has to happen, and doing it by
+    group here means that guard failing would be caught rather than silently producing an
+    orphan.
+    """
+    if not quarantined:
+        return list(alerts), []
+    held_keys = {group_key(a) for a in alerts if a["alert_id"] in quarantined}
+    scoreable = [a for a in alerts if group_key(a) not in held_keys]
+    held = [a for a in alerts if group_key(a) in held_keys]
+    return scoreable, held
+
+
+def assign(alerts: list[dict], labels: dict[str, dict],
+           quarantined: frozenset[str] = frozenset()) -> dict[str, str]:
+    """Return alert_id -> 'dev', 'test' or 'quarantine'.
+
+    dev/test are decided per group and stratified by label and origin, over the scoreable
+    alerts only. Quarantined groups are assigned before any stratification, so they cannot
+    affect the class balance of either side.
+    """
+    scoreable, held = partition(alerts, quarantined)
+    assignment: dict[str, str] = {a["alert_id"]: "quarantine" for a in held}
+    alerts = scoreable
+
     groups: dict[str, list[dict]] = defaultdict(list)
     for alert in alerts:
         groups[group_key(alert)].append(alert)
@@ -96,7 +141,6 @@ def assign(alerts: list[dict], labels: dict[str, dict]) -> dict[str, str]:
         stratum = (labels[anchor["alert_id"]]["label"], anchor["origin"])
         strata[stratum].append(key)
 
-    assignment: dict[str, str] = {}
     for stratum in sorted(strata):
         keys = sorted(strata[stratum], key=group_rank)
         quota = round(len(keys) * TEST_SHARE)
@@ -115,12 +159,17 @@ def test_fingerprint(assignment: dict[str, str]) -> str:
     return hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
 
 
-def describe(alerts: list[dict], labels: dict[str, dict], assignment: dict[str, str]) -> dict:
+def describe(alerts: list[dict], labels: dict[str, dict], assignment: dict[str, str],
+             quarantined: frozenset[str] = frozenset()) -> dict:
     by_id = {a["alert_id"]: a for a in alerts}
-    counts: dict[str, Counter] = {"dev": Counter(), "test": Counter()}
+    counts: dict[str, Counter] = {"dev": Counter(), "test": Counter(), "quarantine": Counter()}
     for alert_id, side in assignment.items():
-        alert, label = by_id[alert_id], labels[alert_id]
-        counts[side][label["label"]] += 1
+        alert = by_id[alert_id]
+        label = labels.get(alert_id)          # a quarantined alert may carry no label at all
+        if label:
+            counts[side][label["label"]] += 1
+        else:
+            counts[side]["unlabelled"] += 1
         counts[side][f"origin:{alert['origin']}"] += 1
         counts[side]["total"] += 1
 
@@ -129,7 +178,13 @@ def describe(alerts: list[dict], labels: dict[str, dict], assignment: dict[str, 
     return {
         "policy": {"test_share": round(TEST_SHARE, 3),
                    "held_out_template_share": HELD_OUT_TEMPLATE_SHARE,
-                   "grouping": "a look-alike and its parent share one group"},
+                   "grouping": "a look-alike and its parent share one group",
+                   "quarantine": "held out of both sides; see data/alerts/quarantine.json"},
+        "quarantine": {
+            "alerts": len(quarantined),
+            "sha256": _quarantine_hash(),
+            "note": "spent on Module 3 prompt development; no metric is computed over these",
+        },
         "held_out_templates": held_out_templates(alerts),
         "counts": {side: dict(sorted(counter.items())) for side, counter in counts.items()},
         "malicious_share": {
@@ -139,6 +194,19 @@ def describe(alerts: list[dict], labels: dict[str, dict], assignment: dict[str, 
         "test_set_sha256": test_fingerprint(assignment),
         "assignment": dict(sorted(assignment.items())),
     }
+
+
+def _quarantine_hash() -> str | None:
+    """The identity of the quarantine set this split was built against.
+
+    Recorded in split.json so that refreezing the quarantine and leaving the split alone is
+    visible in a diff, rather than something you have to notice.
+    """
+    from corpus import quarantine
+    try:
+        return quarantine.read()["sha256"]
+    except (FileNotFoundError, KeyError):
+        return None
 
 
 def _groups(alerts: list[dict]) -> dict[str, list[dict]]:
@@ -164,7 +232,12 @@ def run(refreeze: bool = False) -> int:
         return EXIT_CONFIG
     labels = {record["alert_id"]: record for record in label_records}
 
-    problems = readiness(alerts, labels)
+    quarantined = quarantined_ids()
+    if quarantined:
+        print(f"corpus split - holding out {len(quarantined)} quarantined alert(s) "
+              f"(data/alerts/quarantine.json)")
+
+    problems = readiness(alerts, labels, quarantined)
     if problems:
         print("corpus split - the corpus is not ready to be split:")
         for problem in problems:
@@ -172,8 +245,8 @@ def run(refreeze: bool = False) -> int:
         print("RESULT: finish labelling, re-run `merge` and `lookalike`, then split")
         return EXIT_NOT_READY
 
-    assignment = assign(alerts, labels)
-    report = describe(alerts, labels, assignment)
+    assignment = assign(alerts, labels, quarantined)
+    report = describe(alerts, labels, assignment, quarantined)
 
     frozen = json.loads(SPLIT_PATH.read_text(encoding="utf-8")) if SPLIT_PATH.is_file() else None
     if frozen and not refreeze and frozen.get("test_set_sha256") != report["test_set_sha256"]:
@@ -187,13 +260,18 @@ def run(refreeze: bool = False) -> int:
     write_manifest(report, SPLIT_PATH)
 
     print("corpus split")
-    for side in ("dev", "test"):
+    for side in ("dev", "test", "quarantine"):
+        if not report["counts"][side]["total"]:
+            continue
         counts = report["counts"][side]
-        print(f"  {side:<5} {counts['total']:>4} alerts   malicious {counts.get('malicious', 0)}, "
-              f"benign {counts.get('benign', 0)}   real {counts.get('origin:real', 0)}, "
-              f"lookalike {counts.get('origin:lookalike', 0)}   "
-              f"malicious share {report['malicious_share'][side]}")
+        share = report["malicious_share"].get(side)
+        print(f"  {side:<10} {counts['total']:>4} alerts   malicious {counts.get('malicious', 0)}, "
+              f"benign {counts.get('benign', 0)}, unlabelled {counts.get('unlabelled', 0)}   "
+              f"real {counts.get('origin:real', 0)}, "
+              f"lookalike {counts.get('origin:lookalike', 0)}"
+              + (f"   malicious share {share}" if share is not None else ""))
     print(f"  groups crossing the split       {report['groups_crossing_the_split']:>6}   (must be 0)")
+    print(f"  quarantine set                  {str(report['quarantine']['sha256'])[:32]}")
     print(f"  templates held out for test     {', '.join(report['held_out_templates']) or 'none'}")
     print(f"  test set SHA-256                {report['test_set_sha256'][:32]}")
     print(f"RESULT: split written  ->  {SPLIT_PATH.relative_to(PROJECT_ROOT).as_posix()}")

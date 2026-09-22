@@ -51,6 +51,10 @@ class Split(StrEnum):
     UNASSIGNED = "unassigned"
     DEV = "dev"
     TEST = "test"
+    # Spent on Module 3 prompt development and scored nowhere. An explicit third value,
+    # not "unassigned": an alert with no split is an unfinished corpus, while a quarantined
+    # alert is a deliberate exclusion recorded in data/alerts/quarantine.json.
+    QUARANTINE = "quarantine"
 
 
 class _Strict(BaseModel):

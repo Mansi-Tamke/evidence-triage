@@ -48,6 +48,13 @@ def main(argv: list[str] | None = None) -> int:
     p_split.add_argument("--refreeze", action="store_true",
                          help="deliberately replace a frozen split; disclose this in the datasheet")
 
+    p_quarantine = sub.add_parser(
+        "quarantine",
+        help="build or verify the frozen prompt-development quarantine set")
+    p_quarantine.add_argument("--refreeze", action="store_true",
+                              help="deliberately replace a frozen quarantine set; "
+                                   "disclose this in the datasheet")
+
     p_review = sub.add_parser("review", help="interactive label review, one alert at a time")
     p_review.add_argument("--labeller", required=True,
                           help="your name; each labeller writes their own file")
@@ -93,6 +100,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "split":
         from corpus import split
         return split.run(refreeze=args.refreeze)
+    if args.command == "quarantine":
+        from corpus import quarantine
+        return quarantine.run(refreeze=args.refreeze)
     if args.command == "review":
         from corpus import review
         return review.run(args.labeller, args.only, args.limit)

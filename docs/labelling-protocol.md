@@ -1,7 +1,7 @@
 # Labelling Protocol
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
-**Version:** 1.0
+**Version:** 1.1 (see Section 12)
 **Written:** 2026-09-16, before any dataset was downloaded or any alert was viewed
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -124,6 +124,56 @@ from Section 5, so that its correct label is the opposite of the real alert it w
    and enrichment rules are developed and tuned on `dev` only. Nobody reads `test` alerts while
    developing Modules 2-4.
 
+## 8a. The quarantine set
+
+Section 8 protects `test` from being tuned against. It is not sufficient on its own, because of
+what the contaminating act actually is.
+
+**The act that spends an alert is seeing model output on it and then changing the prompt in
+response.** That happens whether or not the alert carries a label, and whether or not anyone looked
+at the label. So waiting until labelling is finished and then building the split is no protection:
+a prompt iterated against the whole corpus leaves no clean alert for any later split to find.
+
+A small set is therefore spent deliberately and declared in advance.
+
+1. **`data/alerts/quarantine.json`** lists the alerts reserved for Module 3 prompt development. It
+   was frozen on 2026-09-22, **before any prompt existed and before any model had seen a bundle**,
+   and it is identified by a SHA-256 over its own contents.
+2. **They are held out of both sides of the split.** Their label records carry `split: "quarantine"`,
+   which is a third value alongside `dev` and `test` — not `unassigned`, because an alert with no
+   split is an unfinished corpus while a quarantined alert is a recorded exclusion.
+3. **No metric is ever computed over them.** Not precision, not coverage, not pair consistency, not
+   a baseline. They do not appear in any reported number in any module.
+4. **They are chosen by declared structural criteria, never by label.** Each criterion names a
+   measurable property of a bundle or a rendered view — the thinnest evidence, the largest view, the
+   longest single event value, the one bundle carrying a non-citable budget disclosure — and states
+   why that property is worth spending an alert on. The selection code reads `real.jsonl`,
+   `bundles.jsonl` and `views.jsonl`; it never opens a label file, `agreement.json`, or
+   `data/metadata/*.yaml`, and a test enforces that.
+5. **Choosing them for diagnostic value is sound because they are never scored.** A set that enters
+   no measurement cannot bias one. What would not be sound is choosing them *after* seeing which
+   alerts a model got right, which is why the file is frozen before Module 3 writes its first prompt.
+6. **Look-alike twins are not eligible, and neither is a twin's parent.** The twins are the corpus's
+   only benign examples and its only pair-consistency material. A parent is excluded because a twin
+   and its parent share one split group, so quarantining the parent would either drag the twin in or
+   orphan it.
+7. **No rule family contributes more than two alerts**, so the quarantine cannot quietly consume the
+   split's coverage of one detection rule.
+8. **Quarantined alerts do not need a label.** Their labels could never be used, so requiring them
+   would be effort spent on alerts no result depends on — and with no label there is nothing to check
+   a verdict against during prompt development, which removes the temptation to run the `dev`-only
+   loop early. Module 3's own acceptance gate is label-free by construction: parse rate, citation
+   validity, abstention behaviour and determinism are all measurable without ground truth.
+9. **Changing the set after Module 3 has begun is a protocol change,** recorded in Section 12 with
+   the date and **whether any model output had been seen at the time**. `python -m corpus quarantine`
+   refuses to proceed if the frozen file has been edited or no longer matches the criteria;
+   `--refreeze` replaces it deliberately and must be disclosed in the datasheet.
+
+As frozen: **18 of 150 real alerts**, 15 distinct rules, all six host spellings, evidence items 16-40,
+event-derived items 1-19, rendered evidence views 2,679-10,828 characters. Two of the five
+thinnest-evidence alerts are spent and **three remain in the split**, so abstention is still measured.
+132 real alerts and all 8 look-alikes remain for `dev` and `test`.
+
 ## 9. Keeping the answer away from the system
 
 The label file and the alert file are stored separately. Additionally, the fields `origin` and
@@ -151,4 +201,5 @@ result is re-computed after a label change, and the number of post-freeze change
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-09-22 | Section 8a added: the quarantine set, 18 real alerts held out of both sides of the split and scored nowhere, for Module 3 prompt development. Written and frozen **before any prompt existed and before any model had seen an evidence bundle**, which is the only point at which such a set can honestly be chosen. Section 8's dev/test discipline is unchanged; 8a exists because that discipline does not by itself protect against tuning a prompt over the whole corpus before a split has been built. Quarantined alerts no longer need a label (8a.8), which reduces the outstanding labelling from 94 real alerts to 82. Implemented in `corpus/quarantine.py`, enforced in `corpus/split.py` and `corpus/validate.py`, and recorded in `data/alerts/split.json` by the quarantine set's own hash so that refreezing one and not the other is visible in a diff. |
 | 1.0 | 2026-09-16 | Initial protocol, written before data collection. |
