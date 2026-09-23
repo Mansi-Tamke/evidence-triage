@@ -1,3 +1,13 @@
+# Line endings. Everything text is stored LF in the repository AND checked out LF, so the
+# working tree matches how these files are written and hashed, and Git never has to convert.
+# Without this, core.autocrlf on Windows checks source files out as CRLF and warns on every
+# `git add` of a file written with LF - harmless, but it leaves the working tree half CRLF
+# and half LF, and the warning trains you to ignore Git's output.
+#
+# This is the FIRST rule on purpose. Git attributes are last-match-wins, so every specific
+# rule below still overrides it - the checksummed evidence files keep their own handling.
+* text=auto eol=lf
+
 # Checksummed evidence files: Git must store and check out these bytes unchanged.
 data/metadata/*.yaml  -text
 data/manifest-raw.json  text eol=lf
