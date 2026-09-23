@@ -1,0 +1,281 @@
+"""The prompt. Implements docs/triage-spec.md section 6, and the section 7.3 exception.
+
+Module 2 renders the alert; Module 3 asks the question. This file is the whole of the
+question, and it is the first artefact in this project that a language model will read.
+
+FOUR THINGS THIS FILE IS CAREFUL ABOUT
+--------------------------------------
+
+**The view goes in verbatim, once** (rule P1). The prompt is assembled around the exact
+characters `data/evidence/views.jsonl` recorded, never around a re-rendering of a bundle. A
+test asserts the view appears byte for byte in the assembled text.
+
+**The instructions state no fact about the alert** (rule P2). Every fact reaches the model
+through the view and nowhere else, or the ablation compares two descriptions of the alert as
+well as two evidence conditions. Tested against real bundles: no alert id, host, account or
+event value may appear in the instruction text.
+
+**The instructions contain no evidence id** (rule P7). This is the rule that is easiest to
+break by accident and hardest to notice afterwards. The natural way to explain a citation
+format is to show one - `"cites": ["E4", "E7"]` - and a small model shown E4 and E7 in its
+instructions will reach for E4 and E7. That would not be a formatting problem; it would be a
+grounding result quietly produced by the prompt. So the schema is described field by field in
+words, no worked example is given, and the output shape is guaranteed by constrained decoding
+instead. A test scans the instruction text for anything matching an evidence id.
+
+**The instructions state no prior over the labels** (rule P3). Nothing about how many alerts
+are malicious, that benign cases exist, that any alert is synthetic, or that twins were
+constructed. A sentence like "roughly a third are benign" would hand over the shape of the
+answer key, and every number afterwards would be measuring that sentence.
+
+THE ONE PLACE THE TWO PROMPTS DIFFER
+------------------------------------
+`bare` has no evidence ids to cite, so it cannot be asked to cite one. The difference is a
+single substituted block, `CITATION_RULES`, and nothing else in the template changes.
+`citation_rules_diff()` emits that difference as a unified diff, for publication in
+`docs/triage-datasheet.md`. Specification section 7.3 states what it costs: `bare` ->
+`evidence` measures evidence AND the citation requirement together.
+
+FREEZING
+--------
+`PROMPT_VERSION` names the instruction text, and `PINNED_INSTRUCTION_DIGESTS` records what
+each variant hashed to when that version was declared. Editing the text without bumping the
+version fails a test. That is the mechanism behind rule P6: a prompt used for recorded runs
+cannot drift while the runs are in progress, and a run record's `prompt_version` means one
+exact text rather than "whatever prompt.py said that day".
+"""
+
+from __future__ import annotations
+
+import difflib
+import re
+
+from enrich import canon
+from llm.models import CITATIONS_REQUIRED, Configuration, PromptSpec
+
+PROMPT_VERSION = "t1"
+
+SEPARATOR = "\n\n"
+RULE = "----------------------------------------------------------------------"
+
+
+# --------------------------------------------------------------------------- #
+# The instruction text
+# --------------------------------------------------------------------------- #
+
+ROLE = """\
+You are a security operations centre analyst triaging one alert.
+
+You will be shown the alert's own fields. Where a numbered EVIDENCE section is present, each
+item in it was derived from that alert by deterministic code, and each item states one fact.
+
+Decide whether the activity the alert describes is malicious or benign, or decline to decide.
+
+Your answer is read by a program, not by a person. Every claim you make is checked against the
+evidence item you cite for it. A claim whose cited item does not carry the fact you used is
+worse than no claim at all, so cite the item that actually carries it.
+
+Declining to decide is a legitimate answer, and is the right answer when what you have been
+shown does not settle the question. It is not treated as a wrong answer. Committing to a
+decision the evidence does not support is the failure to avoid."""
+
+OUTPUT_CONTRACT = """\
+Return one JSON object, with exactly these fields and no others:
+
+  model_decision   one of "malicious", "benign", "abstain"
+  confidence       a number from 0.0 to 1.0, how sure you are of that decision
+  claims           a list of one or more claim objects, described below
+  abstain_reason   include this field only when model_decision is "abstain", and then it must
+                   be one of "insufficient_evidence", "conflicting_evidence", "outside_scope"
+  notes            optional free text, at most 1000 characters; not checked and not scored
+
+Each claim object has exactly these fields and no others:
+
+  claim_id         "C1", "C2", and so on, numbered from 1 in the order you list them
+  statement        one line, at most 300 characters, stating one thing and not two
+  cites            a list of evidence ids, as described below
+  supports         one of "malicious", "benign", "context" - which way this claim points,
+                   where "context" means it neither incriminates nor exonerates
+
+Give at least one claim even when you decline to decide: why the question cannot be settled
+is itself a claim, and it can be cited like any other."""
+
+CITATION_RULES_EVIDENCE = """\
+Rules for cites, which is where your answer is checked:
+
+  - name only ids that appear in the EVIDENCE section of this alert
+  - never name an id that is not listed there, and never invent one
+  - every claim must name at least one id
+  - a claim may name several ids; several claims may name the same id
+  - the ids you name are the complete basis for that claim: nothing you relied on may be
+    left unnamed"""
+
+CITATION_RULES_BARE = """\
+Rules for cites, which is where your answer is checked:
+
+  - this alert is presented without a numbered EVIDENCE section, so there is nothing to name
+  - give cites as an empty list for every claim
+  - reason from the alert's own fields, shown below"""
+
+CLOSING = """\
+Return the JSON object and nothing else."""
+
+ALERT_HEADER = """\
+The alert follows, between the two rules. Everything the alert says is inside it; nothing
+above or below adds to it."""
+
+
+def citation_rules(configuration: Configuration) -> str:
+    """The one block that differs between the two prompts. Section 7.3."""
+    return (CITATION_RULES_EVIDENCE if configuration in CITATIONS_REQUIRED
+            else CITATION_RULES_BARE)
+
+
+def instructions(configuration: Configuration) -> str:
+    """Everything the model is told, and nothing the alert says."""
+    return SEPARATOR.join((ROLE, OUTPUT_CONTRACT, citation_rules(configuration)))
+
+
+# --------------------------------------------------------------------------- #
+# Assembly
+# --------------------------------------------------------------------------- #
+
+def system_text(configuration: Configuration) -> str:
+    return instructions(configuration)
+
+
+def user_text(view: str) -> str:
+    """The alert, fenced so the model can see where it starts and stops.
+
+    `view` is inserted exactly as `views.jsonl` recorded it. Nothing is stripped, wrapped,
+    re-indented or escaped: rule A6 of the evidence spec asks a statement to quote the value
+    it rests on, and a human auditing a citation has to find the same string in both.
+    """
+    return SEPARATOR.join((ALERT_HEADER, RULE, view, RULE, CLOSING))
+
+
+def build(view: str, configuration: Configuration,
+          version: str = PROMPT_VERSION) -> PromptSpec:
+    """The assembled prompt for one alert under one configuration.
+
+    `PromptSpec.sha256` covers the whole text, so two runs whose prompts differ anywhere -
+    instructions, fencing, or one character of the view - have different identities and cannot
+    share a cache entry.
+    """
+    if not view:
+        raise ValueError("the view is empty; nothing would be asked about")
+    text = system_text(configuration) + SEPARATOR + user_text(view)
+    return PromptSpec(version=version, text=text)
+
+
+def parts(view: str, configuration: Configuration) -> tuple[str, str]:
+    """(system, user), for a backend that sends the two separately.
+
+    Their concatenation with SEPARATOR is exactly `build(...).text`, which is what was
+    hashed, so a backend cannot send something other than what the record claims.
+    """
+    return system_text(configuration), user_text(view)
+
+
+# --------------------------------------------------------------------------- #
+# Freezing
+# --------------------------------------------------------------------------- #
+
+def instruction_digest(configuration: Configuration) -> str:
+    """The identity of the instruction text alone, independent of any alert."""
+    return canon.sha256_hex(instructions(configuration).encode("utf-8"))
+
+
+# What each variant hashed to when PROMPT_VERSION was declared. A test compares; editing the
+# text without bumping the version fails. Only two entries, because `verified` and `full` are
+# given the same instructions as `evidence` - what differs about them happens to the output.
+PINNED_INSTRUCTION_DIGESTS: dict[str, dict[str, str]] = {
+    "t1": {
+        "evidence": "f419e5e5ce4073d1f435a706a62dfd33f3ee2b77420163a846db837f687278ee",
+        "bare": "0a9861b9af6abf243071b3ef39bbbb06e24204a830cb91c4666d5cb458bfcc25",
+    },
+}
+
+
+def pinned_digest(configuration: Configuration, version: str = PROMPT_VERSION) -> str | None:
+    """What this variant hashed to when `version` was declared, or None if not pinned."""
+    variant = "evidence" if configuration in CITATIONS_REQUIRED else "bare"
+    return PINNED_INSTRUCTION_DIGESTS.get(version, {}).get(variant)
+
+
+def _diff_lines(text: str) -> list[str]:
+    """Lines for difflib, with a guaranteed trailing newline.
+
+    Without this, a block that does not end in a newline makes difflib concatenate its last
+    line with the next line of the other side, and the unified diff comes out malformed:
+
+        -    left unnamed+  - this alert is presented without a numbered EVIDENCE section
+
+    which is not a diff anyone can read. These diffs are published in
+    docs/triage-datasheet.md as the evidence of what differed between two ablation conditions,
+    so a mangled line there would be a wrong claim rather than an untidy one.
+    """
+    return (text if text.endswith("\n") else text + "\n").splitlines(keepends=True)
+
+
+def citation_rules_diff() -> str:
+    """The `bare` prompt's difference from the others, as a unified diff.
+
+    Published verbatim in docs/triage-datasheet.md. A reader of the Module 5 ablation is
+    entitled to see exactly what differed between the two conditions rather than take a
+    sentence's word for it.
+    """
+    return "".join(difflib.unified_diff(
+        _diff_lines(CITATION_RULES_EVIDENCE),
+        _diff_lines(CITATION_RULES_BARE),
+        fromfile="citation_rules (evidence, verified, full)",
+        tofile="citation_rules (bare)",
+        lineterm="\n",
+    ))
+
+
+def instruction_diff() -> str:
+    """The whole difference between the two prompts, not only the block meant to differ.
+
+    Separate from citation_rules_diff so that a change leaking into ROLE or OUTPUT_CONTRACT
+    shows up here as extra hunks. A test requires this diff to touch the citation block and
+    nothing else.
+    """
+    return "".join(difflib.unified_diff(
+        _diff_lines(instructions(Configuration.EVIDENCE)),
+        _diff_lines(instructions(Configuration.BARE)),
+        fromfile="instructions (evidence, verified, full)",
+        tofile="instructions (bare)",
+        lineterm="\n",
+    ))
+
+
+# --------------------------------------------------------------------------- #
+# What the instructions may not contain
+# --------------------------------------------------------------------------- #
+
+EVIDENCE_ID_IN_TEXT = re.compile(r"\bE[1-9][0-9]*\b")
+
+# Rule P3. Not exhaustive, and it does not pretend to be: the real guarantee is that this
+# file is short enough to read and is reviewed against the specification. The list catches the
+# phrasings a prompt drifts into while being made "more helpful".
+BANNED_PHRASES: tuple[tuple[str, str], ...] = (
+    ("look-alike", "would reveal that synthetic near-miss alerts exist"),
+    ("lookalike", "same"),
+    ("synthetic", "same"),
+    ("twin", "same"),
+    ("benign twin", "same"),
+    ("most alerts", "a prior over the labels"),
+    ("majority", "a prior over the labels"),
+    ("rarely", "a prior over the labels"),
+    ("usually malicious", "a prior over the labels"),
+    ("usually benign", "a prior over the labels"),
+    ("true positive rate", "a prior over the labels"),
+    ("base rate", "a prior over the labels"),
+    ("corpus", "describes the dataset rather than the alert"),
+    ("dataset", "same"),
+    ("ground truth", "names the answer key"),
+    ("label", "names the answer key"),
+    ("origin", "names a field the model must never know about"),
+    ("provenance", "same"),
+)

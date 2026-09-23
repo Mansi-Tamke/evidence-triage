@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.1 (see Section 15)
+**Version:** 1.2 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -174,13 +174,27 @@ handing over the shape of the answer key, and every number afterwards would meas
 **P4 — The prompt never mentions origin, provenance, or the quarantine.** Structurally it cannot see
 them: `llm/paths.py` forbids the files that carry them. P4 states the intent the structure enforces.
 
+**P7 — The prompt contains no evidence id.** Not in an example, not in an illustration of the
+citation format, nowhere. This is the rule easiest to break by accident and hardest to notice
+afterwards: the natural way to explain a citation is to show one — `"cites": ["E4", "E7"]` — and
+a small model shown `E4` and `E7` in its instructions will reach for `E4` and `E7`. That would
+not be a formatting artefact; it would be a grounding result quietly produced by the prompt. The
+schema is therefore described field by field in words, no worked example is given at all, and
+the output shape is guaranteed by constrained decoding instead. Enforced by a test scanning the
+instruction text for anything matching an evidence id, and by a second test forbidding any JSON
+literal there.
+
 **P5 — The prompt is versioned and hashed.** `prompt_version` is a string that changes whenever the
 text changes; `prompt_sha256` is over the assembled text. Both are recorded per run, and step 3.12
 re-assembles the prompt and compares. A result whose prompt cannot be reproduced is not a result.
 
-**P6 — The prompt is frozen before the recorded runs.** Prompt iteration happens on the quarantine set
-only (`docs/labelling-protocol.md` section 8a). The version used for the runs in Section 8 is fixed
-before those runs start and does not change during them.
+**P6 — The prompt is frozen before the recorded runs, and the freeze is mechanical.** Prompt
+iteration happens on the quarantine set only (`docs/labelling-protocol.md` section 8a). The
+version used for the runs in Section 8 is fixed before those runs start and does not change
+during them. `llm/prompt.py:PINNED_INSTRUCTION_DIGESTS` records what each instruction variant
+hashed to when its version was declared, and a test compares: editing the text without
+declaring a new version fails. So a run record's `prompt_version` names one exact text rather
+than whatever `prompt.py` happened to say that day.
 
 ## 7. Configurations
 
@@ -396,5 +410,6 @@ or withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-09-23 | New rule P7: the prompt contains no evidence id, in an example or anywhere else, because an instruction showing `E4` anchors a small model on `E4` and the result would look like grounding rather than like prompt design. Consequently the output schema is described in words with no worked example, and the output shape is guaranteed by constrained decoding. P6 restated: the freeze is mechanical, through pinned instruction digests, not a matter of remembering. Both arrived at while writing `llm/prompt.py`, which is the first artefact in this project a model will read. No model output had been seen at the time of this change. |
 | 1.1 | 2026-09-23 | Section 11 corrected against the record as implemented in `llm/models.py`, in two places version 1.0 got wrong. **(a)** `called` added and `response_sha256` made conditional (new rule X3): 1.0 required `cache_key` and `response_sha256` on every record, which cannot hold, because a `context_overflow` is refused before the call is made and so has no response to hash, while a `backend_error` or `timeout` reaches the backend and gets nothing back. Requiring a hash of something that does not exist would have forced either a placeholder digest or a silently nullable field, and both make the re-derivation check in section 13 meaningless for exactly the records most worth examining. **(b)** `failure_kind` replaced by `failure`, a kind plus a short detail (new rule X4): a bare kind says a response did not parse but not what about it did not, which is the first thing anyone diagnosing step 3.11 needs. Both corrections were found by `tests/test_triage_spec.py`, which compares this document's tables against the enums and model fields rather than trusting them to agree. No model output had been seen at the time of this change. |
 | 1.0 | 2026-09-23 | Initial specification, written before any prompt existed and before any model had seen an evidence bundle. Fixes the verdict schema, the citation rules, the closed failure taxonomy, the content-addressed cache, and the four configurations. Records two consequences of the design that cannot be engineered away and are stated as limitations instead: the `bare` configuration needs a minimally different prompt, so `bare` → `evidence` measures evidence and the citation requirement jointly (7.3); and quarantine membership implies a real alert, which is harmless for results but constrains what that file may be used for (12). |
