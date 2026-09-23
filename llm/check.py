@@ -388,24 +388,72 @@ def check_quarantine() -> Result:
                   else "lists no alerts")
 
 
+def forbidden_needles() -> tuple[str, ...]:
+    """The strings that would actually appear in code opening a forbidden input.
+
+    The repo-relative path always; the bare basename only when it carries an extension.
+    That second condition is the whole point of this function. `data/metadata` is a
+    DIRECTORY, so its basename is the word "metadata" - and a module that documents its own
+    metadata file, as llm/cache.py does fifteen times, is not reaching for the dataset
+    documentation. Matching a bare common word produced exactly that false positive, and a
+    check that fires on ordinary prose is a check that gets switched off.
+    """
+    needles: set[str] = set()
+    for forbidden in paths.FORBIDDEN_INPUTS:
+        needles.add(paths.relative(forbidden))
+        if forbidden.suffix:
+            needles.add(forbidden.name)
+    return tuple(sorted(needles))
+
+
+def code_strings(source: str) -> list[str]:
+    """Every string literal a module uses AS CODE - docstrings excluded, comments absent.
+
+    Parsed rather than pattern-matched, after two false positives taught the same lesson twice.
+    Stripping the module docstring by hand left every FUNCTION docstring in scope, so this very
+    module failed its own check for explaining in prose that `data/metadata` is a directory.
+
+    A module may discuss a forbidden path as much as it likes; documenting a rule is how the
+    rule survives. It may not put one in a string literal, because that is the only form that
+    can open a file. Comments never reach the AST at all, so they are free by construction.
+    """
+    import ast
+    tree = ast.parse(source)
+    docstrings: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = getattr(node, "body", None)
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant):
+                if isinstance(body[0].value.value, str):
+                    docstrings.add(id(body[0].value))
+    return [node.value for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+            and id(node) not in docstrings]
+
+
 def check_forbidden_unreachable() -> Result:
-    """Nothing under llm/ may name a forbidden input. The real proof is step 3.12's
+    """Nothing under llm/ may name a forbidden input in code. The real proof is step 3.12's
     runtime audit hook; this is the cheap version that catches a mistake as it is made."""
+    needles = forbidden_needles()
     hits: list[str] = []
+    scanned = 0
     for module in sorted((paths.PROJECT_ROOT / "llm").rglob("*.py")):
-        if "__pycache__" in module.parts:
+        if "__pycache__" in module.parts or module.name == "paths.py":
             continue
-        source = module.read_text(encoding="utf-8")
-        body = source.split('"""', 2)[-1] if source.count('"""') >= 2 else source
-        code = "\n".join(line for line in body.splitlines()
-                         if not line.lstrip().startswith("#"))
-        for forbidden in paths.FORBIDDEN_INPUTS:
-            name = forbidden.name
-            if name in code and module.name != "paths.py":
-                hits.append(f"{module.name} names {name}")
+        scanned += 1
+        try:
+            literals = code_strings(module.read_text(encoding="utf-8"))
+        except SyntaxError as exc:
+            hits.append(f"{module.name} does not parse: {exc}")
+            continue
+        for literal in literals:
+            for needle in needles:
+                if needle in literal:
+                    hits.append(f"{module.name} has a string literal naming {needle}")
     return Result("forbidden inputs unreachable", not hits,
-                  f"{len(paths.FORBIDDEN_INPUTS)} path(s) declared off limits, none named "
-                  f"outside paths.py" if not hits else "; ".join(hits[:3]))
+                  f"{len(needles)} spelling(s) of {len(paths.FORBIDDEN_INPUTS)} forbidden "
+                  f"path(s), none in a code string across {scanned} module(s)" if not hits
+                  else "; ".join(sorted(set(hits))[:3]))
 
 
 # --------------------------------------------------------------------------- #
@@ -439,6 +487,17 @@ def notes() -> list[Result]:
     else:
         results.append(note("triage spec",
                             f"{paths.relative(paths.TRIAGE_SPEC)} not written yet - step 3.3"))
+    from llm import cache
+    summary = cache.stats()
+    if summary["entries"]:
+        results.append(note("response cache",
+                            f"{summary['entries']} entry/entries, "
+                            f"{summary['response_bytes']:,} bytes "
+                            f"({paths.relative(paths.CACHE)}) - "
+                            f"python -m llm cache --verify to re-hash"))
+    else:
+        results.append(note("response cache",
+                            "empty - no model has been called yet (step 3.10)"))
     results.append(note("model backend", "not configured yet - step 3.8"))
     return results
 
