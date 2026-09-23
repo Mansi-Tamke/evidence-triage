@@ -1,0 +1,399 @@
+"""Tests for llm.models - the recorded verdict.
+
+The schema's job is to REFUSE things. So most of these tests build something wrong and
+require it to raise. A model that accepts everything validates nothing.
+"""
+
+from __future__ import annotations
+
+import pytest
+from pydantic import ValidationError
+
+from llm import models as m
+
+
+# --------------------------------------------------------------------------- #
+# Builders
+# --------------------------------------------------------------------------- #
+
+H = "a" * 64        # a well-formed sha256
+
+
+def claim(n: int = 1, cites=("E1",), supports=m.Support.MALICIOUS, statement=None) -> m.Claim:
+    return m.Claim(claim_id=f"C{n}",
+                   statement=statement or f"Claim number {n} about this alert.",
+                   cites=tuple(cites), supports=supports)
+
+
+def verdict(**over) -> m.ModelVerdict:
+    base = dict(model_decision=m.Decision.MALICIOUS, confidence=0.8, claims=(claim(1),))
+    base.update(over)
+    return m.ModelVerdict(**base)
+
+
+def params(**over) -> m.Params:
+    base = dict(temperature=0.0, top_p=1.0, seed=20260923, num_ctx=8192,
+                max_output_tokens=768, format_constrained=True)
+    base.update(over)
+    return m.Params(**base)
+
+
+def record(**over) -> m.RunRecord:
+    p = over.pop("params", params())
+    base = dict(
+        alert_id="A-0123456789ab", configuration=m.Configuration.EVIDENCE, run_index=0,
+        view_name=m.ViewName.EVIDENCE, view_sha256=H, bundle_hash=H,
+        prompt_version="p1", prompt_sha256=H,
+        model_id="qwen3:8b", model_digest="sha256:abc", params=p, params_sha256=p.sha256,
+        called=True, cache_key=H, response_sha256=H,
+        parse_ok=True, verdict=verdict(),
+        prompt_tokens=1600, response_tokens=420, elapsed_ms=118_000,
+    )
+    base.update(over)
+    return m.RunRecord(**base)
+
+
+# --------------------------------------------------------------------------- #
+# Vocabularies must match what other modules already fixed
+# --------------------------------------------------------------------------- #
+
+def test_decisions_match_the_module_one_scorer():
+    from corpus.score import DECISIONS
+    assert tuple(d.value for d in m.Decision) == DECISIONS
+
+
+def test_the_failure_taxonomy_has_exactly_the_specified_kinds():
+    assert {k.value for k in m.FailureKind} == {
+        "empty_response", "not_json", "schema_invalid", "unknown_evidence_id",
+        "claim_without_citation", "context_overflow", "backend_error", "timeout"}
+
+
+def test_three_configurations_share_the_evidence_view_and_one_uses_bare():
+    views = list(m.CONFIGURATION_VIEW.values())
+    assert views.count(m.ViewName.EVIDENCE) == 3
+    assert views.count(m.ViewName.BARE) == 1
+    assert set(m.CONFIGURATION_VIEW) == set(m.Configuration)
+
+
+def test_only_bare_may_omit_citations():
+    assert m.Configuration.BARE not in m.CITATIONS_REQUIRED
+    assert m.CITATIONS_REQUIRED == {m.Configuration.EVIDENCE, m.Configuration.VERIFIED,
+                                    m.Configuration.FULL}
+
+
+def test_there_is_no_final_decision_field_anywhere():
+    """Module 4's field. If it appeared here, a reader of a number could not tell which
+    decision it came from."""
+    for model in (m.ModelVerdict, m.RunRecord, m.Claim):
+        assert "final_decision" not in model.model_fields
+
+
+# --------------------------------------------------------------------------- #
+# Claim
+# --------------------------------------------------------------------------- #
+
+def test_a_claim_statement_must_be_one_line():
+    with pytest.raises(ValidationError, match="one line"):
+        claim(statement="First line.\nSecond line.")
+
+
+def test_a_claim_statement_has_a_ceiling():
+    claim(statement="x" * m.MAX_STATEMENT_CHARS)
+    with pytest.raises(ValidationError):
+        claim(statement="x" * (m.MAX_STATEMENT_CHARS + 1))
+
+
+@pytest.mark.parametrize("bad", ["E0", "E01", "7", "e7", "E", "F7", "", "E1.2", "E-1"])
+def test_a_malformed_evidence_id_is_rejected(bad):
+    with pytest.raises(ValidationError):
+        claim(cites=(bad,))
+
+
+@pytest.mark.parametrize("sloppy", ["E7 ", " E7", "\tE7\n"])
+def test_surrounding_whitespace_on_a_citation_is_normalised_not_rejected(sloppy):
+    """_Strict sets str_strip_whitespace, so "E7 " arrives as "E7".
+
+    Deliberate. A model that emits a trailing space has not cited a different item, and
+    failing the whole verdict over it would record a grounding defect where there is only
+    untidy formatting. Rejection is reserved for ids that name nothing."""
+    assert claim(cites=(sloppy,)).cites == ("E7",)
+
+
+def test_duplicate_citations_within_one_claim_collapse():
+    """Rule R4. Citing E7 twice means E7 once - untidy, not a different claim."""
+    assert claim(cites=("E7", "E3", "E7")).cites == ("E7", "E3")
+
+
+def test_citation_order_is_preserved():
+    assert claim(cites=("E9", "E2", "E5")).cites == ("E9", "E2", "E5")
+
+
+def test_a_claim_may_cite_nothing_at_the_schema_level():
+    """Whether that is allowed depends on the configuration, which a Claim cannot see.
+    RunRecord enforces rule R1 where the configuration IS known."""
+    assert claim(cites=()).cites == ()
+
+
+def test_an_unknown_field_on_a_claim_is_rejected():
+    with pytest.raises(ValidationError):
+        m.Claim(claim_id="C1", statement="x", cites=("E1",),
+                supports=m.Support.MALICIOUS, severity="high")
+
+
+# --------------------------------------------------------------------------- #
+# ModelVerdict
+# --------------------------------------------------------------------------- #
+
+def test_a_verdict_needs_at_least_one_claim():
+    """Rule S3, including when abstaining: WHY there is not enough to decide is itself a
+    claim, and on the thinnest bundles the K12 absence evidence supports it directly."""
+    with pytest.raises(ValidationError):
+        verdict(claims=())
+
+
+def test_claim_ids_must_be_gapless_and_in_order():
+    with pytest.raises(ValidationError, match="C1..C2"):
+        verdict(claims=(claim(1), claim(3)))
+    with pytest.raises(ValidationError, match="C1..C2"):
+        verdict(claims=(claim(2), claim(1)))
+    verdict(claims=(claim(1), claim(2)))
+
+
+def test_two_claims_may_not_state_the_same_thing():
+    with pytest.raises(ValidationError, match="double-count"):
+        verdict(claims=(claim(1, statement="The same point."),
+                        m.Claim(claim_id="C2", statement="the same POINT.",
+                                cites=("E2",), supports=m.Support.MALICIOUS)))
+
+
+def test_abstaining_requires_a_reason():
+    with pytest.raises(ValidationError, match="no abstain_reason"):
+        verdict(model_decision=m.Decision.ABSTAIN)
+    verdict(model_decision=m.Decision.ABSTAIN,
+            abstain_reason=m.AbstainReason.INSUFFICIENT_EVIDENCE)
+
+
+def test_a_reason_without_an_abstention_is_rejected():
+    """A model hedging inside a decision it committed to."""
+    with pytest.raises(ValidationError, match="but"):
+        verdict(abstain_reason=m.AbstainReason.CONFLICTING_EVIDENCE)
+
+
+@pytest.mark.parametrize("bad", [-0.01, 1.01, 2.0])
+def test_confidence_is_bounded(bad):
+    with pytest.raises(ValidationError):
+        verdict(confidence=bad)
+
+
+def test_notes_are_optional_and_capped():
+    assert verdict().notes is None
+    verdict(notes="x" * m.MAX_NOTES_CHARS)
+    with pytest.raises(ValidationError):
+        verdict(notes="x" * (m.MAX_NOTES_CHARS + 1))
+
+
+def test_cited_ids_and_uncited_claims():
+    v = verdict(claims=(claim(1, cites=("E1", "E4")),
+                        m.Claim(claim_id="C2", statement="Second.", cites=(),
+                                supports=m.Support.CONTEXT)))
+    assert v.cited_ids == frozenset({"E1", "E4"})
+    assert [c.claim_id for c in v.uncited_claims] == ["C2"]
+
+
+def test_a_verdict_is_frozen():
+    with pytest.raises(ValidationError):
+        verdict().model_decision = m.Decision.BENIGN
+
+
+# --------------------------------------------------------------------------- #
+# The cache key: rules D2 and D3
+# --------------------------------------------------------------------------- #
+
+def test_the_cache_key_signature_admits_nothing_about_the_alert():
+    """The enforcement IS the signature. Keying on alert_id would look harmless and would
+    silently stop the three evidence configurations sharing one entry per alert."""
+    import inspect
+    names = set(inspect.signature(m.cache_key).parameters)
+    assert names == {"prompt_sha256", "model_id", "model_digest", "params_sha256"}
+    for banned in ("alert_id", "origin", "configuration", "view_name", "view", "label"):
+        assert banned not in names
+
+
+def test_the_same_prompt_model_and_params_give_the_same_key():
+    a = m.cache_key(H, "qwen3:8b", "sha256:abc", "b" * 64)
+    b = m.cache_key(H, "qwen3:8b", "sha256:abc", "b" * 64)
+    assert a == b
+
+
+@pytest.mark.parametrize("field,value", [
+    ("prompt_sha256", "c" * 64), ("model_id", "other:8b"),
+    ("model_digest", "sha256:zzz"), ("params_sha256", "d" * 64)])
+def test_changing_any_input_changes_the_key(field, value):
+    base = dict(prompt_sha256=H, model_id="qwen3:8b",
+                model_digest="sha256:abc", params_sha256="b" * 64)
+    changed = {**base, field: value}
+    assert m.cache_key(**base) != m.cache_key(**changed)
+
+
+def test_the_three_evidence_configurations_resolve_to_one_key():
+    """Specification section 7.2, at the level the key can express it: the configuration is
+    not an input, so three configurations sharing a prompt share an entry by construction."""
+    key = m.cache_key(H, "qwen3:8b", "sha256:abc", "b" * 64)
+    for configuration in (m.Configuration.EVIDENCE, m.Configuration.VERIFIED,
+                          m.Configuration.FULL):
+        assert m.CONFIGURATION_VIEW[configuration] is m.ViewName.EVIDENCE
+        assert m.cache_key(H, "qwen3:8b", "sha256:abc", "b" * 64) == key
+
+
+def test_params_hash_changes_with_every_parameter():
+    base = params()
+    for field, value in (("temperature", 0.7), ("top_p", 0.9), ("seed", 1),
+                         ("num_ctx", 4096), ("max_output_tokens", 512),
+                         ("format_constrained", False)):
+        assert params(**{field: value}).sha256 != base.sha256, field
+    assert params(stop=("</end>",)).sha256 != base.sha256
+
+
+# --------------------------------------------------------------------------- #
+# RunRecord
+# --------------------------------------------------------------------------- #
+
+def test_a_well_formed_record_validates():
+    assert record().parse_ok
+
+
+def test_a_record_may_not_carry_both_a_verdict_and_a_failure():
+    with pytest.raises(ValidationError, match="also recorded"):
+        record(failure=m.Failure(kind=m.FailureKind.NOT_JSON))
+
+
+def test_a_failed_record_may_not_carry_a_verdict():
+    """Rule F3: a failed alert has NO prediction, and corpus/score.py counts a missing
+    prediction as an error. Both fields set would let a failure be scored as a decision."""
+    with pytest.raises(ValidationError, match="also recorded"):
+        record(parse_ok=False, failure=m.Failure(kind=m.FailureKind.NOT_JSON))
+
+
+def test_a_failed_record_needs_a_failure_kind():
+    with pytest.raises(ValidationError, match="no failure kind"):
+        record(parse_ok=False, verdict=None)
+
+
+def test_a_passing_record_needs_a_verdict():
+    with pytest.raises(ValidationError, match="no verdict"):
+        record(verdict=None, failure=None)
+
+
+def test_the_view_must_match_the_configuration():
+    with pytest.raises(ValidationError, match="is given the"):
+        record(configuration=m.Configuration.BARE, view_name=m.ViewName.EVIDENCE)
+    with pytest.raises(ValidationError, match="is given the"):
+        record(configuration=m.Configuration.FULL, view_name=m.ViewName.BARE)
+
+
+def test_an_uncited_claim_is_not_a_verdict_in_an_evidence_configuration():
+    """Rule R1 enforced where the configuration is known."""
+    uncited = verdict(claims=(claim(1, cites=()),))
+    with pytest.raises(ValidationError, match="claim_without_citation"):
+        record(configuration=m.Configuration.VERIFIED, verdict=uncited)
+
+
+def test_an_uncited_claim_is_allowed_in_the_bare_configuration():
+    """Section 7.3: the bare view has no ids to cite. The declared exception."""
+    uncited = verdict(claims=(claim(1, cites=()),))
+    assert record(configuration=m.Configuration.BARE,
+                  view_name=m.ViewName.BARE, verdict=uncited).parse_ok
+
+
+def test_context_overflow_means_no_call_and_no_response():
+    """Rule D5 and X3: refused before the call, so there is nothing to hash."""
+    assert not record(parse_ok=False, verdict=None, called=False, response_sha256=None,
+                      failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW)).called
+    with pytest.raises(ValidationError, match="never made"):
+        record(parse_ok=False, verdict=None, called=True, response_sha256=None,
+               failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW))
+    with pytest.raises(ValidationError, match="no response exists"):
+        record(parse_ok=False, verdict=None, called=False, response_sha256=H,
+               failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW))
+
+
+@pytest.mark.parametrize("kind", [m.FailureKind.BACKEND_ERROR, m.FailureKind.TIMEOUT])
+def test_a_backend_that_returned_nothing_was_still_called(kind):
+    assert record(parse_ok=False, verdict=None, called=True, response_sha256=None,
+                  failure=m.Failure(kind=kind)).called
+    with pytest.raises(ValidationError, match="returned nothing to hash"):
+        record(parse_ok=False, verdict=None, called=True, response_sha256=H,
+               failure=m.Failure(kind=kind))
+
+
+def test_an_empty_response_still_has_a_hash():
+    """An empty answer is an answer: it is cacheable, and a re-run must reproduce it."""
+    assert record(parse_ok=False, verdict=None, called=True, response_sha256=H,
+                  failure=m.Failure(kind=m.FailureKind.EMPTY_RESPONSE)).response_sha256 == H
+
+
+def test_a_successful_call_must_hash_its_response():
+    with pytest.raises(ValidationError, match="must be hashed"):
+        record(response_sha256=None)
+
+
+def test_a_call_cannot_be_skipped_without_a_reason():
+    with pytest.raises(ValidationError, match="not one that"):
+        record(called=False, response_sha256=None, parse_ok=False, verdict=None,
+               failure=m.Failure(kind=m.FailureKind.NOT_JSON))
+
+
+# --------------------------------------------------------------------------- #
+# Identity: rule D6
+# --------------------------------------------------------------------------- #
+
+def test_timing_is_outside_a_records_identity():
+    """Two identical runs differ in how long they took and in nothing else, so comparing
+    them is a hash comparison rather than a judgement."""
+    fast = record(elapsed_ms=90_000, prompt_tokens=1600, response_tokens=420)
+    slow = record(elapsed_ms=150_000, prompt_tokens=1600, response_tokens=999)
+    assert fast.identity_sha256 == slow.identity_sha256
+    assert "elapsed_ms" not in fast.identity()
+
+
+def test_changing_anything_substantive_changes_the_identity():
+    base = record()
+    for field, value in (("run_index", 1), ("prompt_version", "p2"),
+                         ("prompt_sha256", "e" * 64), ("model_id", "other:8b"),
+                         ("view_sha256", "f" * 64), ("bundle_hash", "0" * 64)):
+        assert record(**{field: value}).identity_sha256 != base.identity_sha256, field
+
+
+def test_timing_fields_are_exactly_the_declared_set():
+    assert m.TIMING_FIELDS <= set(m.RunRecord.model_fields)
+    assert m.TIMING_FIELDS == {"prompt_tokens", "response_tokens", "elapsed_ms"}
+
+
+def test_the_expected_cache_key_is_derived_from_the_records_own_fields():
+    r = record()
+    assert r.expected_cache_key == m.cache_key(r.prompt_sha256, r.model_id,
+                                              r.model_digest, r.params_sha256)
+
+
+# --------------------------------------------------------------------------- #
+# Round trip through canonical JSON
+# --------------------------------------------------------------------------- #
+
+def test_a_record_survives_a_canonical_json_round_trip():
+    """Records are written as one canonical JSON line each and read back by validate."""
+    import json
+
+    from enrich import canon
+    original = record()
+    line = canon.canonical_json(original.model_dump(mode="json"))
+    restored = m.RunRecord.model_validate(json.loads(line))
+    assert restored == original
+    assert restored.identity_sha256 == original.identity_sha256
+
+
+def test_a_prompt_is_hashed_as_text_not_as_json():
+    """The same convention enrich.views.digest uses for a view."""
+    from enrich import canon, views
+    spec = m.PromptSpec(version="p1", text="You are triaging an alert.\n")
+    assert spec.sha256 == views.digest(spec.text)
+    assert spec.sha256 == canon.sha256_hex(spec.text.encode("utf-8"))

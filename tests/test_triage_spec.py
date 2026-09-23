@@ -119,15 +119,59 @@ def test_the_four_configurations_are_named_and_only_one_uses_the_bare_view(spec)
         "the spec names a view Module 2 does not render")
 
 
-def test_the_failure_taxonomy_is_closed_and_complete(spec):
-    """Eight kinds, and every one of them has to be reachable. A taxonomy with an escape
-    hatch would let a failure go uncounted, which is what section 9 exists to prevent."""
+def test_the_failure_taxonomy_matches_the_enum(spec):
+    """Eight kinds, and every one has to be reachable. A taxonomy with an escape hatch lets a
+    failure go uncounted, which is what section 9 exists to prevent. Compared against the
+    enum rather than a hardcoded list, so the document and the code cannot drift."""
+    from llm.models import FailureKind
     failures = section(spec, "9")
     kinds = set(re.findall(r"^\| `(\w+)` \|", failures, flags=re.MULTILINE))
-    assert kinds == {
-        "empty_response", "not_json", "schema_invalid", "unknown_evidence_id",
-        "claim_without_citation", "context_overflow", "backend_error", "timeout",
-    }, f"the failure taxonomy changed: {sorted(kinds)}"
+    assert kinds == {k.value for k in FailureKind}, (
+        f"section 9 lists {sorted(kinds)}; the enum has {sorted(k.value for k in FailureKind)}")
+
+
+def test_the_abstain_reasons_match_the_enum(spec):
+    from llm.models import AbstainReason
+    schema = section(spec, "3")
+    for reason in AbstainReason:
+        assert f"`{reason.value}`" in schema, f"section 3 does not name {reason.value!r}"
+
+
+def test_the_configuration_names_match_the_enum(spec):
+    from llm.models import Configuration
+    configurations = section(spec, "7")
+    for configuration in Configuration:
+        assert f"`{configuration.value}`" in configurations
+
+
+def test_the_configuration_to_view_mapping_matches_the_code(spec):
+    """Section 7.1's table is the contract; CONFIGURATION_VIEW is the implementation."""
+    from llm.models import CONFIGURATION_VIEW, Configuration
+    from enrich.views import ViewName
+    rows = re.findall(r"^\| `(\w+)` \| `(\w+)` \|", section(spec, "7"), flags=re.MULTILINE)
+    documented = {Configuration(c): ViewName(v) for c, v in rows}
+    assert documented == CONFIGURATION_VIEW
+
+
+def test_every_field_section_eleven_names_exists_on_the_record(spec):
+    """A specification that promises a field the record does not have is describing something
+    else. Names in backticks in section 11's table, checked against RunRecord."""
+    from llm.models import RunRecord
+    record_section = section(spec, "11")
+    table = re.findall(r"^\| [^|]+ \| (.+) \|$", record_section, flags=re.MULTILINE)
+    named = {n for row in table for n in re.findall(r"`(\w+)`", row)}
+    assert named, "section 11 names no fields"
+    missing = sorted(named - set(RunRecord.model_fields))
+    assert not missing, f"section 11 names field(s) RunRecord does not have: {missing}"
+
+
+def test_the_timing_fields_are_declared_outside_the_identity(spec):
+    """Rule D6. Section 11 marks them, and the code excludes them from identity()."""
+    from llm.models import TIMING_FIELDS
+    record_section = section(spec, "11")
+    assert "outside identity" in record_section
+    for field in TIMING_FIELDS:
+        assert f"`{field}`" in record_section
 
 
 def test_the_budget_disclosure_alert_is_in_the_quarantine(spec):

@@ -1,0 +1,412 @@
+"""Data models for a recorded verdict. Implements docs/triage-spec.md section 3.
+
+Five records, and the boundaries between them are the point:
+
+  Claim        - one assertion the model makes, and the evidence ids it rests on.
+  ModelVerdict - what the MODEL said. Not what the system concluded.
+  Params       - the generation settings a call was made with. Part of its identity.
+  PromptSpec   - a prompt version, its text, and its digest.
+  RunRecord    - one (alert, configuration, run index), with every hash needed to re-derive it.
+
+Three design decisions worth stating here rather than only in the specification.
+
+1. `model_decision`, never `decision`. Module 4's abstention policy may escalate over a
+   confident model, and Module 5 has to be able to report what that policy was worth. Two
+   fields with two names is the only way a reader of a number can be sure which one it came
+   from. Module 3 never writes `final_decision`; it is not a field of anything here.
+
+2. Citation EXISTENCE is checked here; citation SUPPORT is not. A Claim knows its ids are
+   well formed. Whether E7 exists in a particular bundle needs the bundle (llm/parse.py), and
+   whether E7 SUPPORTS the claim needs the assertions (Module 4). Putting the grounding check
+   inside the object being graded would defeat the whole design.
+
+3. The cache key is a function of the prompt, the model and the parameters, and of nothing
+   else. `cache_key()` is the one definition, and it deliberately cannot see an alert_id or a
+   configuration name - see rule D3 and the comment on that function.
+
+Canonical form and hashing come from enrich.canon, so the project has one definition of what
+"the same bytes" means rather than two that can drift.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from corpus.models import ALERT_ID_PATTERN
+from enrich import canon
+from enrich.models import EVIDENCE_ID_PATTERN, SHA256_PATTERN
+from enrich.views import ViewName
+
+CLAIM_ID_PATTERN = r"^C[1-9][0-9]*$"
+
+MAX_STATEMENT_CHARS = 300      # the evidence spec's ceiling on an evidence statement
+MAX_NOTES_CHARS = 1000
+
+
+class _Strict(BaseModel):
+    # extra="forbid": rule S2. A model that invents a field is telling us the prompt is
+    # unclear, and silently dropping it would hide that.
+    # frozen=True: a verdict cannot be edited after it is parsed and recorded.
+    model_config = ConfigDict(extra="forbid", frozen=True, str_strip_whitespace=True)
+
+
+# --------------------------------------------------------------------------- #
+# Closed vocabularies
+# --------------------------------------------------------------------------- #
+
+class Decision(StrEnum):
+    """The three values corpus.score.DECISIONS already fixes.
+
+    Spelled identically on purpose: a prediction file then needs no translation, and a
+    translation layer between a verdict and a score is somewhere a mistake can hide.
+    """
+
+    MALICIOUS = "malicious"
+    BENIGN = "benign"
+    ABSTAIN = "abstain"
+
+
+class Support(StrEnum):
+    """Which way a claim points. `CONTEXT` is for one that neither incriminates nor exonerates."""
+
+    MALICIOUS = "malicious"
+    BENIGN = "benign"
+    CONTEXT = "context"
+
+
+class AbstainReason(StrEnum):
+    """Closed, so Module 4 can compare the model's reason with its policy's reason
+    mechanically rather than by parsing prose."""
+
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+    CONFLICTING_EVIDENCE = "conflicting_evidence"
+    OUTSIDE_SCOPE = "outside_scope"
+
+
+class FailureKind(StrEnum):
+    """Specification section 9. Closed: a taxonomy with an escape hatch lets a failure go
+    uncounted, which is the thing section 9 exists to prevent."""
+
+    EMPTY_RESPONSE = "empty_response"                  # the backend answered, with nothing
+    NOT_JSON = "not_json"                              # not parseable as JSON
+    SCHEMA_INVALID = "schema_invalid"                   # parses, violates section 3
+    UNKNOWN_EVIDENCE_ID = "unknown_evidence_id"        # cites an id not in the bundle (R2, R3)
+    CLAIM_WITHOUT_CITATION = "claim_without_citation"  # empty cites outside `bare` (R1)
+    CONTEXT_OVERFLOW = "context_overflow"              # over budget; the call was NEVER made (D5)
+    BACKEND_ERROR = "backend_error"
+    TIMEOUT = "timeout"
+
+
+# A prompt that does not fit the context window is never sent, so there is no response of any
+# kind to hash. Every other failure kind has response bytes, even if they are empty: an empty
+# answer is still an answer, it is cacheable, and a re-run has to reproduce it.
+NO_CALL_FAILURES: frozenset[FailureKind] = frozenset({FailureKind.CONTEXT_OVERFLOW})
+
+# The backend was reached but returned nothing to hash.
+NO_RESPONSE_FAILURES: frozenset[FailureKind] = frozenset({
+    FailureKind.BACKEND_ERROR,
+    FailureKind.TIMEOUT,
+})
+
+
+class Configuration(StrEnum):
+    """Specification section 7.1. Named rather than numbered, because claim ids are C1..Cn."""
+
+    BARE = "bare"            # an LLM alone on the raw alert
+    EVIDENCE = "evidence"    # what derived, citable evidence buys
+    VERIFIED = "verified"    # what independently checking the citations buys
+    FULL = "full"            # the whole system
+
+
+# Which view each configuration is given. Three share `evidence`: the verifier and the
+# abstention policy change what happens to the model's OUTPUT, not what it is shown.
+CONFIGURATION_VIEW: dict[Configuration, ViewName] = {
+    Configuration.BARE: ViewName.BARE,
+    Configuration.EVIDENCE: ViewName.EVIDENCE,
+    Configuration.VERIFIED: ViewName.EVIDENCE,
+    Configuration.FULL: ViewName.EVIDENCE,
+}
+
+USES_VERIFIER: frozenset[Configuration] = frozenset({Configuration.VERIFIED, Configuration.FULL})
+USES_ABSTENTION_POLICY: frozenset[Configuration] = frozenset({Configuration.FULL})
+
+# Rule R1: every claim cites at least one evidence id - except in `bare`, whose view contains
+# no ids to cite. Specification section 7.3 states what that costs the ablation.
+CITATIONS_REQUIRED: frozenset[Configuration] = frozenset(
+    c for c in Configuration if c is not Configuration.BARE)
+
+
+# --------------------------------------------------------------------------- #
+# What the model returns
+# --------------------------------------------------------------------------- #
+
+class Claim(_Strict):
+    """One assertion, and the complete basis it is offered on (rule R5)."""
+
+    claim_id: str = Field(pattern=CLAIM_ID_PATTERN)
+    statement: str = Field(min_length=1, max_length=MAX_STATEMENT_CHARS)
+    cites: tuple[str, ...] = ()
+    supports: Support
+
+    @field_validator("statement")
+    @classmethod
+    def _one_line(cls, value: str) -> str:
+        if any(ch in value for ch in "\n\r"):
+            raise ValueError("a claim statement is one line")
+        return value
+
+    @field_validator("cites")
+    @classmethod
+    def _well_formed_and_deduplicated(cls, value: tuple[str, ...]) -> tuple[str, ...]:
+        """Rule R4: duplicates within one claim collapse.
+
+        Collapsed rather than rejected, because citing E7 twice in one claim means E7 once -
+        it is untidy, not a different claim. Order is preserved so the record still shows
+        what the model emitted first.
+        """
+        import re
+        seen: list[str] = []
+        for evidence_id in value:
+            if not re.fullmatch(EVIDENCE_ID_PATTERN, evidence_id):
+                raise ValueError(f"not an evidence id: {evidence_id!r} (expected e.g. E7)")
+            if evidence_id not in seen:
+                seen.append(evidence_id)
+        return tuple(seen)
+
+
+class ModelVerdict(_Strict):
+    """What the model said. Never what the system concluded - see the module docstring."""
+
+    model_decision: Decision
+    confidence: float = Field(ge=0.0, le=1.0)
+    claims: tuple[Claim, ...] = Field(min_length=1)
+    abstain_reason: AbstainReason | None = None
+    notes: str | None = Field(default=None, max_length=MAX_NOTES_CHARS)
+
+    @field_validator("claims")
+    @classmethod
+    def _gapless_and_distinct(cls, value: tuple[Claim, ...]) -> tuple[Claim, ...]:
+        expected = [f"C{n}" for n in range(1, len(value) + 1)]
+        actual = [claim.claim_id for claim in value]
+        if actual != expected:
+            raise ValueError(f"claim ids must be C1..C{len(value)} in order, got {actual}")
+        statements = [claim.statement.casefold() for claim in value]
+        if len(set(statements)) != len(statements):
+            raise ValueError("two claims state the same thing; that would double-count support")
+        return value
+
+    @model_validator(mode="after")
+    def _abstain_reason_iff_abstaining(self) -> ModelVerdict:
+        """Rule S1, both directions.
+
+        A reason without an abstention is a model hedging inside a decision it committed to,
+        and an abstention without a reason cannot be compared against Module 4's policy.
+        """
+        abstaining = self.model_decision is Decision.ABSTAIN
+        if abstaining and self.abstain_reason is None:
+            raise ValueError("model_decision is 'abstain' but no abstain_reason was given")
+        if not abstaining and self.abstain_reason is not None:
+            raise ValueError(f"abstain_reason {self.abstain_reason.value!r} given, but "
+                             f"model_decision is {self.model_decision.value!r}")
+        return self
+
+    @property
+    def cited_ids(self) -> frozenset[str]:
+        """Every evidence id this verdict rests on, across all claims."""
+        return frozenset(evidence_id for claim in self.claims for evidence_id in claim.cites)
+
+    @property
+    def uncited_claims(self) -> tuple[Claim, ...]:
+        """Claims resting on nothing. A failure outside `bare` (rule R1)."""
+        return tuple(claim for claim in self.claims if not claim.cites)
+
+
+# --------------------------------------------------------------------------- #
+# How the call was made
+# --------------------------------------------------------------------------- #
+
+class Params(_Strict):
+    """Pinned generation settings (rule D1). A parameter that is not recorded cannot be
+    reproduced, so every one of them is a field and all of them are hashed."""
+
+    temperature: float = Field(ge=0.0, le=2.0)
+    top_p: float = Field(gt=0.0, le=1.0)
+    seed: int = Field(ge=0)
+    num_ctx: int = Field(gt=0)
+    max_output_tokens: int = Field(gt=0)
+    format_constrained: bool
+    stop: tuple[str, ...] = ()
+
+    @property
+    def sha256(self) -> str:
+        return canon.digest(self.model_dump(mode="json"))
+
+    @property
+    def output_reserve(self) -> int:
+        """Tokens that must stay free for the answer. Rule D5 compares the assembled
+        prompt against num_ctx minus this, and refuses to call if it does not fit."""
+        return self.max_output_tokens
+
+
+class PromptSpec(_Strict):
+    """A prompt version and its text. Rule P5: both travel with every run record."""
+
+    version: str = Field(min_length=1, max_length=64)
+    text: str = Field(min_length=1)
+
+    @property
+    def sha256(self) -> str:
+        """UTF-8 of the text, the same convention enrich.views.digest uses for a view.
+        A prompt is text, not JSON, so it is hashed as text."""
+        return canon.sha256_hex(self.text.encode("utf-8"))
+
+
+def cache_key(prompt_sha256: str, model_id: str, model_digest: str, params_sha256: str) -> str:
+    """The one definition of a cache key. Rules D2 and D3.
+
+    Content-addressed, and the signature is the enforcement: there is no parameter for an
+    alert_id, a configuration, a view name or an origin, so none of them can get in. That
+    matters more than it looks. Keying on alert_id would seem harmless and would silently
+    break section 7.2 - the `evidence`, `verified` and `full` configurations would stop
+    sharing one entry per alert, three model calls would happen where one should, and
+    nothing would fail to tell us.
+    """
+    return canon.digest({
+        "prompt_sha256": prompt_sha256,
+        "model_id": model_id,
+        "model_digest": model_digest,
+        "params_sha256": params_sha256,
+    })
+
+
+# --------------------------------------------------------------------------- #
+# The record
+# --------------------------------------------------------------------------- #
+
+class Failure(_Strict):
+    kind: FailureKind
+    detail: str = Field(default="", max_length=500)
+
+
+# Fields that legitimately differ between two identical runs. Excluded from a record's
+# identity (rule D6) so that "the same run twice" is a hash comparison and not a judgement.
+TIMING_FIELDS: frozenset[str] = frozenset({"prompt_tokens", "response_tokens", "elapsed_ms"})
+
+
+class RunRecord(_Strict):
+    """Specification section 11. One line of data/runs/<run_id>/records.jsonl."""
+
+    alert_id: str = Field(pattern=ALERT_ID_PATTERN)
+    configuration: Configuration
+    run_index: int = Field(ge=0)
+
+    view_name: ViewName
+    view_sha256: str = Field(pattern=SHA256_PATTERN)
+    bundle_hash: str = Field(pattern=SHA256_PATTERN)
+
+    prompt_version: str = Field(min_length=1, max_length=64)
+    prompt_sha256: str = Field(pattern=SHA256_PATTERN)
+
+    model_id: str = Field(min_length=1)
+    model_digest: str = Field(min_length=1)
+    params: Params
+    params_sha256: str = Field(pattern=SHA256_PATTERN)
+
+    called: bool
+    cache_key: str = Field(pattern=SHA256_PATTERN)
+    response_sha256: str | None = Field(default=None, pattern=SHA256_PATTERN)
+
+    parse_ok: bool
+    failure: Failure | None = None
+    verdict: ModelVerdict | None = None
+
+    prompt_tokens: int = Field(ge=0)
+    response_tokens: int = Field(ge=0)
+    elapsed_ms: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _outcome_is_exactly_one_thing(self) -> RunRecord:
+        """Either a verdict or a failure, never both and never neither.
+
+        Rule F3 depends on this: a failed alert has NO prediction, and corpus/score.py counts
+        a missing prediction as an error. A record carrying both a verdict and a failure would
+        let a failure be quietly scored as a decision.
+        """
+        if self.parse_ok:
+            if self.verdict is None:
+                raise ValueError("parse_ok is true but no verdict was recorded")
+            if self.failure is not None:
+                raise ValueError("parse_ok is true but a failure was also recorded")
+        else:
+            if self.failure is None:
+                raise ValueError("parse_ok is false but no failure kind was recorded")
+            if self.verdict is not None:
+                raise ValueError("parse_ok is false but a verdict was also recorded")
+        return self
+
+    @model_validator(mode="after")
+    def _view_matches_configuration(self) -> RunRecord:
+        """Section 7.1 fixes which view each configuration is given. A record that disagreed
+        would make the ablation unreadable: three configurations must share one view."""
+        expected = CONFIGURATION_VIEW[self.configuration]
+        if self.view_name is not expected:
+            raise ValueError(f"configuration {self.configuration.value!r} is given the "
+                             f"{expected.value!r} view, not {self.view_name.value!r}")
+        return self
+
+    @model_validator(mode="after")
+    def _response_present_iff_called(self) -> RunRecord:
+        """A prompt that does not fit the context window is never sent (rule D5), so there is
+        nothing to hash. Anything that did reach the backend has a response - possibly empty
+        bytes, which still hash, because an empty answer is an answer and must be reproduced.
+        """
+        kind = self.failure.kind if self.failure else None
+        if kind in NO_CALL_FAILURES:
+            if self.called:
+                raise ValueError(f"{kind.value} means the call was never made, but called is true")
+            if self.response_sha256 is not None:
+                raise ValueError(f"{kind.value} means no response exists, but one was hashed")
+            return self
+        if not self.called:
+            raise ValueError("called is false, but the failure kind is not one that "
+                             f"prevents a call: {kind.value if kind else 'none'}")
+        if kind in NO_RESPONSE_FAILURES:
+            if self.response_sha256 is not None:
+                raise ValueError(f"{kind.value} means the backend returned nothing to hash")
+            return self
+        if self.response_sha256 is None:
+            raise ValueError("the call was made, so a response must be hashed")
+        return self
+
+    @model_validator(mode="after")
+    def _citations_required_by_configuration(self) -> RunRecord:
+        """Rule R1, enforced where the configuration is known. A parsed verdict in an
+        evidence configuration may not carry a claim resting on nothing."""
+        if self.verdict is None or self.configuration not in CITATIONS_REQUIRED:
+            return self
+        uncited = self.verdict.uncited_claims
+        if uncited:
+            raise ValueError(
+                f"{len(uncited)} claim(s) cite nothing in configuration "
+                f"{self.configuration.value!r}, first {uncited[0].claim_id}; that is a "
+                f"{FailureKind.CLAIM_WITHOUT_CITATION.value} failure, not a verdict")
+        return self
+
+    def identity(self) -> dict:
+        """Everything that must be identical between two identical runs (rule D6)."""
+        payload = self.model_dump(mode="json")
+        for field in TIMING_FIELDS:
+            payload.pop(field, None)
+        return payload
+
+    @property
+    def identity_sha256(self) -> str:
+        return canon.digest(self.identity())
+
+    @property
+    def expected_cache_key(self) -> str:
+        """Re-derived from this record's own fields, for step 3.12 to compare."""
+        return cache_key(self.prompt_sha256, self.model_id, self.model_digest,
+                         self.params_sha256)

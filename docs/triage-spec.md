@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.0 (see Section 15)
+**Version:** 1.1 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -298,12 +298,25 @@ One object per (alert, configuration, run index). Every field below is required.
 | input | `view_name`, `view_sha256` (from `views.jsonl`, not re-derived), `bundle_hash` |
 | prompt | `prompt_version`, `prompt_sha256` |
 | model | `model_id`, `model_digest`, `params`, `params_sha256` |
-| response | `cache_key`, `response_sha256` |
-| outcome | `parse_ok`, `failure_kind` or `null`, `verdict` or `null` |
+| response | `called`, `cache_key`, `response_sha256` |
+| outcome | `parse_ok`, `failure`, `verdict` |
 | timing (outside identity) | `prompt_tokens`, `response_tokens`, `elapsed_ms` |
 
 **X1 — No run record contains `origin`, `provenance`, a label, or quarantine membership.** Not in a
 field, not in a log line, not in a filename.
+
+**X4 — Exactly one of `verdict` and `failure` is present.** Never both, never neither.
+`failure` carries a `kind` from Section 9 and a short `detail`; the kind alone is not enough to
+diagnose anything. A record carrying both would let a failure be quietly scored as a decision,
+which is what rule F3 forbids.
+
+**X3 — `called` records whether the backend was reached, and `response_sha256` exists if and
+only if there are bytes to hash.** A `context_overflow` is refused before the call (D5), so
+`called` is false and there is no response. A `backend_error` or a `timeout` reached the backend
+and got nothing back, so `called` is true and there is still no response. Every other outcome,
+including `empty_response`, has response bytes — an empty answer is an answer, it is cacheable,
+and a re-run must reproduce it. `cache_key` is always present, because it is a function of the
+prompt, the model and the parameters, all of which are known before any call is made.
 
 **X2 — Predictions are exported, not computed.** A prediction file for `corpus score` is derived from
 the run records in exactly the format `corpus/score.py` already documents — `alert_id`, `decision`,
@@ -383,4 +396,5 @@ or withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.1 | 2026-09-23 | Section 11 corrected against the record as implemented in `llm/models.py`, in two places version 1.0 got wrong. **(a)** `called` added and `response_sha256` made conditional (new rule X3): 1.0 required `cache_key` and `response_sha256` on every record, which cannot hold, because a `context_overflow` is refused before the call is made and so has no response to hash, while a `backend_error` or `timeout` reaches the backend and gets nothing back. Requiring a hash of something that does not exist would have forced either a placeholder digest or a silently nullable field, and both make the re-derivation check in section 13 meaningless for exactly the records most worth examining. **(b)** `failure_kind` replaced by `failure`, a kind plus a short detail (new rule X4): a bare kind says a response did not parse but not what about it did not, which is the first thing anyone diagnosing step 3.11 needs. Both corrections were found by `tests/test_triage_spec.py`, which compares this document's tables against the enums and model fields rather than trusting them to agree. No model output had been seen at the time of this change. |
 | 1.0 | 2026-09-23 | Initial specification, written before any prompt existed and before any model had seen an evidence bundle. Fixes the verdict schema, the citation rules, the closed failure taxonomy, the content-addressed cache, and the four configurations. Records two consequences of the design that cannot be engineered away and are stated as limitations instead: the `bare` configuration needs a minimally different prompt, so `bare` → `evidence` measures evidence and the citation requirement jointly (7.3); and quarantine membership implies a real alert, which is harmless for results but constrains what that file may be used for (12). |
