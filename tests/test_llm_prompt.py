@@ -263,8 +263,11 @@ def test_every_verdict_field_is_named_in_the_output_contract():
     contract = prompt.OUTPUT_CONTRACT
     for field in m.ModelVerdict.model_fields:
         assert field in contract, f"the prompt never names the verdict field {field!r}"
-    for field in m.Claim.model_fields:
+    for field in m.MODEL_SUPPLIED_CLAIM_FIELDS:
         assert field in contract, f"the prompt never names the claim field {field!r}"
+    for field in m.PARSER_ASSIGNED_CLAIM_FIELDS:
+        assert field not in contract, (
+            f"the prompt asks for {field!r}, which the parser assigns (section 3.1)")
 
 
 def test_every_enum_value_is_named_in_the_output_contract():

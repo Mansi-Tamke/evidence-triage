@@ -53,7 +53,7 @@ import re
 from enrich import canon
 from llm.models import CITATIONS_REQUIRED, Configuration, PromptSpec
 
-PROMPT_VERSION = "t1"
+PROMPT_VERSION = "t2"
 
 SEPARATOR = "\n\n"
 RULE = "----------------------------------------------------------------------"
@@ -91,11 +91,12 @@ Return one JSON object, with exactly these fields and no others:
 
 Each claim object has exactly these fields and no others:
 
-  claim_id         "C1", "C2", and so on, numbered from 1 in the order you list them
   statement        one line, at most 300 characters, stating one thing and not two
   cites            a list of evidence ids, as described below
   supports         one of "malicious", "benign", "context" - which way this claim points,
                    where "context" means it neither incriminates nor exonerates
+
+Do not number the claims. They are numbered from the order in which you list them.
 
 Give at least one claim even when you decline to decide: why the question cannot be settled
 is itself a claim, and it can be cited like any other."""
@@ -189,10 +190,17 @@ def instruction_digest(configuration: Configuration) -> str:
 # What each variant hashed to when PROMPT_VERSION was declared. A test compares; editing the
 # text without bumping the version fails. Only two entries, because `verified` and `full` are
 # given the same instructions as `evidence` - what differs about them happens to the output.
+# One entry per declared version. Superseded versions are KEPT rather than replaced: a run
+# record naming t1 must stay resolvable to the exact text t1 was, even after t2 exists.
 PINNED_INSTRUCTION_DIGESTS: dict[str, dict[str, str]] = {
     "t1": {
         "evidence": "f419e5e5ce4073d1f435a706a62dfd33f3ee2b77420163a846db837f687278ee",
         "bare": "0a9861b9af6abf243071b3ef39bbbb06e24204a830cb91c4666d5cb458bfcc25",
+    },
+    # t2: stopped asking the model for claim_id, which the parser assigns (section 3.1).
+    "t2": {
+        "evidence": "52bc9092ce917b0bb9d97c3ba33c016849ed86750dd870f3fc58742d1f52d91a",
+        "bare": "7c108ccc2e4663f37c1a4c5a659f9125130732d1c825b743381e12efcd12c7b7",
     },
 }
 

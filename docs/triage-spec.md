@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.2 (see Section 15)
+**Version:** 1.3 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -69,7 +69,7 @@ To be defined in `llm/models.py`; this section fixes their meaning.
 
 | Field | Type | Rule |
 |---|---|---|
-| `claim_id` | `C1`, `C2`, … | Gapless, in the order the model emitted them. Assigned by the parser, not by the model, so a model that numbers badly cannot produce an unparseable record. |
+| `claim_id` | `C1`, `C2`, … | **Assigned by the parser**, gapless, in the order the model listed the claims. The model is not asked for this field, and one supplied anyway is discarded. Renumbering is not repair: nothing cites a claim and no measurement reads a claim id, so a model that writes `C1` then `C5` has mis-typed an index rather than made a different argument. Asking for it would add a failure mode — a JSON grammar can require the shape `C<digits>` but cannot require gaplessness — in exchange for no information. |
 | `statement` | string, 1–300 chars | One assertion, in the model's own words. |
 | `cites` | list of evidence ids | Rule R1–R5 below. |
 | `supports` | `malicious` \| `benign` \| `context` | Which way this claim points. `context` is for a claim that neither incriminates nor exonerates. |
@@ -269,6 +269,14 @@ repaired, never swallowed. The taxonomy is closed:
 **F2 — The counts must sum.** For each configuration, verdicts plus failures equals the number of
 alerts attempted. A failure taxonomy that does not account for every alert is hiding one.
 
+**F4 — When several kinds apply, one is reported, and which one is fixed.** The precedence is
+`empty_response`, `not_json`, `schema_invalid`, `unknown_evidence_id`, `claim_without_citation`
+(`llm/parse.py:FAILURE_PRECEDENCE`). Earliest-blocking first, and a citation to an id that does
+not exist is reported ahead of a claim that cites nothing, because inventing evidence is a
+graver grounding failure than omitting a reference to it. Without a declared order the counts in
+a conformance report would be a property of the order the checks happened to run in rather than
+of the responses.
+
 **F3 — A failed alert has no prediction.** Per Section 5, `corpus/score.py` counts that as an error.
 Module 3 does not emit a placeholder abstention to make the numbers tidier.
 
@@ -410,6 +418,7 @@ or withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3 | 2026-09-23 | New rule F4: a declared precedence over the failure kinds, so a conformance report counts a property of the responses rather than of the order the checks run in. Section 3.1 made unambiguous where 1.0 was contradictory: it said `claim_id` was assigned by the parser while the prompt asked the model for it and the schema required gaplessness, which a JSON grammar cannot enforce. The parser now assigns it, the model is not asked, and the prompt moves to version `t2`. Found while writing `llm/parse.py`. No model output had been seen at the time of this change. |
 | 1.2 | 2026-09-23 | New rule P7: the prompt contains no evidence id, in an example or anywhere else, because an instruction showing `E4` anchors a small model on `E4` and the result would look like grounding rather than like prompt design. Consequently the output schema is described in words with no worked example, and the output shape is guaranteed by constrained decoding. P6 restated: the freeze is mechanical, through pinned instruction digests, not a matter of remembering. Both arrived at while writing `llm/prompt.py`, which is the first artefact in this project a model will read. No model output had been seen at the time of this change. |
 | 1.1 | 2026-09-23 | Section 11 corrected against the record as implemented in `llm/models.py`, in two places version 1.0 got wrong. **(a)** `called` added and `response_sha256` made conditional (new rule X3): 1.0 required `cache_key` and `response_sha256` on every record, which cannot hold, because a `context_overflow` is refused before the call is made and so has no response to hash, while a `backend_error` or `timeout` reaches the backend and gets nothing back. Requiring a hash of something that does not exist would have forced either a placeholder digest or a silently nullable field, and both make the re-derivation check in section 13 meaningless for exactly the records most worth examining. **(b)** `failure_kind` replaced by `failure`, a kind plus a short detail (new rule X4): a bare kind says a response did not parse but not what about it did not, which is the first thing anyone diagnosing step 3.11 needs. Both corrections were found by `tests/test_triage_spec.py`, which compares this document's tables against the enums and model fields rather than trusting them to agree. No model output had been seen at the time of this change. |
 | 1.0 | 2026-09-23 | Initial specification, written before any prompt existed and before any model had seen an evidence bundle. Fixes the verdict schema, the citation rules, the closed failure taxonomy, the content-addressed cache, and the four configurations. Records two consequences of the design that cannot be engineered away and are stated as limitations instead: the `bare` configuration needs a minimally different prompt, so `bare` → `evidence` measures evidence and the citation requirement jointly (7.3); and quarantine membership implies a real alert, which is harmless for results but constrains what that file may be used for (12). |

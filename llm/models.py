@@ -176,6 +176,19 @@ class Claim(_Strict):
         return tuple(seen)
 
 
+# Fields of Claim that the PARSER assigns, so the model is never asked for them and one
+# supplied anyway is discarded. See llm/parse.py and specification section 3.1: a claim id is
+# an address the parser owns - nothing cites a claim and no measurement reads a claim id - so
+# asking a model for it would add a failure mode (a JSON grammar can require the shape
+# C<digits> but cannot require gaplessness) in exchange for no information.
+PARSER_ASSIGNED_CLAIM_FIELDS: tuple[str, ...] = ("claim_id",)
+
+# What the model is actually asked to produce. The prompt's output contract is checked
+# against this, so a new field cannot be added to Claim without the prompt naming it.
+MODEL_SUPPLIED_CLAIM_FIELDS: tuple[str, ...] = tuple(
+    name for name in Claim.model_fields if name not in PARSER_ASSIGNED_CLAIM_FIELDS)
+
+
 class ModelVerdict(_Strict):
     """What the model said. Never what the system concluded - see the module docstring."""
 
