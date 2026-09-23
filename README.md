@@ -13,8 +13,8 @@ Everything is measured against a labelled corpus, reporting coverage alongside p
 | Module | Scope | Status |
 |---|---|---|
 | M1 | Alert corpus, ground truth, scorer | Complete |
-| M2 | Deterministic enrichment and evidence assembly | Next |
-| M3 | LLM triage with citation-bearing structured output | Planned |
+| M2 | Deterministic enrichment and evidence assembly | Complete |
+| M3 | LLM triage with citation-bearing structured output | In progress |
 | M4 | Grounding verifier and abstention policy | Planned |
 | M5 | Evaluation, ablation, comparison, written chapters | Planned |
 
