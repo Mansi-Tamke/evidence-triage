@@ -305,16 +305,47 @@ def test_an_uncited_claim_is_allowed_in_the_bare_configuration():
                   view_name=m.ViewName.BARE, verdict=uncited).parse_ok
 
 
-def test_context_overflow_means_no_call_and_no_response():
-    """Rule D5 and X3: refused before the call, so there is nothing to hash."""
-    assert not record(parse_ok=False, verdict=None, called=False, response_sha256=None,
-                      failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW)).called
-    with pytest.raises(ValidationError, match="never made"):
-        record(parse_ok=False, verdict=None, called=True, response_sha256=None,
-               failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW))
+def overflow(**over) -> m.RunRecord:
+    base = dict(parse_ok=False, verdict=None,
+                failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW))
+    base.update(over)
+    return record(**base)
+
+
+def test_a_prompt_refused_before_the_call_has_no_response():
+    """Rule D5, first half: measured against the budget and refused."""
+    assert not overflow(called=False, response_sha256=None).called
+
+
+def test_a_prompt_discovered_truncated_after_the_call_keeps_its_response():
+    """Rule D5, second half, and the dangerous one.
+
+    A local runtime asked for a prompt longer than its context window does not refuse: it drops
+    the FRONT of the prompt and answers anyway. The only evidence is the prompt-token count it
+    reports afterwards. The response exists and is discarded, and `called` is what distinguishes
+    a prompt that was refused from one that was truncated.
+    """
+    assert overflow(called=True, response_sha256=H).called
+
+
+def test_no_response_may_be_hashed_when_the_call_was_skipped():
     with pytest.raises(ValidationError, match="no response exists"):
-        record(parse_ok=False, verdict=None, called=False, response_sha256=H,
-               failure=m.Failure(kind=m.FailureKind.CONTEXT_OVERFLOW))
+        overflow(called=False, response_sha256=H)
+
+
+def test_a_call_that_happened_must_hash_its_response():
+    with pytest.raises(ValidationError, match="must be hashed"):
+        overflow(called=True, response_sha256=None)
+
+
+def test_only_context_overflow_may_skip_the_call():
+    assert m.MAY_SKIP_THE_CALL == {m.FailureKind.CONTEXT_OVERFLOW}
+    for kind in m.FailureKind:
+        if kind in m.MAY_SKIP_THE_CALL:
+            continue
+        with pytest.raises(ValidationError, match="permits skipping"):
+            record(parse_ok=False, verdict=None, called=False, response_sha256=None,
+                   failure=m.Failure(kind=kind))
 
 
 @pytest.mark.parametrize("kind", [m.FailureKind.BACKEND_ERROR, m.FailureKind.TIMEOUT])

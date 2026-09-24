@@ -27,7 +27,7 @@
     },
     {
       "check": "label coverage",
-      "detail": "94 of 158 alerts are still unlabelled",
+      "detail": "82 of 140 scoreable alerts are still unlabelled (12 quarantined alert(s) unlabelled and not required)",
       "status": "PENDING"
     },
     {
