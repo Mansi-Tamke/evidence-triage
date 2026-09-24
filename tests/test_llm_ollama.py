@@ -1,0 +1,306 @@
+"""Tests for llm.backends.ollama. No socket is opened: the transport is injected.
+
+That is the point of injecting it. A backend whose tests need a running model is a backend whose
+tests get skipped, and then the request body nobody checks is the one that quietly stops carrying
+num_ctx.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from llm import backends, schema
+from llm.backends.base import BackendError, BackendTimeout
+from llm.backends.ollama import OllamaBackend
+from llm.models import Params, PromptSpec
+
+MODEL = "qwen3:8b"
+DIGEST = "sha256:1111222233334444555566667777888899990000aaaabbbbccccddddeeeeffff"
+TEXT = '{"model_decision": "benign", "confidence": 0.7, "claims": [{"statement": "x", "cites": [], "supports": "context"}]}'
+
+
+def params(**over) -> Params:
+    base = dict(temperature=0.0, top_p=1.0, seed=20260924, num_ctx=8192,
+                max_output_tokens=768, format_constrained=True)
+    base.update(over)
+    return Params(**base)
+
+
+def spec(text: str = "The whole assembled prompt.\nWith two lines.\n") -> PromptSpec:
+    return PromptSpec(version="t2", text=text)
+
+
+class FakeTransport:
+    """Records every request and answers from a canned table keyed by path."""
+
+    def __init__(self, tags: dict | None = None, generate: dict | None = None,
+                 status: int = 200, raw: bytes | None = None, raises: Exception | None = None):
+        self.tags = tags if tags is not None else {
+            "models": [{"name": MODEL, "digest": DIGEST, "size": 4_700_000_000},
+                       {"name": "qwen3:4b", "digest": "sha256:aaaa", "size": 2_500_000_000}]}
+        self.generate = generate if generate is not None else {
+            "model": MODEL, "response": TEXT, "done": True, "done_reason": "stop",
+            "prompt_eval_count": 2048, "eval_count": 412, "total_duration": 118_000_000_000}
+        self.status, self.raw, self.raises = status, raw, raises
+        self.calls: list[tuple[str, dict | None, float]] = []
+
+    def __call__(self, url: str, body: bytes | None, timeout: float):
+        decoded = json.loads(body) if body else None
+        self.calls.append((url, decoded, timeout))
+        if self.raises is not None:
+            raise self.raises
+        if self.raw is not None:
+            return self.status, self.raw
+        payload = self.tags if url.endswith("/api/tags") else self.generate
+        return self.status, json.dumps(payload).encode("utf-8")
+
+    def bodies_for(self, path: str) -> list[dict]:
+        return [body for url, body, _ in self.calls if url.endswith(path) and body]
+
+
+def backend(**over) -> tuple[OllamaBackend, FakeTransport]:
+    transport = over.pop("transport", None) or FakeTransport()
+    kwargs = dict(model_id=MODEL, model_digest=None, transport=transport)
+    kwargs.update(over)
+    return OllamaBackend(**kwargs), transport
+
+
+# --------------------------------------------------------------------------- #
+# What goes on the wire
+# --------------------------------------------------------------------------- #
+
+def test_the_whole_prompt_is_sent_verbatim():
+    ollama, _ = backend()
+    prompt = spec()
+    body = ollama.request_body(prompt, params())
+    assert body["prompt"] == prompt.text
+
+
+def test_every_generation_parameter_reaches_the_options():
+    run = params(temperature=0.3, top_p=0.9, seed=7, num_ctx=4096, max_output_tokens=512)
+    options = backend()[0].request_body(spec(), run)["options"]
+    assert options["temperature"] == 0.3
+    assert options["top_p"] == 0.9
+    assert options["seed"] == 7
+    assert options["num_ctx"] == 4096
+    assert options["num_predict"] == 512
+
+
+def test_num_ctx_is_always_sent_explicitly():
+    """The trap rule D5 exists for. Left to the runtime's default, an over-long prompt is
+    silently truncated at the front and the model cites evidence it never saw."""
+    assert "num_ctx" in backend()[0].request_body(spec(), params())["options"]
+
+
+def test_streaming_is_off():
+    assert backend()[0].request_body(spec(), params())["stream"] is False
+
+
+def test_the_schema_is_sent_when_decoding_is_constrained():
+    body = backend()[0].request_body(spec(), params(format_constrained=True))
+    assert body["format"] == schema.verdict_schema()
+
+
+def test_no_schema_is_sent_when_decoding_is_unconstrained():
+    """The declared extra experiment: the unconstrained parse rate, measured on the quarantine."""
+    assert "format" not in backend()[0].request_body(spec(), params(format_constrained=False))
+
+
+def test_stop_sequences_are_sent_only_when_declared():
+    assert "stop" not in backend()[0].request_body(spec(), params())["options"]
+    body = backend()[0].request_body(spec(), params(stop=("</end>",)))
+    assert body["options"]["stop"] == ["</end>"]
+
+
+def test_keep_alive_is_sent_but_is_not_part_of_a_results_identity():
+    """It decides whether five gigabytes are reloaded from disk between calls, which dominates a
+    316-call batch - but it cannot change what the model produces, so it must not be hashed."""
+    ollama, _ = backend(keep_alive="45m")
+    assert ollama.request_body(spec(), params())["keep_alive"] == "45m"
+    assert "keep_alive" not in Params.model_fields
+
+
+def test_the_request_body_is_json_serialisable():
+    json.dumps(backend()[0].request_body(spec(), params()))
+
+
+# --------------------------------------------------------------------------- #
+# The digest pins the weights
+# --------------------------------------------------------------------------- #
+
+def test_the_digest_is_resolved_from_the_runtime():
+    ollama, transport = backend()
+    assert ollama.model_digest == DIGEST
+    assert any(url.endswith("/api/tags") for url, _, _ in transport.calls)
+
+
+def test_the_digest_is_not_resolved_until_it_is_needed():
+    """Resolving in __init__ would mean this backend could not be constructed, or imported into
+    a test, without a running runtime."""
+    _, transport = backend()
+    assert transport.calls == []
+
+
+def test_the_digest_is_resolved_once():
+    ollama, transport = backend()
+    for _ in range(4):
+        assert ollama.model_digest == DIGEST
+    assert len([1 for url, _, _ in transport.calls if url.endswith("/api/tags")]) == 1
+
+
+def test_a_configured_digest_is_used_without_asking():
+    ollama, transport = backend(model_digest="sha256:pinned")
+    assert ollama.model_digest == "sha256:pinned"
+    assert transport.calls == []
+
+
+def test_a_model_the_runtime_does_not_hold_is_named_with_a_hint():
+    ollama, _ = backend(model_id="llama9:70b")
+    with pytest.raises(BackendError, match="ollama pull llama9:70b") as raised:
+        ollama.model_digest
+    assert "qwen3:8b" in str(raised.value)      # says what IS held
+
+
+def test_a_model_held_without_a_digest_is_refused():
+    transport = FakeTransport(tags={"models": [{"name": MODEL, "size": 1}]})
+    ollama, _ = backend(transport=transport)
+    with pytest.raises(BackendError, match="pinned to weights"):
+        ollama.model_digest
+
+
+def test_the_runtime_matching_on_the_model_field_also_works():
+    transport = FakeTransport(tags={"models": [{"model": MODEL, "digest": DIGEST}]})
+    assert backend(transport=transport)[0].model_digest == DIGEST
+
+
+# --------------------------------------------------------------------------- #
+# A completion
+# --------------------------------------------------------------------------- #
+
+def test_a_completion_carries_the_response_bytes_and_the_counts():
+    ollama, _ = backend()
+    completion = ollama.complete(spec(), params())
+    assert completion.response == TEXT.encode("utf-8")
+    assert completion.prompt_tokens == 2048
+    assert completion.response_tokens == 412
+    assert completion.model_digest == DIGEST
+    assert completion.token_count_known
+    assert completion.elapsed_ms >= 0
+
+
+def test_the_model_the_runtime_reports_is_the_one_recorded():
+    """If the runtime answers with a different tag than was asked for, the record says so."""
+    transport = FakeTransport(generate={"model": "qwen3:8b-q4", "response": TEXT})
+    assert backend(transport=transport)[0].complete(spec(), params()).model_id == "qwen3:8b-q4"
+
+
+def test_a_generation_cut_off_by_the_token_limit_is_visible():
+    """Different from a model writing nonsense: this one is max_output_tokens set too low, and
+    it is ours to fix rather than a finding about the model."""
+    transport = FakeTransport(generate={"response": "{...", "done_reason": "length"})
+    completion = backend(transport=transport)[0].complete(spec(), params())
+    assert completion.truncated_output
+
+
+def test_a_normal_completion_is_not_marked_truncated():
+    assert not backend()[0].complete(spec(), params()).truncated_output
+
+
+def test_an_empty_response_is_returned_rather_than_raising():
+    """An empty answer is an answer: the parser names it `empty_response`, and it is cacheable."""
+    transport = FakeTransport(generate={"response": ""})
+    assert backend(transport=transport)[0].complete(spec(), params()).response == b""
+
+
+def test_a_non_utf8_safe_response_round_trips():
+    text = "a tab\there, a euro \u20ac, and a backslash C:\\temp"
+    transport = FakeTransport(generate={"response": text})
+    completion = backend(transport=transport)[0].complete(spec(), params())
+    assert completion.response.decode("utf-8") == text
+
+
+# --------------------------------------------------------------------------- #
+# Failures, each named the way the taxonomy needs
+# --------------------------------------------------------------------------- #
+
+def test_a_missing_response_field_is_refused():
+    transport = FakeTransport(generate={"done": True})
+    with pytest.raises(BackendError, match="no `response` field"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_a_response_that_is_not_a_string_is_refused():
+    transport = FakeTransport(generate={"response": {"nested": "object"}})
+    with pytest.raises(BackendError, match="not a string"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_a_404_names_the_pull_command():
+    transport = FakeTransport(status=404, raw=b'{"error":"model not found"}')
+    with pytest.raises(BackendError, match="ollama pull"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_another_http_error_is_reported_with_its_body():
+    transport = FakeTransport(status=500, raw=b"internal explosion")
+    with pytest.raises(BackendError, match="HTTP 500"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_a_non_json_body_is_reported():
+    transport = FakeTransport(raw=b"<html>proxy error</html>")
+    with pytest.raises(BackendError, match="did not return JSON"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_a_json_array_body_is_reported():
+    transport = FakeTransport(raw=b"[1,2,3]")
+    with pytest.raises(BackendError, match="not an object"):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_a_timeout_is_its_own_exception():
+    """timeout and backend_error are separate failure kinds, so they are separate exceptions."""
+    transport = FakeTransport(raises=BackendTimeout("too slow"))
+    with pytest.raises(BackendTimeout):
+        backend(transport=transport)[0].complete(spec(), params())
+
+
+def test_the_timeout_is_passed_to_the_transport():
+    ollama, transport = backend(timeout_s=42.0)
+    ollama.complete(spec(), params())
+    assert all(timeout == 42.0 for _, _, timeout in transport.calls)
+
+
+def test_the_host_is_normalised():
+    ollama, transport = backend(host="http://192.168.1.9:11434/")
+    ollama.complete(spec(), params())
+    assert transport.calls[0][0] == "http://192.168.1.9:11434/api/generate"
+
+
+# --------------------------------------------------------------------------- #
+# Through the factory, with caching in front
+# --------------------------------------------------------------------------- #
+
+def test_the_factory_wraps_ollama_in_the_cache(tmp_path):
+    transport = FakeTransport()
+    wrapped = backends.create("ollama", model_id=MODEL, model_digest=DIGEST,
+                              root=tmp_path, transport=transport)
+    assert isinstance(wrapped, backends.CachingBackend)
+    prompt, run = spec(), params()
+    wrapped.complete(prompt, run)
+    wrapped.complete(prompt, run)
+    assert len(transport.bodies_for("/api/generate")) == 1
+    assert (wrapped.hits, wrapped.misses) == (1, 1)
+
+
+def test_a_cached_ollama_response_is_stored_verbatim(tmp_path):
+    from llm import cache
+    transport = FakeTransport()
+    wrapped = backends.create("ollama", model_id=MODEL, model_digest=DIGEST,
+                              root=tmp_path, transport=transport)
+    wrapped.complete(spec(), params())
+    key = next(iter(cache.iter_keys(tmp_path)))
+    assert cache.get(key, tmp_path).response == TEXT.encode("utf-8")

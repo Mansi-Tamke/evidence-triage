@@ -53,11 +53,22 @@ class Completion:
     prompt_tokens: int = 0      # 0 means the backend could not report one
     response_tokens: int = 0
     elapsed_ms: int = 0
+    # Why the runtime stopped generating, in its own words, or "" if it does not say.
+    # "length" means the token limit was reached, which is the difference between a response
+    # that did not parse because the model wrote nonsense and one that did not parse because
+    # it was cut off mid-object. The first is a finding about the model; the second is
+    # max_output_tokens set too low, and is ours to fix.
+    done_reason: str = ""
 
     @property
     def token_count_known(self) -> bool:
         """Rule D5's post-call check needs a real count; 0 means it cannot be run."""
         return self.prompt_tokens > 0
+
+    @property
+    def truncated_output(self) -> bool:
+        """The runtime stopped because it ran out of output budget, not because it finished."""
+        return self.done_reason == "length"
 
 
 class Backend(ABC):
