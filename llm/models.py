@@ -99,10 +99,22 @@ class FailureKind(StrEnum):
     TIMEOUT = "timeout"
 
 
-# A prompt that does not fit the context window is never sent, so there is no response of any
-# kind to hash. Every other failure kind has response bytes, even if they are empty: an empty
-# answer is still an answer, it is cacheable, and a re-run has to reproduce it.
-NO_CALL_FAILURES: frozenset[FailureKind] = frozenset({FailureKind.CONTEXT_OVERFLOW})
+# CONTEXT_OVERFLOW is the only kind that may be recorded without the call having been made,
+# and it can also be recorded WITH the call having been made. Both happen, for different
+# reasons, and `called` is what tells them apart:
+#
+#   called=False  the assembled prompt was measured against the budget and refused. No call,
+#                 no response, nothing to hash.
+#   called=True   the call went ahead on an estimate, and the runtime's own reported
+#                 prompt-token count came back over num_ctx. The response exists, and it is
+#                 worthless: the runtime silently dropped the FRONT of the prompt, so the model
+#                 answered about an alert it was only shown part of, and cited evidence it never
+#                 saw. This is the failure rule D5 exists to catch, and it is the more dangerous
+#                 of the two precisely because it produces a normal-looking answer.
+#
+# Every other kind implies the call was made. An `empty_response` still has response bytes to
+# hash - an empty answer is an answer, it is cacheable, and a re-run has to reproduce it.
+MAY_SKIP_THE_CALL: frozenset[FailureKind] = frozenset({FailureKind.CONTEXT_OVERFLOW})
 
 # The backend was reached but returned nothing to hash.
 NO_RESPONSE_FAILURES: frozenset[FailureKind] = frozenset({
@@ -371,20 +383,21 @@ class RunRecord(_Strict):
 
     @model_validator(mode="after")
     def _response_present_iff_called(self) -> RunRecord:
-        """A prompt that does not fit the context window is never sent (rule D5), so there is
-        nothing to hash. Anything that did reach the backend has a response - possibly empty
-        bytes, which still hash, because an empty answer is an answer and must be reproduced.
+        """One rule, stated once: a response is hashed if and only if there are bytes to hash.
+
+        `called` is free to be either for a CONTEXT_OVERFLOW - refused before the call, or
+        discovered after it from the runtime's own prompt-token count - and must be true for
+        everything else. See MAY_SKIP_THE_CALL.
         """
         kind = self.failure.kind if self.failure else None
-        if kind in NO_CALL_FAILURES:
-            if self.called:
-                raise ValueError(f"{kind.value} means the call was never made, but called is true")
-            if self.response_sha256 is not None:
-                raise ValueError(f"{kind.value} means no response exists, but one was hashed")
-            return self
         if not self.called:
-            raise ValueError("called is false, but the failure kind is not one that "
-                             f"prevents a call: {kind.value if kind else 'none'}")
+            if kind not in MAY_SKIP_THE_CALL:
+                raise ValueError("called is false, but the failure kind is not one that "
+                                 f"permits skipping the call: {kind.value if kind else 'none'}")
+            if self.response_sha256 is not None:
+                raise ValueError(f"{kind.value} with called=false means no response exists, "
+                                 f"but one was hashed")
+            return self
         if kind in NO_RESPONSE_FAILURES:
             if self.response_sha256 is not None:
                 raise ValueError(f"{kind.value} means the backend returned nothing to hash")

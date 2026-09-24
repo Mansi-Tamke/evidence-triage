@@ -8,8 +8,14 @@
 # rule below still overrides it - the checksummed evidence files keep their own handling.
 * text=auto eol=lf
 
+# `!eol` alongside `-text`: unsetting `text` stops Git converting these files, but it does NOT
+# unset `eol`, which would otherwise be inherited from the `*` rule above. Git applies `eol`
+# only to files it treats as text, so the inherited value is inert - proven by a full
+# `reset --hard` re-checkout leaving every manifest hash intact. But these are the files whose
+# SHA-256 is recorded in a manifest, and "inert today" is not the standard they need.
+
 # Checksummed evidence files: Git must store and check out these bytes unchanged.
-data/metadata/*.yaml  -text
+data/metadata/*.yaml  -text !eol
 data/manifest-raw.json  text eol=lf
 
 # Module 2. data/attack.toml is hashed into built_from in data/manifest-enrich.json,
@@ -19,14 +25,14 @@ data/manifest-raw.json  text eol=lf
 data/attack.toml  text eol=lf
 data/manifest-enrich.json  text eol=lf
 data/manifest-attack.json  text eol=lf
-data/reference/*.json  -text
+data/reference/*.json  -text !eol
 
 # Steps 2.11 to 2.15. bundles.jsonl and views.jsonl are written as ASCII bytes with
 # LF endings and their SHA-256 is recorded in data/evidence/manifest.json. A CRLF
 # checkout would change those hashes on Windows and not on Linux, which is exactly
 # the failure data/attack.toml already had once.
-data/evidence/bundles.jsonl  -text
-data/evidence/views.jsonl  -text
+data/evidence/bundles.jsonl  -text !eol
+data/evidence/views.jsonl  -text !eol
 data/evidence/manifest.json  text eol=lf
 data/evidence/leakage-report.json  text eol=lf
 data/evidence/health-report.json  text eol=lf

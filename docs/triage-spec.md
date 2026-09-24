@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.3 (see Section 15)
+**Version:** 1.4 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -297,10 +297,14 @@ three evidence configurations would no longer be able to share an entry, and not
 **D4 — Raw responses are stored verbatim,** as the bytes the backend returned, with their SHA-256.
 Parsing is re-derived from those bytes by `python -m llm validate`, not trusted from a previous run.
 
-**D5 — The prompt must fit the context window, and this is a hard failure.** The assembled prompt's
-token count is measured before the call and compared against the pinned context length minus a
-declared reserve for the output. Over budget, the call is **not made** and the alert is recorded as
-`context_overflow`. Local runtimes silently drop the front of an over-long prompt, which would leave a
+**D5 — The prompt must fit the context window, and this is a hard failure, checked twice.**
+Before the call, the assembled prompt is measured against the pinned context length minus a
+declared reserve for the output; over budget, the call is **not made** and the alert is recorded
+as `context_overflow` with `called` false. After the call, the runtime's own reported
+prompt-token count is compared against the same budget; over it, the response is **discarded**
+and the alert is recorded as `context_overflow` with `called` true. Both are needed because the
+pre-call measure is an estimate — a local runtime exposes no tokeniser before generation — and
+because an over-long prompt is not refused by the runtime but silently truncated. Local runtimes silently drop the front of an over-long prompt, which would leave a
 model citing evidence it was never shown, in a record that looks entirely normal. This is the failure
 mode most likely to corrupt a result invisibly, so it is a refusal rather than a warning.
 
@@ -333,9 +337,16 @@ diagnose anything. A record carrying both would let a failure be quietly scored 
 which is what rule F3 forbids.
 
 **X3 — `called` records whether the backend was reached, and `response_sha256` exists if and
-only if there are bytes to hash.** A `context_overflow` is refused before the call (D5), so
-`called` is false and there is no response. A `backend_error` or a `timeout` reached the backend
-and got nothing back, so `called` is true and there is still no response. Every other outcome,
+only if there are bytes to hash.** A `context_overflow` may have `called`
+either way, and that is the point of the field. Refused before the call, `called` is false and
+there is no response. But a runtime that is asked for a prompt longer than its context window
+does not refuse: it silently drops the FRONT of the prompt and answers anyway, and that is only
+detectable afterwards, from the prompt-token count it reports. Then `called` is true, a response
+exists, and it is worthless — the model answered about an alert it was shown part of and cited
+evidence it never saw. That second case is the more dangerous one, because it produces a
+normal-looking answer, and it is why D5 is a refusal and a post-call check rather than only a
+refusal. A `backend_error` or a `timeout` reached the backend and got nothing back, so `called`
+is true and there is still no response. Every other outcome,
 including `empty_response`, has response bytes — an empty answer is an answer, it is cacheable,
 and a re-run must reproduce it. `cache_key` is always present, because it is a function of the
 prompt, the model and the parameters, all of which are known before any call is made.
@@ -418,6 +429,7 @@ or withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 2026-09-24 | D5 becomes a check in two places rather than one, and X3 is relaxed to allow it. Version 1.3 treated a `context_overflow` as always pre-call, so `called` was required to be false. That models only the harmless half. A local runtime asked for a prompt longer than its context window does not refuse: it drops the front of the prompt and answers, and the only evidence is the prompt-token count it reports afterwards. So the post-call check exists too, the response is discarded, and `called` distinguishes a prompt that was refused from one that was truncated. Found while writing the backend interface, where it became clear the pre-call measure can only ever be an estimate. No model output had been seen at the time of this change. |
 | 1.3 | 2026-09-23 | New rule F4: a declared precedence over the failure kinds, so a conformance report counts a property of the responses rather than of the order the checks run in. Section 3.1 made unambiguous where 1.0 was contradictory: it said `claim_id` was assigned by the parser while the prompt asked the model for it and the schema required gaplessness, which a JSON grammar cannot enforce. The parser now assigns it, the model is not asked, and the prompt moves to version `t2`. Found while writing `llm/parse.py`. No model output had been seen at the time of this change. |
 | 1.2 | 2026-09-23 | New rule P7: the prompt contains no evidence id, in an example or anywhere else, because an instruction showing `E4` anchors a small model on `E4` and the result would look like grounding rather than like prompt design. Consequently the output schema is described in words with no worked example, and the output shape is guaranteed by constrained decoding. P6 restated: the freeze is mechanical, through pinned instruction digests, not a matter of remembering. Both arrived at while writing `llm/prompt.py`, which is the first artefact in this project a model will read. No model output had been seen at the time of this change. |
 | 1.1 | 2026-09-23 | Section 11 corrected against the record as implemented in `llm/models.py`, in two places version 1.0 got wrong. **(a)** `called` added and `response_sha256` made conditional (new rule X3): 1.0 required `cache_key` and `response_sha256` on every record, which cannot hold, because a `context_overflow` is refused before the call is made and so has no response to hash, while a `backend_error` or `timeout` reaches the backend and gets nothing back. Requiring a hash of something that does not exist would have forced either a placeholder digest or a silently nullable field, and both make the re-derivation check in section 13 meaningless for exactly the records most worth examining. **(b)** `failure_kind` replaced by `failure`, a kind plus a short detail (new rule X4): a bare kind says a response did not parse but not what about it did not, which is the first thing anyone diagnosing step 3.11 needs. Both corrections were found by `tests/test_triage_spec.py`, which compares this document's tables against the enums and model fields rather than trusting them to agree. No model output had been seen at the time of this change. |

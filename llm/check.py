@@ -498,7 +498,24 @@ def notes() -> list[Result]:
     else:
         results.append(note("response cache",
                             "empty - no model has been called yet (step 3.10)"))
-    results.append(note("model backend", "not configured yet - step 3.8"))
+    from llm import backends, schema
+    available = []
+    for name in backends.NAMES:
+        try:
+            backends.create(name, model_id="probe", model_digest="probe")
+        except ImportError:
+            continue                      # its dependency is not installed here
+        except ValueError:
+            continue
+        except Exception:                 # constructed, but could not be reached: still built
+            available.append(name)
+        else:
+            available.append(name)
+    results.append(note("model backends",
+                        f"{', '.join(available) or 'none'} constructible "
+                        f"(declared: {', '.join(backends.NAMES)})"))
+    results.append(note("output schema", f"{schema.SCHEMA_VERSION}, "
+                                         f"digest {schema.digest()[:12]}"))
     return results
 
 
