@@ -19,6 +19,20 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("check", help="preflight: confirm the pinned evidence is trustworthy")
 
+    p_triage = sub.add_parser("triage", help="run the triage stage over a selection of alerts")
+    p_triage.add_argument("--backend", default="replay", help="replay (default) or ollama")
+    p_triage.add_argument("--model", default="", help="model tag, e.g. qwen3:8b")
+    p_triage.add_argument("--model-digest", default="",
+                          help="pin the weight digest instead of asking the runtime")
+    p_triage.add_argument("--alerts", default="quarantine",
+                          help="quarantine (default), all, or a comma-separated list of ids")
+    p_triage.add_argument("--configs", default="all",
+                          help="all (default), or a comma-separated list of configuration names")
+    p_triage.add_argument("--runs", type=int, default=1, help="how many runs per alert")
+    p_triage.add_argument("--dry-run", action="store_true",
+                          help="build and measure every prompt; call nothing, write nothing")
+    p_triage.add_argument("--host", default=None, help="override the runtime address")
+
     p_backend = sub.add_parser("backend",
                                help="probe the local model runtime; generates nothing")
     p_backend.add_argument("--model", default=None, help="resolve this tag to a weight digest")
@@ -34,6 +48,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "check":
         from llm import check
         return check.run()
+    if args.command == "triage":
+        from llm import run as run_module
+        return run_module.run(backend_name=args.backend, model=args.model,
+                             model_digest=args.model_digest, alerts=args.alerts,
+                             configs=args.configs, runs=args.runs, dry=args.dry_run,
+                             host=args.host)
     if args.command == "backend":
         from llm.backends import ollama
         return ollama.run(args.model, args.host or ollama.DEFAULT_HOST)
