@@ -413,3 +413,63 @@ def test_a_thinking_block_is_measured():
     result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 500,
                        echo=lambda *a: None)
     assert result["thinking_chars"] == 4000
+
+
+# --------------------------------------------------------------------------- #
+# think, and the benchmark's prompt cache trap
+# --------------------------------------------------------------------------- #
+
+def test_think_is_sent_unconditionally_including_when_false():
+    """Leaving it out would let the model's own default decide, and a default is not a
+    recorded parameter."""
+    for value in (False, True):
+        body = backend()[0].request_body(spec(), params(think=value))
+        assert body["think"] is value
+
+
+def test_think_is_part_of_a_results_identity():
+    """Unlike keep_alive: thinking plainly changes what the model produces, so two runs that
+    differ in it must not share a cache entry."""
+    assert "think" in Params.model_fields
+    assert params(think=True).sha256 != params(think=False).sha256
+
+
+def test_think_defaults_to_off():
+    assert Params.model_fields["think"].default is False
+
+
+def test_the_benchmark_sends_a_different_prompt_each_time_by_default():
+    """Regression test.
+
+    Ollama caches the key-value state of a prompt prefix. A benchmark that sends byte-identical
+    filler twice measures a CACHED prefill the second time - 2,426 tokens in 0.2 seconds, which
+    this hardware cannot do - and a real batch of 158 distinct prompts gets no such help.
+    """
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    ollama, transport = backend()
+    for _ in range(3):
+        benchmark(ollama, DEFAULT_PARAMS, 4000, echo=lambda *a: None)
+    prompts = {body["prompt"] for body in transport.bodies_for("/api/generate")}
+    assert len(prompts) == 3
+
+
+def test_a_pinned_seed_reproduces_the_same_benchmark_prompt():
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    ollama, transport = backend()
+    benchmark(ollama, DEFAULT_PARAMS, 4000, echo=lambda *a: None, seed=7)
+    benchmark(ollama, DEFAULT_PARAMS, 4000, echo=lambda *a: None, seed=7)
+    prompts = {body["prompt"] for body in transport.bodies_for("/api/generate")}
+    assert len(prompts) == 1
+
+
+def test_an_impossible_prefill_rate_is_flagged_as_a_cache_hit():
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    transport = FakeTransport(generate={
+        "response": TEXT, "prompt_eval_count": 2426, "eval_count": 100,
+        "prompt_eval_duration": 200_000_000, "eval_duration": 60_000_000_000})
+    result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 13_561,
+                       echo=lambda *a: None)
+    assert result["prefill_tokens_per_second"] > 500      # the CLI warns on this

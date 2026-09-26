@@ -262,6 +262,11 @@ class Params(_Strict):
     num_ctx: int = Field(gt=0)
     max_output_tokens: int = Field(gt=0)
     format_constrained: bool
+    # Reasoning models emit a thinking block alongside the answer. Measured on qwen3:4b: 2,651
+    # characters of it, on top of 692 response tokens, none of which reaches the verdict or the
+    # record. It is a Params field rather than a backend option because it plainly changes what
+    # the model produces, so two runs that differ in it must not share a cache entry.
+    think: bool = False
     stop: tuple[str, ...] = ()
 
     @property

@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.4 (see Section 15)
+**Version:** 1.5 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -269,6 +269,18 @@ repaired, never swallowed. The taxonomy is closed:
 **F2 — The counts must sum.** For each configuration, verdicts plus failures equals the number of
 alerts attempted. A failure taxonomy that does not account for every alert is hiding one.
 
+**F5 — Constrained decoding guarantees shape, not values, so `schema_invalid` stays reachable.**
+A local runtime turns a JSON schema into a context-free grammar, and a grammar can require that a
+field is a number while being unable to require that the number lies between 0 and 1. Measured on
+`qwen3:4b` with this project's own schema, which declares `minimum: 0.0, maximum: 1.0`: the model
+returned `"confidence": -1.5` and the grammar accepted it. The strict, closed `ModelVerdict` is
+therefore the gate, not a formality behind one — and any claim that constraining the output makes
+the parse rate perfect is false. What constraining removes is the nuisance of malformed JSON, which
+was never the research question; what it cannot remove is a value that is well-typed and wrong.
+Enumerations, required fields and types are enforced; ranges, lengths and conditional requirements
+are not. The unconstrained-decoding figure reported in the datasheet measures the first; this rule
+records that the second is measured by the failure counts in every run.
+
 **F4 — When several kinds apply, one is reported, and which one is fixed.** The precedence is
 `empty_response`, `not_json`, `schema_invalid`, `unknown_evidence_id`, `claim_without_citation`
 (`llm/parse.py:FAILURE_PRECEDENCE`). Earliest-blocking first, and a citation to an id that does
@@ -429,6 +441,7 @@ or withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-09-26 | New rule F5, from the first measurements against a real runtime. Constrained decoding enforces structure and enumerations but not numeric ranges, because a context-free grammar cannot express one: `qwen3:4b` returned `"confidence": -1.5` against a schema declaring `minimum: 0.0`. `schema_invalid` is therefore a reachable outcome under constrained decoding rather than an impossible one, and the strict `ModelVerdict` is the gate rather than a formality. A `think` parameter was added to `Params` — reasoning models emit a thinking block that is paid for and reaches neither the verdict nor the record (2,651 characters on `qwen3:4b`), and since it changes what the model produces it must be hashed into a result's identity. No model output on an evidence bundle had been seen at the time of this change: both measurements are from synthetic filler. |
 | 1.4 | 2026-09-24 | D5 becomes a check in two places rather than one, and X3 is relaxed to allow it. Version 1.3 treated a `context_overflow` as always pre-call, so `called` was required to be false. That models only the harmless half. A local runtime asked for a prompt longer than its context window does not refuse: it drops the front of the prompt and answers, and the only evidence is the prompt-token count it reports afterwards. So the post-call check exists too, the response is discarded, and `called` distinguishes a prompt that was refused from one that was truncated. Found while writing the backend interface, where it became clear the pre-call measure can only ever be an estimate. No model output had been seen at the time of this change. |
 | 1.3 | 2026-09-23 | New rule F4: a declared precedence over the failure kinds, so a conformance report counts a property of the responses rather than of the order the checks run in. Section 3.1 made unambiguous where 1.0 was contradictory: it said `claim_id` was assigned by the parser while the prompt asked the model for it and the schema required gaplessness, which a JSON grammar cannot enforce. The parser now assigns it, the model is not asked, and the prompt moves to version `t2`. Found while writing `llm/parse.py`. No model output had been seen at the time of this change. |
 | 1.2 | 2026-09-23 | New rule P7: the prompt contains no evidence id, in an example or anywhere else, because an instruction showing `E4` anchors a small model on `E4` and the result would look like grounding rather than like prompt design. Consequently the output schema is described in words with no worked example, and the output shape is guaranteed by constrained decoding. P6 restated: the freeze is mechanical, through pinned instruction digests, not a matter of remembering. Both arrived at while writing `llm/prompt.py`, which is the first artefact in this project a model will read. No model output had been seen at the time of this change. |

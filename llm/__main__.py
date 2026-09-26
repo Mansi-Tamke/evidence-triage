@@ -37,6 +37,10 @@ def main(argv: list[str] | None = None) -> int:
                                help="probe the local model runtime; generates nothing")
     p_backend.add_argument("--model", default=None, help="resolve this tag to a weight digest")
     p_backend.add_argument("--host", default=None, help="override the runtime address")
+    p_backend.add_argument("--benchmark", action="store_true",
+                           help="time one generation over synthetic filler; no corpus data")
+    p_backend.add_argument("--chars", type=int, default=13_561,
+                           help="synthetic prompt size; the default is this corpus's largest")
 
     p_cache = sub.add_parser("cache", help="summarise the response cache, or verify every entry")
     p_cache.add_argument("--verify", action="store_true",
@@ -56,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
                              host=args.host)
     if args.command == "backend":
         from llm.backends import ollama
-        return ollama.run(args.model, args.host or ollama.DEFAULT_HOST)
+        return ollama.run(args.model, args.host or ollama.DEFAULT_HOST,
+                          bench=args.benchmark, chars=args.chars)
     if args.command == "cache":
         from llm import cache
         return cache.run(check=args.verify)

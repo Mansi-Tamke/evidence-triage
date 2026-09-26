@@ -167,6 +167,9 @@ class OllamaBackend(Backend):
         }
         if params.stop:
             body["options"]["stop"] = list(params.stop)
+        # Sent unconditionally, including when false: leaving it out would let the model's own
+        # default decide, and a default is not a recorded parameter.
+        body["think"] = params.think
         if params.format_constrained:
             body["format"] = schema.verdict_schema()
         return body
@@ -240,16 +243,25 @@ def synthetic_prompt(chars: int, seed: int = 1) -> str:
     return " ".join(words)[:chars]
 
 
-def benchmark(backend: "OllamaBackend", params: Params, chars: int, echo=print) -> dict:
+def benchmark(backend: "OllamaBackend", params: Params, chars: int, echo=print,
+              seed: int | None = None) -> dict:
     """One generation over synthetic filler, reporting what the machine actually does.
 
     Doubles as a smoke test of constrained decoding: with `format` set, a model that honours it
     returns a schema-valid verdict about nonsense, and one that ignores it returns prose. Better
     to discover which before spending ten hours.
     """
-    text = synthetic_prompt(chars)
+    # A DIFFERENT prompt each time unless a seed is pinned. Ollama caches the key-value state
+    # of a prompt prefix, so a benchmark that sends byte-identical filler twice measures a cached
+    # prefill the second time - 2,426 tokens in 0.2 seconds, or 13,043 tokens per second, which
+    # this machine cannot do. A real batch has 158 distinct prompts and gets no such help, so
+    # the default has to be a fresh one.
+    if seed is None:
+        import time as _time
+        seed = _time.time_ns() % 1_000_000
+    text = synthetic_prompt(chars, seed=seed)
     spec = PromptSpec(version="benchmark", text=text)
-    echo(f"  sending {len(text):,} characters of synthetic filler "
+    echo(f"  sending {len(text):,} characters of synthetic filler, seed {seed} "
          f"(no alert, no bundle, no corpus)")
     completion = backend.complete(spec, params)
     seconds = completion.elapsed_ms / 1000 or 1e-9
@@ -324,7 +336,8 @@ def run(model: str | None = None, host: str = DEFAULT_HOST,
     from llm.run import DEFAULT_PARAMS, prompt_budget
     print(f"  benchmark  num_ctx {DEFAULT_PARAMS.num_ctx}, "
           f"num_predict {DEFAULT_PARAMS.max_output_tokens}, "
-          f"format {'constrained' if DEFAULT_PARAMS.format_constrained else 'free'}")
+          f"format {'constrained' if DEFAULT_PARAMS.format_constrained else 'free'}, "
+          f"think {DEFAULT_PARAMS.think}")
     try:
         result = benchmark(backend, DEFAULT_PARAMS, chars)
     except BackendError as exc:
@@ -350,6 +363,14 @@ def run(model: str | None = None, host: str = DEFAULT_HOST,
     print(f"  --> one call at this size costs about {seconds:.0f}s")
     print(f"  --> 316 calls (158 alerts x 2 views) is about {316 * seconds / 3600:.1f} hours")
     print(f"      this is the WORST case: the median evidence prompt is about half this size")
+    if result["thinking_chars"]:
+        print(f"  [WARN] the runtime returned {result['thinking_chars']} characters of thinking "
+              f"even with think={DEFAULT_PARAMS.think}; those tokens are paid for and reach "
+              f"neither the verdict nor the record")
+    if result["prefill_tokens_per_second"] and result["prefill_tokens_per_second"] > 500:
+        print(f"  [WARN] {result['prefill_tokens_per_second']} prefill tok/s is not possible on "
+              f"a CPU; the prompt prefix was served from the runtime's cache, so this figure "
+              f"under-states what a batch of distinct prompts will cost")
     if result["chars_per_token"] and result["chars_per_token"] < 2.5:
         print(f"  [WARN] {result['chars_per_token']} chars/token is below the "
               f"{2.5} floor llm/run.py assumes; rule D5's pre-call estimate would "
