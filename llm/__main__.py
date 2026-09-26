@@ -33,6 +33,10 @@ def main(argv: list[str] | None = None) -> int:
                           help="build and measure every prompt; call nothing, write nothing")
     p_triage.add_argument("--host", default=None, help="override the runtime address")
 
+    p_conf = sub.add_parser("conformance",
+                            help="what a run can be measured on without ground truth")
+    p_conf.add_argument("--run", default=None, help="one run id; default every run found")
+
     p_backend = sub.add_parser("backend",
                                help="probe the local model runtime; generates nothing")
     p_backend.add_argument("--model", default=None, help="resolve this tag to a weight digest")
@@ -58,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
                              model_digest=args.model_digest, alerts=args.alerts,
                              configs=args.configs, runs=args.runs, dry=args.dry_run,
                              host=args.host)
+    if args.command == "conformance":
+        from llm import conformance
+        return conformance.run(args.run)
     if args.command == "backend":
         from llm.backends import ollama
         return ollama.run(args.model, args.host or ollama.DEFAULT_HOST,

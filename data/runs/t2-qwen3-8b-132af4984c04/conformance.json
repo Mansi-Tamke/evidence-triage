@@ -1,0 +1,103 @@
+{
+  "citations": {
+    "distinct_ids_per_verdict": {
+      "n": 0
+    },
+    "ids_not_in_the_bundle": {
+      "count": 0,
+      "examples": []
+    },
+    "per_claim": {
+      "n": 0
+    },
+    "share_of_bundle_cited": {
+      "n": 0
+    }
+  },
+  "claims": {
+    "notes_filled": 0,
+    "per_verdict": {
+      "n": 0
+    },
+    "supports": {},
+    "uncited": {
+      "count": 0,
+      "examples": []
+    }
+  },
+  "cost": {
+    "prompt_tokens": {
+      "max": 1437,
+      "median": 1437,
+      "min": 1437,
+      "n": 1,
+      "total": 1437
+    },
+    "response_tokens": {
+      "max": 182,
+      "median": 182,
+      "min": 182,
+      "n": 1,
+      "total": 182
+    },
+    "seconds": {
+      "max": 294.8,
+      "median": 294.8,
+      "min": 294.8,
+      "n": 1,
+      "total": 294.8
+    }
+  },
+  "counts": {
+    "alerts": 1,
+    "by_configuration": {
+      "evidence": {
+        "parsed": 0,
+        "records": 1
+      }
+    },
+    "failed": 1,
+    "parse_rate": 0.0,
+    "parsed": 0,
+    "records": 1
+  },
+  "decisions": {
+    "abstain_reason": {},
+    "confidence": {
+      "n": 0
+    },
+    "model_decision": {}
+  },
+  "determinism": {
+    "disagreeing_pairs": 0,
+    "examples": [],
+    "note": "at temperature zero a repeated (alert, configuration) must return identical bytes; disagreement measures the runtime, not the model",
+    "repeated_pairs": 0
+  },
+  "failures": {
+    "by_kind": {
+      "backend_error": 0,
+      "claim_without_citation": 1,
+      "context_overflow": 0,
+      "empty_response": 0,
+      "not_json": 0,
+      "schema_invalid": 0,
+      "timeout": 0,
+      "unknown_evidence_id": 0
+    },
+    "total": 1
+  },
+  "note": "computed from run records and Module 2 outputs only; no label file is read",
+  "report_version": "1",
+  "thin_bundles": {
+    "criterion": "alerts python -m enrich health reports as thin, identified from evidence coverage before any model existed",
+    "decisions": {},
+    "failed_to_parse": [
+      "A-176fab276208"
+    ],
+    "in_this_run": [
+      "A-176fab276208"
+    ],
+    "note": "the evidence datasheet states Module 3 should abstain on these. Whether an abstention is CORRECT is Module 5's question and is not asked here"
+  }
+}
