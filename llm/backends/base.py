@@ -59,6 +59,12 @@ class Completion:
     # it was cut off mid-object. The first is a finding about the model; the second is
     # max_output_tokens set too low, and is ours to fix.
     done_reason: str = ""
+    # The two phases, separately, when the runtime reports them. Prefill is compute-bound and
+    # generation is memory-bandwidth-bound, so on a laptop they differ by an order of magnitude
+    # and one combined figure hides which of them a long call was actually spent in.
+    prefill_ms: int = 0
+    generate_ms: int = 0
+    thinking_chars: int = 0
 
     @property
     def token_count_known(self) -> bool:

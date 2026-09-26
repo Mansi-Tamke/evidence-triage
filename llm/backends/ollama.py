@@ -187,6 +187,11 @@ class OllamaBackend(Backend):
         # this is the closest thing to verbatim available on this path, and it is what the
         # response digest covers.
         reported = payload.get("model")
+        # Ollama reports nanosecond durations per phase. Using them instead of one wall-clock
+        # figure is the difference between knowing a call was slow and knowing WHY: prefill is
+        # compute-bound, generation is memory-bandwidth-bound, and on a 15W laptop the second is
+        # an order of magnitude slower per token than the first.
+        thinking = payload.get("thinking") or ""
         return Completion(
             response=text.encode("utf-8"),
             model_id=str(reported) if reported else self._model_id,
@@ -195,14 +200,98 @@ class OllamaBackend(Backend):
             response_tokens=int(payload.get("eval_count") or 0),
             elapsed_ms=elapsed_ms,
             done_reason=str(payload.get("done_reason") or ""),
+            prefill_ms=int((payload.get("prompt_eval_duration") or 0) / 1e6),
+            generate_ms=int((payload.get("eval_duration") or 0) / 1e6),
+            thinking_chars=len(thinking) if isinstance(thinking, str) else 0,
         )
+
+
+# --------------------------------------------------------------------------- #
+# Benchmarking, without touching the corpus
+# --------------------------------------------------------------------------- #
+
+# Filler words for a synthetic prompt. Ordinary English, deliberately nothing like an alert:
+# the point of this benchmark is to measure the machine, and it must be possible to run it
+# before any model has seen an evidence bundle without spending the guarantee that none has.
+# Repeated identical text would tokenise unrealistically well and flatter the result, so the
+# filler is drawn pseudo-randomly from a fixed list with a fixed seed - varied, and the same
+# every time it is run.
+_FILLER = (
+    "the quick brown fox jumps over a lazy dog while several distant bells ring across an "
+    "open field where farmers gather early and speak quietly about weather prices and the "
+    "long summer that followed a difficult winter in which very little grew at all").split()
+
+
+def synthetic_prompt(chars: int, seed: int = 1) -> str:
+    """Pseudo-random filler of exactly `chars` characters. Deterministic for a given seed.
+
+    The length arithmetic is spelled out because the obvious version is wrong: joining n words
+    with single spaces produces n-1 separators, not n, so counting len(word)+1 per word
+    over-states by one and the result comes back a character short.
+    """
+    import random
+    rng = random.Random(seed)
+    words: list[str] = []
+    total = 0                      # characters in the words themselves
+    while total + max(len(words) - 1, 0) < chars:
+        word = rng.choice(_FILLER)
+        words.append(word)
+        total += len(word)
+    return " ".join(words)[:chars]
+
+
+def benchmark(backend: "OllamaBackend", params: Params, chars: int, echo=print) -> dict:
+    """One generation over synthetic filler, reporting what the machine actually does.
+
+    Doubles as a smoke test of constrained decoding: with `format` set, a model that honours it
+    returns a schema-valid verdict about nonsense, and one that ignores it returns prose. Better
+    to discover which before spending ten hours.
+    """
+    text = synthetic_prompt(chars)
+    spec = PromptSpec(version="benchmark", text=text)
+    echo(f"  sending {len(text):,} characters of synthetic filler "
+         f"(no alert, no bundle, no corpus)")
+    completion = backend.complete(spec, params)
+    seconds = completion.elapsed_ms / 1000 or 1e-9
+
+    def rate(tokens: int, milliseconds: int) -> float | None:
+        """Tokens per second for ONE phase, or None when the runtime did not time that phase.
+
+        The first version of this divided both token counts by the TOTAL elapsed time and
+        labelled the results "prefill" and "generation". They were two fractions of one number,
+        and they made a 348-second call look like 7.0 and 1.5 tokens per second when the truth
+        was 8.5 combined split very unevenly between the phases. Returning None rather than a
+        number computed from the wrong denominator is the point.
+        """
+        if not tokens or milliseconds <= 0:
+            return None
+        return round(tokens / (milliseconds / 1000), 1)
+
+    return {
+        "prompt_chars": len(text),
+        "prompt_tokens": completion.prompt_tokens,
+        "response_tokens": completion.response_tokens,
+        "seconds": round(seconds, 1),
+        "prefill_seconds": round(completion.prefill_ms / 1000, 1),
+        "generate_seconds": round(completion.generate_ms / 1000, 1),
+        "chars_per_token": round(len(text) / completion.prompt_tokens, 2)
+        if completion.prompt_tokens else None,
+        "combined_tokens_per_second": round(
+            (completion.prompt_tokens + completion.response_tokens) / seconds, 1),
+        "prefill_tokens_per_second": rate(completion.prompt_tokens, completion.prefill_ms),
+        "generation_tokens_per_second": rate(completion.response_tokens, completion.generate_ms),
+        "thinking_chars": completion.thinking_chars,
+        "done_reason": completion.done_reason,
+        "response_head": completion.response[:120].decode("utf-8", "replace"),
+    }
 
 
 # --------------------------------------------------------------------------- #
 # CLI:  python -m llm backend --model <tag>
 # --------------------------------------------------------------------------- #
 
-def run(model: str | None = None, host: str = DEFAULT_HOST) -> int:
+def run(model: str | None = None, host: str = DEFAULT_HOST,
+        bench: bool = False, chars: int = 13_561) -> int:
     """Probe the runtime. Lists what it holds and resolves a digest. Generates nothing."""
     backend = OllamaBackend(model_id=model or "", host=host)
     print(f"llm backend  (ollama at {backend.host})")
@@ -227,5 +316,47 @@ def run(model: str | None = None, host: str = DEFAULT_HOST) -> int:
     except BackendError as exc:
         print(f"  [FAIL] {exc}")
         return 1
-    print(f"RESULT: {model} resolves to {digest[:32]}")
+    print(f"  {model} resolves to {digest[:32]}")
+    if not bench:
+        print("RESULT: pass --benchmark to measure throughput on synthetic filler")
+        return 0
+
+    from llm.run import DEFAULT_PARAMS, prompt_budget
+    print(f"  benchmark  num_ctx {DEFAULT_PARAMS.num_ctx}, "
+          f"num_predict {DEFAULT_PARAMS.max_output_tokens}, "
+          f"format {'constrained' if DEFAULT_PARAMS.format_constrained else 'free'}")
+    try:
+        result = benchmark(backend, DEFAULT_PARAMS, chars)
+    except BackendError as exc:
+        print(f"  [FAIL] {exc}")
+        return 1
+
+    for label, key in (("prompt chars", "prompt_chars"),
+                       ("prompt tokens", "prompt_tokens"),
+                       ("chars per token", "chars_per_token"),
+                       ("response tokens", "response_tokens"),
+                       ("thinking chars", "thinking_chars"),
+                       ("total seconds", "seconds"),
+                       ("  prefill seconds", "prefill_seconds"),
+                       ("  generate seconds", "generate_seconds"),
+                       ("prefill tok/s", "prefill_tokens_per_second"),
+                       ("generation tok/s", "generation_tokens_per_second"),
+                       ("combined tok/s", "combined_tokens_per_second"),
+                       ("done reason", "done_reason")):
+        print(f"  {label:<20} {result[key]}")
+    print(f"  response begins      {result['response_head']!r}")
+
+    seconds = result["seconds"]
+    print(f"  --> one call at this size costs about {seconds:.0f}s")
+    print(f"  --> 316 calls (158 alerts x 2 views) is about {316 * seconds / 3600:.1f} hours")
+    print(f"      this is the WORST case: the median evidence prompt is about half this size")
+    if result["chars_per_token"] and result["chars_per_token"] < 2.5:
+        print(f"  [WARN] {result['chars_per_token']} chars/token is below the "
+              f"{2.5} floor llm/run.py assumes; rule D5's pre-call estimate would "
+              f"under-state and must be lowered")
+    budget = prompt_budget(DEFAULT_PARAMS)
+    if result["prompt_tokens"] > budget:
+        print(f"  [WARN] {result['prompt_tokens']} prompt tokens is over the {budget} budget, "
+              f"so this benchmark prompt was itself truncated")
+    print("RESULT: measured on synthetic filler; no evidence bundle was involved")
     return 0

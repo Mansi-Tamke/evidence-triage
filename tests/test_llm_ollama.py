@@ -304,3 +304,112 @@ def test_a_cached_ollama_response_is_stored_verbatim(tmp_path):
     wrapped.complete(spec(), params())
     key = next(iter(cache.iter_keys(tmp_path)))
     assert cache.get(key, tmp_path).response == TEXT.encode("utf-8")
+
+
+# --------------------------------------------------------------------------- #
+# The benchmark, which must not touch the corpus
+# --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("size", [1, 2, 17, 100, 4999, 5000, 5001, 13_561, 20_000])
+def test_the_synthetic_prompt_is_exactly_the_requested_size(size):
+    """Exactly, at every size. The obvious implementation is a character short, because joining
+    n words uses n-1 separators and counting len(word)+1 per word over-states by one."""
+    from llm.backends.ollama import synthetic_prompt
+    assert len(synthetic_prompt(size)) == size
+
+
+def test_the_synthetic_prompt_is_deterministic():
+    from llm.backends.ollama import synthetic_prompt
+    assert synthetic_prompt(5000) == synthetic_prompt(5000)
+    assert synthetic_prompt(5000, seed=2) != synthetic_prompt(5000, seed=1)
+
+
+def test_the_synthetic_prompt_is_varied_rather_than_repeated():
+    """Repeated identical text tokenises unrealistically well and would flatter the result."""
+    from llm.backends.ollama import synthetic_prompt
+    words = synthetic_prompt(4000).split()
+    assert len(set(words)) > 20
+
+
+def test_the_synthetic_prompt_contains_no_corpus_content():
+    """The benchmark has to be runnable BEFORE any model has seen an evidence bundle, without
+    spending the guarantee that none has."""
+    from llm.backends.ollama import synthetic_prompt
+    text = synthetic_prompt(20_000).lower()
+    for token in ("alert", "evidence", "rule that fired", "sysmon", "powershell",
+                  "e1.", "a-", "attack.t", "workstation"):
+        assert token not in text
+
+
+def test_the_benchmark_reports_the_measured_ratio_and_rates():
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    transport = FakeTransport(generate={
+        "model": MODEL, "response": TEXT, "done_reason": "stop",
+        "prompt_eval_count": 4000, "eval_count": 300})
+    ollama, _ = backend(transport=transport)
+    result = benchmark(ollama, DEFAULT_PARAMS, 10_000, echo=lambda *a: None)
+    assert result["prompt_chars"] == 10_000
+    assert result["chars_per_token"] == 2.5
+    assert result["prompt_tokens"] == 4000 and result["response_tokens"] == 300
+    assert result["combined_tokens_per_second"] >= 0.0
+    # This fixture reports no phase durations, so the per-phase rates are None rather than a
+    # number divided by the wrong denominator. See the regression test below.
+    assert result["prefill_tokens_per_second"] is None
+
+
+def test_the_benchmark_sends_the_pinned_parameters():
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    ollama, transport = backend()
+    benchmark(ollama, DEFAULT_PARAMS, 2000, echo=lambda *a: None)
+    body = transport.bodies_for("/api/generate")[0]
+    assert body["options"]["num_ctx"] == DEFAULT_PARAMS.num_ctx
+    assert body["options"]["num_predict"] == DEFAULT_PARAMS.max_output_tokens
+    assert "format" in body            # also a smoke test of constrained decoding
+
+
+def test_the_phase_rates_come_from_the_runtimes_own_durations():
+    """Regression test.
+
+    The first version divided both token counts by the TOTAL elapsed time and labelled the
+    results prefill and generation. They were two fractions of one number, and they made a
+    348-second call look like 7.0 and 1.5 tokens per second when the truth was 8.5 combined,
+    split very unevenly. Ollama reports each phase in nanoseconds; those are what must be used.
+    """
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    transport = FakeTransport(generate={
+        "model": MODEL, "response": TEXT, "done_reason": "stop",
+        "prompt_eval_count": 2426, "eval_count": 529,
+        "prompt_eval_duration": 60_000_000_000,      # 60s
+        "eval_duration": 280_000_000_000})           # 280s
+    result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 13_561,
+                       echo=lambda *a: None)
+    assert result["prefill_tokens_per_second"] == 40.4       # 2426 / 60
+    assert result["generation_tokens_per_second"] == 1.9     # 529 / 280
+    assert result["prefill_seconds"] == 60.0
+    assert result["generate_seconds"] == 280.0
+
+
+def test_a_phase_the_runtime_did_not_time_reports_none_rather_than_a_wrong_number():
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    transport = FakeTransport(generate={"response": TEXT, "prompt_eval_count": 100,
+                                        "eval_count": 50})
+    result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 500,
+                       echo=lambda *a: None)
+    assert result["prefill_tokens_per_second"] is None
+    assert result["generation_tokens_per_second"] is None
+
+
+def test_a_thinking_block_is_measured():
+    """Qwen3 is a reasoning model. If the runtime returns thinking alongside the answer, those
+    tokens are paid for and must be visible rather than silently inflating the call cost."""
+    from llm.backends.ollama import benchmark
+    from llm.run import DEFAULT_PARAMS
+    transport = FakeTransport(generate={"response": TEXT, "thinking": "x" * 4000,
+                                        "prompt_eval_count": 100, "eval_count": 50})
+    result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 500,
+                       echo=lambda *a: None)
+    assert result["thinking_chars"] == 4000
