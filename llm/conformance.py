@@ -39,7 +39,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from llm import paths
-from llm.models import Configuration, FailureKind, RunRecord
+from llm.models import CITATIONS_REQUIRED, Configuration, FailureKind, RunRecord
 
 EXIT_OK = 0
 EXIT_CONFIG = 2
@@ -93,15 +93,27 @@ def report(records: list[RunRecord], context: Context) -> dict:
     by_kind = {kind.value: kinds.get(kind.value, 0) for kind in FailureKind}
 
     claims_per_verdict = [len(r.verdict.claims) for r in parsed]
-    cites_per_claim = [len(claim.cites) for r in parsed for claim in r.verdict.claims]
+
+    # SPLIT BY WHETHER CITING WAS EVEN POSSIBLE.
+    #
+    # Aggregating citation figures across configurations makes them meaningless, and the first
+    # real report showed exactly how: `bare` verdicts cite nothing by design (section 7.3 - that
+    # view has no ids), so a median over every record came out at 0.0 and nine perfectly correct
+    # uncited claims were flagged with a warning marker. A number that mixes a case where citing
+    # is required with one where it is impossible measures neither.
+    citing = [r for r in parsed if r.configuration in CITATIONS_REQUIRED]
+    non_citing = [r for r in parsed if r.configuration not in CITATIONS_REQUIRED]
+    cites_per_claim = [len(claim.cites) for r in citing for claim in r.verdict.claims]
     uncited = [(r.alert_id, r.configuration.value, claim.claim_id)
-               for r in parsed for claim in r.verdict.claims if not claim.cites]
+               for r in citing for claim in r.verdict.claims if not claim.cites]
+    uncited_in_bare = sum(1 for r in non_citing for claim in r.verdict.claims if not claim.cites)
+    cited_in_bare = sum(1 for r in non_citing for claim in r.verdict.claims if claim.cites)
 
     # What share of the evidence a verdict actually used. Not a quality measure - a bundle's
     # items are not all relevant to every alert - but a prompt change that halves it has changed
     # how the model reads a bundle, and that is worth seeing.
     coverage = []
-    for record in parsed:
+    for record in citing:
         available = context.evidence_ids.get(record.alert_id)
         if available:
             coverage.append(round(len(record.verdict.cited_ids & available) / len(available), 3))
@@ -161,13 +173,24 @@ def report(records: list[RunRecord], context: Context) -> dict:
             "per_verdict": _spread(claims_per_verdict),
             "supports": dict(sorted(Counter(
                 claim.supports.value for r in parsed for claim in r.verdict.claims).items())),
-            "uncited": {"count": len(uncited), "examples": uncited[:5]},
+            "uncited_where_required": {
+                "count": len(uncited), "examples": uncited[:5],
+                "note": "a defect. The parser rejects these, so a non-zero count means the "
+                        "parser and this report disagree"},
+            "uncited_in_bare": {
+                "count": uncited_in_bare,
+                "note": "expected: the bare view contains no ids to cite (section 7.3)"},
+            "cited_in_bare": {
+                "count": cited_in_bare,
+                "note": "an id named when none was shown - the parser rejects these too"},
             "notes_filled": sum(1 for r in parsed if r.verdict.notes),
         },
         "citations": {
+            "measured_over": sorted(c.value for c in CITATIONS_REQUIRED),
+            "verdicts_measured": len(citing),
             "per_claim": _spread(cites_per_claim),
             "distinct_ids_per_verdict": _spread(
-                [len(r.verdict.cited_ids) for r in parsed]),
+                [len(r.verdict.cited_ids) for r in citing]),
             "share_of_bundle_cited": _spread(coverage),
             "ids_not_in_the_bundle": {"count": len(invented), "examples": invented[:5]},
         },
@@ -226,14 +249,20 @@ def summarise(payload: dict, echo=print) -> None:
     if claims["per_verdict"].get("n"):
         echo(f"  claims/verdict  min {claims['per_verdict']['min']}, "
              f"median {claims['per_verdict']['median']}, max {claims['per_verdict']['max']}")
-        echo(f"  cites/claim     min {citations['per_claim']['min']}, "
-             f"median {citations['per_claim']['median']}, max {citations['per_claim']['max']}")
-        echo(f"  bundle cited    median {citations['share_of_bundle_cited'].get('median')} "
-             f"of available ids")
+        if citations["verdicts_measured"]:
+            echo(f"  cites/claim     min {citations['per_claim']['min']}, "
+                 f"median {citations['per_claim']['median']}, "
+                 f"max {citations['per_claim']['max']}   "
+                 f"(over {citations['verdicts_measured']} verdict(s) where citing is required)")
+            echo(f"  bundle cited    median "
+                 f"{citations['share_of_bundle_cited'].get('median')} of available ids")
         echo(f"  supports        {claims['supports']}")
-    if claims["uncited"]["count"]:
-        echo(f"  [!] {claims['uncited']['count']} uncited claim(s) reached a verdict: "
-             f"{claims['uncited']['examples'][:3]}")
+    if claims["uncited_where_required"]["count"]:
+        echo(f"  [!] {claims['uncited_where_required']['count']} uncited claim(s) where a "
+             f"citation was required: {claims['uncited_where_required']['examples'][:3]}")
+    if claims["cited_in_bare"]["count"]:
+        echo(f"  [!] {claims['cited_in_bare']['count']} claim(s) cited an id in the bare "
+             f"configuration, where none was shown")
     if citations["ids_not_in_the_bundle"]["count"]:
         echo(f"  [!] {citations['ids_not_in_the_bundle']['count']} cited id(s) are not in the "
              f"bundle - this should be impossible, the parser rejects them")
@@ -250,7 +279,7 @@ def summarise(payload: dict, echo=print) -> None:
     cost = payload["cost"]
     if cost["seconds"].get("n"):
         echo(f"  cost            {cost['seconds']['total']:.0f}s total, "
-             f"median {cost['seconds']['median']}s/call, "
+             f"median {cost['seconds']['median']:.0f}s/call, "
              f"{cost['response_tokens'].get('total', 0)} response tokens")
 
 

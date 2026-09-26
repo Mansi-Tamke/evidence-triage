@@ -51,9 +51,16 @@ import difflib
 import re
 
 from enrich import canon
-from llm.models import CITATIONS_REQUIRED, Configuration, PromptSpec
+from llm.models import (
+    CITATIONS_REQUIRED,
+    MAX_CLAIMS,
+    MAX_NOTES_CHARS,
+    MAX_STATEMENT_CHARS,
+    Configuration,
+    PromptSpec,
+)
 
-PROMPT_VERSION = "t2"
+PROMPT_VERSION = "t3"
 
 SEPARATOR = "\n\n"
 RULE = "----------------------------------------------------------------------"
@@ -84,14 +91,14 @@ Return one JSON object, with exactly these fields and no others:
 
   model_decision   one of "malicious", "benign", "abstain"
   confidence       a number from 0.0 to 1.0, how sure you are of that decision
-  claims           a list of one or more claim objects, described below
+  claims           a list of between one and {max_claims} claim objects, described below
   abstain_reason   include this field only when model_decision is "abstain", and then it must
                    be one of "insufficient_evidence", "conflicting_evidence", "outside_scope"
-  notes            optional free text, at most 1000 characters; not checked and not scored
+  notes            optional free text, at most {max_notes} characters; not checked and not scored
 
 Each claim object has exactly these fields and no others:
 
-  statement        one line, at most 300 characters, stating one thing and not two
+  statement        one line, at most {max_statement} characters, stating one thing and not two
   cites            a list of evidence ids, as described below
   supports         one of "malicious", "benign", "context" - which way this claim points,
                    where "context" means it neither incriminates nor exonerates
@@ -99,7 +106,14 @@ Each claim object has exactly these fields and no others:
 Do not number the claims. They are numbered from the order in which you list them.
 
 Give at least one claim even when you decline to decide: why the question cannot be settled
-is itself a claim, and it can be cited like any other."""
+is itself a claim, and it can be cited like any other.
+
+Give at most {max_claims}, and make them the ones that matter. This is not a summary of the evidence: it
+is the reasoning your decision actually rests on. Do not restate a claim you have already made,
+and do not add a claim that would not change the decision if it were removed."""
+
+OUTPUT_CONTRACT = OUTPUT_CONTRACT.format(
+    max_claims=MAX_CLAIMS, max_statement=MAX_STATEMENT_CHARS, max_notes=MAX_NOTES_CHARS)
 
 CITATION_RULES_EVIDENCE = """\
 Rules for cites, which is where your answer is checked:
@@ -196,6 +210,12 @@ PINNED_INSTRUCTION_DIGESTS: dict[str, dict[str, str]] = {
     "t1": {
         "evidence": "f419e5e5ce4073d1f435a706a62dfd33f3ee2b77420163a846db837f687278ee",
         "bare": "0a9861b9af6abf243071b3ef39bbbb06e24204a830cb91c4666d5cb458bfcc25",
+    },
+    # t3: caps claims at MAX_CLAIMS, asks for no restatement and no claim that would not change
+    # the decision, and quotes the ceilings from the constants so prompt and schema cannot drift.
+    "t3": {
+        "evidence": "8f8b950275ee70ece03e392f693a949b63efcd7b0f5c92434c71ef8e1db87bad",
+        "bare": "20b455de60a2d7d1b7cdabeac9655c3625ed805a2bfe2bc20cde9c62aa6d9336",
     },
     # t2: stopped asking the model for claim_id, which the parser assigns (section 3.1).
     "t2": {

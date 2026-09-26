@@ -75,7 +75,11 @@ def test_the_token_estimate_over_states_rather_than_under_states():
 
 def test_the_budget_is_the_window_less_the_reserve():
     params = run.DEFAULT_PARAMS
-    assert run.prompt_budget(params) == params.num_ctx - params.max_output_tokens == 7424
+    assert run.prompt_budget(params) == params.num_ctx - params.max_output_tokens
+    # Stated as arithmetic, not as a literal: the literal went stale the moment
+    # max_output_tokens moved from 768 to 1024, and a test that has to be edited whenever a
+    # parameter is tuned teaches you to edit tests rather than to read them.
+    assert run.prompt_budget(params) == 8192 - 1024
 
 
 def test_the_defaults_are_pinned_for_determinism():
@@ -386,7 +390,7 @@ def test_the_manifest_lists_the_cache_keys(tmp_path, quarantined, inputs):
 
 def test_the_manifest_records_the_budget_and_the_floor():
     budget = run.manifest("r", backend=Fake(), params=run.DEFAULT_PARAMS, records={})["budget"]
-    assert budget["prompt_budget_tokens"] == 7424
+    assert budget["prompt_budget_tokens"] == run.prompt_budget(run.DEFAULT_PARAMS)
     assert budget["chars_per_token_floor"] == run.CHARS_PER_TOKEN_FLOOR
 
 
@@ -464,3 +468,38 @@ def test_a_replay_of_work_never_done_aborts_rather_than_inventing(tmp_path, inpu
         run.execute(run.select_alerts("quarantine", inputs)[:1], (m.Configuration.EVIDENCE,),
                     inputs=inputs, backend=replay, params=run.DEFAULT_PARAMS, runs=1,
                     records={}, records_path=tmp_path / "r.jsonl", echo=lambda *a: None)
+
+
+# --------------------------------------------------------------------------- #
+# Two runs against one local runtime
+# --------------------------------------------------------------------------- #
+
+def test_a_recently_written_records_file_is_treated_as_a_live_run(tmp_path, monkeypatch):
+    """Two triage processes against one runtime do not share it, they queue - and a process
+    started before an edit to the prompt keeps the old one in memory and goes on writing records
+    under a superseded configuration. Both happened at step 3.11, which is why this exists."""
+    import time as clock
+    monkeypatch.setattr(run.paths, "RUNS", tmp_path)
+    directory = tmp_path / "some-run"
+    directory.mkdir()
+    fresh = directory / "records.jsonl"
+    fresh.write_text("", encoding="ascii")
+    assert clock.time() - fresh.stat().st_mtime < run.RECENT_WRITE_SECONDS
+
+    stale = tmp_path / "old-run"
+    stale.mkdir()
+    old = stale / "records.jsonl"
+    old.write_text("", encoding="ascii")
+    import os
+    long_ago = clock.time() - run.RECENT_WRITE_SECONDS - 60
+    os.utime(old, (long_ago, long_ago))
+
+    live = [p for p in run.paths.RUNS.glob("*/records.jsonl")
+            if clock.time() - p.stat().st_mtime < run.RECENT_WRITE_SECONDS]
+    assert live == [fresh]
+
+
+def test_the_threshold_is_longer_than_one_call_takes():
+    """One call on this hardware runs into minutes, so anything under the threshold is certainly
+    a live process rather than a run that merely finished recently."""
+    assert run.RECENT_WRITE_SECONDS >= 120

@@ -42,7 +42,39 @@ from enrich.views import ViewName
 CLAIM_ID_PATTERN = r"^C[1-9][0-9]*$"
 
 MAX_STATEMENT_CHARS = 300      # the evidence spec's ceiling on an evidence statement
-MAX_NOTES_CHARS = 1000
+
+# At most six claims per verdict. Measured, not chosen by taste: without a ceiling the model
+# writes roughly one claim per three evidence items, so an 18-item bundle drew 7 claims and a
+# 35-item bundle drew more than 14 and ran out of output budget mid-string after twenty minutes.
+# Bundle size therefore drove generation cost as well as prefill cost, and the median bundle of
+# 24 items would have failed on most calls.
+#
+# Six is defensible on its own terms, not only as a budget. A triage note that names the six
+# things that matter is closer to what an analyst writes than an enumeration of everything in
+# the bundle, and the 14-claim response was visibly redundant - two of its claims said the rule's
+# publication status is "test". Module 4 verifies each claim, so six well-founded claims is not a
+# weaker test of grounding than fourteen padded ones.
+#
+# Capping CLAIMS is not the same as capping CITATIONS, which llm/schema.py refuses to do. A cap on
+# citations would force a model to omit part of a claim's basis, distorting the very thing being
+# measured. A cap on claims asks it to prioritise, which is an ordinary constraint on an analyst.
+MAX_CLAIMS = 6
+
+# TWO CEILINGS, AND THE ASYMMETRY IS THE POINT.
+#
+# MAX_NOTES_CHARS is what the schema and the prompt ASK FOR. NOTES_CEILING_CHARS is what a record
+# ACCEPTS. They differ for the same reason MAX_CLAIMS is absent from ModelVerdict: a request budget
+# exists to bound generation cost, and generation cost is paid per token produced, so a limit is
+# only worth anything at the moment of asking. Enforcing it again on the way in would reject work
+# that is well-formed and fully citation-checked, buying nothing - and worse, it would make records
+# written under an earlier, looser budget unreadable. That is not hypothetical: tightening the
+# validator to 400 immediately broke the pilot records that motivated the change.
+#
+# Notes are unverified, unscored prose kept only so a transcript can be read at step 3.11. At 1000
+# characters they cost roughly 250 generated tokens, about a tenth of the generation time of every
+# call in this project, for something no reported figure is computed from. 400 still diagnoses.
+MAX_NOTES_CHARS = 400
+NOTES_CEILING_CHARS = 1000
 
 
 class _Strict(BaseModel):
@@ -206,9 +238,17 @@ class ModelVerdict(_Strict):
 
     model_decision: Decision
     confidence: float = Field(ge=0.0, le=1.0)
+    # NOT capped here, deliberately, though MAX_CLAIMS caps it in the grammar and states it in
+    # the prompt. The cap exists to bound COST, and cost is paid per token generated: by the time
+    # a validator sees a seventh claim the twenty minutes are already spent. Rejecting the verdict
+    # would turn work that is well-formed and fully citation-checked into a failure record and buy
+    # nothing. So the grammar prevents the overrun where prevention is free, the prompt asks for
+    # restraint, and if a runtime turns out not to enforce an array length then the conformance
+    # report's claims-per-verdict spread says so on the next run. It also keeps records written
+    # under an earlier cap readable, which a validator ceiling would silently break.
     claims: tuple[Claim, ...] = Field(min_length=1)
     abstain_reason: AbstainReason | None = None
-    notes: str | None = Field(default=None, max_length=MAX_NOTES_CHARS)
+    notes: str | None = Field(default=None, max_length=NOTES_CEILING_CHARS)
 
     @field_validator("claims")
     @classmethod

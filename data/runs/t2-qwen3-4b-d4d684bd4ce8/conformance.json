@@ -1,97 +1,116 @@
 {
   "citations": {
     "distinct_ids_per_verdict": {
-      "max": 11,
-      "median": 11,
+      "max": 20,
+      "median": 13,
       "min": 11,
-      "n": 1,
-      "total": 11
+      "n": 3,
+      "total": 44
     },
     "ids_not_in_the_bundle": {
       "count": 0,
       "examples": []
     },
+    "measured_over": [
+      "evidence",
+      "full",
+      "verified"
+    ],
     "per_claim": {
-      "max": 6,
-      "median": 2,
+      "max": 20,
+      "median": 2.5,
       "min": 1,
-      "n": 7,
-      "total": 19
+      "n": 18,
+      "total": 63
     },
     "share_of_bundle_cited": {
-      "max": 0.611,
+      "max": 1.0,
       "median": 0.611,
-      "min": 0.611,
-      "n": 1,
-      "total": 0.611
-    }
+      "min": 0.5,
+      "n": 3,
+      "total": 2.1109999999999998
+    },
+    "verdicts_measured": 3
   },
   "claims": {
-    "notes_filled": 1,
+    "cited_in_bare": {
+      "count": 0,
+      "note": "an id named when none was shown - the parser rejects these too"
+    },
+    "notes_filled": 8,
     "per_verdict": {
       "max": 7,
-      "median": 7,
-      "min": 7,
-      "n": 1,
-      "total": 7
+      "median": 3.5,
+      "min": 1,
+      "n": 8,
+      "total": 30
     },
     "supports": {
-      "context": 7
+      "context": 30
     },
-    "uncited": {
+    "uncited_in_bare": {
+      "count": 12,
+      "note": "expected: the bare view contains no ids to cite (section 7.3)"
+    },
+    "uncited_where_required": {
       "count": 0,
-      "examples": []
+      "examples": [],
+      "note": "a defect. The parser rejects these, so a non-zero count means the parser and this report disagree"
     }
   },
   "cost": {
     "prompt_tokens": {
-      "max": 1431,
-      "median": 1431,
-      "min": 1431,
-      "n": 1,
-      "total": 1431
+      "max": 3675,
+      "median": 1879,
+      "min": 1090,
+      "n": 11,
+      "total": 22083
     },
     "response_tokens": {
-      "max": 600,
-      "median": 600,
-      "min": 600,
-      "n": 1,
-      "total": 600
+      "max": 768,
+      "median": 473,
+      "min": 184,
+      "n": 11,
+      "total": 5115
     },
     "seconds": {
-      "max": 275.3,
-      "median": 275.3,
-      "min": 275.3,
-      "n": 1,
-      "total": 275.3
+      "max": 1226.9,
+      "median": 288.2,
+      "min": 53.6,
+      "n": 11,
+      "total": 4142.900000000001
     }
   },
   "counts": {
-    "alerts": 1,
+    "alerts": 6,
     "by_configuration": {
+      "bare": {
+        "parsed": 5,
+        "records": 5
+      },
       "evidence": {
-        "parsed": 1,
-        "records": 1
+        "parsed": 3,
+        "records": 6
       }
     },
-    "failed": 0,
-    "parse_rate": 1.0,
-    "parsed": 1,
-    "records": 1
+    "failed": 3,
+    "parse_rate": 0.727,
+    "parsed": 8,
+    "records": 11
   },
   "decisions": {
     "abstain_reason": {
-      "insufficient_evidence": 1
+      "insufficient_evidence": 8
     },
     "confidence": {
       "max": 0.95,
-      "median": 0.95,
-      "min": 0.95,
-      "n": 1,
-      "total": 0.95
+      "median": 0.0,
+      "min": 0.0,
+      "n": 8,
+      "total": 2.8499999999999996
     },
     "model_decision": {
-      "abstain": 1
+      "abstain": 8
     }
   },
   "determinism": {
@@ -106,12 +125,12 @@
       "claim_without_citation": 0,
       "context_overflow": 0,
       "empty_response": 0,
-      "not_json": 0,
+      "not_json": 3,
       "schema_invalid": 0,
       "timeout": 0,
       "unknown_evidence_id": 0
     },
-    "total": 0
+    "total": 3
   },
   "note": "computed from run records and Module 2 outputs only; no label file is read",
   "report_version": "1",

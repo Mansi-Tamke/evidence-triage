@@ -1,0 +1,71 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule 'Wscript Shell Run In CommandLine' detects the presence of the keywords 'Wscript', 'Shell' and 'Run' in the command line, which could indicate suspicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is published at severity level 'medium' and has a known false positive for inline scripting used by some third-party applications or administrators",
+      "cites": ["E3", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status in the pinned rule release is 'test', indicating it is not yet fully validated for production use",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran as the user 'WORKSTATION5\\wardog', which accounts for 5,016 events in 5 of 15 recordings in the baseline",
+      "cites": ["E19", "E20"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The process ran in Windows terminal session 2, which is a user session rather than the non-interactive session 0",
+      "cites": ["E12"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The executable 'mshta.exe' is a legitimate Windows system executable that is part of the Microsoft HTML Application host",
+      "cites": ["E8", "E9", "E10", "E17"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The parent process 'cmd.exe' is a legitimate Windows system executable",
+      "cites": ["E15", "E18"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's author documents that inline scripting can be used by some rare third-party applications or administrators, suggesting this activity could be legitimate",
+      "cites": ["E4"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The activity was recorded on the host 'WORKSTATION5', which logs to 3 distinct providers and runs 23 distinct executables under 4 distinct accounts",
+      "cites": ["E22", "E21"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author has documented a known false positive for this rule, indicating that the presence of 'Wscript', 'Shell' and 'Run' in the command line does not always indicate malicious activity",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', which means it is not yet fully validated for production use and may have false positives",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity does not involve any network communication, as no address, port or URL appears in the event or command text",
+      "cites": ["E24"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's author has documented that this activity could be legitimate for inline scripting used by some third-party applications or administrators",
+      "cites": ["E4"],
+      "supports": "benign"
+    },
+    {
+      "statement

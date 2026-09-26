@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -61,8 +62,11 @@ EXIT_ABORTED = 3
 # Rule D1's pinned defaults. Declared here rather than passed in, so a run that does not name
 # them still records exactly what it used.
 DEFAULT_SEED = 20260923
+# max_output_tokens is generous because it costs nothing unless used: generation time is paid per
+# token PRODUCED. What bounds the real cost is MAX_CLAIMS, so the ceiling exists only to make sure
+# a compliant response is never truncated - 768 cut one off mid-string after twenty minutes.
 DEFAULT_PARAMS = Params(temperature=0.0, top_p=1.0, seed=DEFAULT_SEED, num_ctx=8192,
-                        max_output_tokens=768, format_constrained=True)
+                        max_output_tokens=1024, format_constrained=True)
 
 # Characters per token, assumed LOW on purpose. Measured on this corpus, the evidence prompts run
 # at roughly 3.6 characters per token; using 2.5 means the estimate always over-states the token
@@ -71,6 +75,10 @@ DEFAULT_PARAMS = Params(temperature=0.0, top_p=1.0, seed=DEFAULT_SEED, num_ctx=8
 # characters, or 5,425 estimated tokens against a 7,424 budget - and under-stating would let an
 # over-long prompt through, which is the failure rule D5 exists to prevent.
 CHARS_PER_TOKEN_FLOOR = 2.5
+
+# A records file touched more recently than this means another triage process is probably live.
+# Generous, because one call on this hardware takes minutes: anything under it is certainly live.
+RECENT_WRITE_SECONDS = 120
 
 RECORDS_NAME = "records.jsonl"
 MANIFEST_NAME = "manifest.json"
@@ -524,6 +532,29 @@ def run(backend_name: str = "replay", model: str = "", model_digest: str = "",
     except ValueError as exc:
         print(f"FAIL  {exc}")
         return EXIT_CONFIG
+
+    # Two triage processes against one local runtime do not run twice as fast; they queue, and
+    # the second produces nothing for however long the first takes per call. Worse, a process
+    # started before an edit to the prompt or schema keeps the OLD ones in memory - Python imports
+    # once - so it goes on writing records under a configuration that has been superseded. Both
+    # happened. A records file written seconds ago is the cheapest evidence that another run is
+    # live, so it is checked before anything is sent.
+    live = [path for path in paths.RUNS.glob("*/records.jsonl")
+            if time.time() - path.stat().st_mtime < RECENT_WRITE_SECONDS]
+    if live:
+        print(f"WARN  {len(live)} run(s) were written to within the last "
+              f"{RECENT_WRITE_SECONDS}s, so another triage process is probably still going:")
+        for path in live:
+            age = int(time.time() - path.stat().st_mtime)
+            print(f"        {paths.relative(path)}  ({age}s ago)")
+        print("      Two runs against one local runtime QUEUE rather than share it, and a "
+              "process started before an edit keeps the old prompt in memory.")
+        print("      Stop the other one first. Continuing anyway in 10 seconds; Ctrl-C to stop.")
+        try:
+            time.sleep(10)
+        except KeyboardInterrupt:
+            print("\nABORT nothing was sent.")
+            return EXIT_ABORTED
 
     print(f"llm triage  run {run_id}")
     print(f"  backend        {backend.describe()}")

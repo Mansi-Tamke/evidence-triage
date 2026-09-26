@@ -7,22 +7,37 @@
       "count": 0,
       "examples": []
     },
+    "measured_over": [
+      "evidence",
+      "full",
+      "verified"
+    ],
     "per_claim": {
       "n": 0
     },
     "share_of_bundle_cited": {
       "n": 0
-    }
+    },
+    "verdicts_measured": 0
   },
   "claims": {
+    "cited_in_bare": {
+      "count": 0,
+      "note": "an id named when none was shown - the parser rejects these too"
+    },
     "notes_filled": 0,
     "per_verdict": {
       "n": 0
     },
     "supports": {},
-    "uncited": {
+    "uncited_in_bare": {
       "count": 0,
-      "examples": []
+      "note": "expected: the bare view contains no ids to cite (section 7.3)"
+    },
+    "uncited_where_required": {
+      "count": 0,
+      "examples": [],
+      "note": "a defect. The parser rejects these, so a non-zero count means the parser and this report disagree"
     }
   },
   "cost": {

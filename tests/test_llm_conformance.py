@@ -167,16 +167,44 @@ def test_the_share_of_the_bundle_cited_is_arithmetic_not_judgement():
     v = verdict(claims=(claim(1, cites=("E1", "E2", "E3")),))
     payload = conformance.report([record(verdict=v)], context())
     assert payload["citations"]["share_of_bundle_cited"]["median"] == round(3 / 18, 3)
+    assert payload["citations"]["verdicts_measured"] == 1
 
 
-def test_an_uncited_claim_is_counted_and_located():
-    """Only reachable in the bare configuration, where rule R1 does not apply - which is exactly
-    why it must be visible rather than assumed impossible."""
+def test_uncited_claims_in_bare_are_counted_separately_and_not_flagged():
+    """Regression test.
+
+    Uncited claims are CORRECT in the bare configuration - that view has no ids (section 7.3).
+    The first real report lumped them in with the rest, so nine perfectly correct claims were
+    reported under a warning marker, and the share-of-bundle-cited median came out at 0.0
+    because bare verdicts were dragging it down. A figure that mixes a case where citing is
+    required with one where it is impossible measures neither.
+    """
     v = verdict(claims=(claim(1, cites=()), claim(2, cites=())))
-    records = [record(configuration=m.Configuration.BARE, verdict=v)]
-    uncited = conformance.report(records, context())["claims"]["uncited"]
-    assert uncited["count"] == 2
-    assert uncited["examples"][0] == ("A-0123456789ab", "bare", "C1")
+    claims = conformance.report(
+        [record(configuration=m.Configuration.BARE, verdict=v)], context())["claims"]
+    assert claims["uncited_in_bare"]["count"] == 2
+    assert claims["uncited_where_required"]["count"] == 0
+
+
+def test_citation_figures_are_measured_only_where_citing_is_required():
+    citing = record(configuration=m.Configuration.EVIDENCE,
+                    verdict=verdict(claims=(claim(1, cites=("E1", "E2", "E3")),)))
+    bare = record(configuration=m.Configuration.BARE,
+                  verdict=verdict(claims=(claim(1, cites=()),)))
+    citations = conformance.report([citing, bare], context())["citations"]
+    assert citations["verdicts_measured"] == 1
+    assert citations["measured_over"] == ["evidence", "full", "verified"]
+    assert citations["share_of_bundle_cited"]["median"] == round(3 / 18, 3)
+    assert citations["per_claim"]["min"] == 3      # the bare claim's zero is excluded
+
+
+def test_an_id_cited_in_bare_is_flagged():
+    """No ids were shown, so naming one is an invention. The parser rejects it, so a non-zero
+    count means the parser and this report disagree."""
+    v = verdict(claims=(claim(1, cites=("E1",)),))
+    claims = conformance.report(
+        [record(configuration=m.Configuration.BARE, verdict=v)], context())["claims"]
+    assert claims["cited_in_bare"]["count"] == 1
 
 
 def test_the_supports_distribution_is_reported():

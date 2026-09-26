@@ -1,0 +1,43 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule detects uncommon executables loading vss_ps.dll, but the process is lsass.exe, which is a legitimate Windows system process.",
+      "cites": ["E13", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author describes vss_ps.dll as being abused by attackers, but the binary is signed by Microsoft with a valid signature.",
+      "cites": ["E8", "E11", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is marked as 'test' in the pinned rule release, indicating it is not yet production-ready.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is widespread across the baseline: lsass.exe and system account are common, with no evidence of unusual behavior.",
+      "cites": ["E17", "E21", "E22"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule does not specify any false-positive conditions, so the alert could be a false positive.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status as 'test' and lack of false-positive conditions suggest this alert may be a false positive.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The evidence does not provide sufficient information to determine if this activity is malicious or benign.",
+      "cites": ["E1", "E2", "E3"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is a test version with no false-positive conditions, and the activity involves legitimate Windows processes. The baseline data shows widespread usage of lsass.exe and system account, which is common. Without additional context, it's impossible to confirm malicious intent."
+}

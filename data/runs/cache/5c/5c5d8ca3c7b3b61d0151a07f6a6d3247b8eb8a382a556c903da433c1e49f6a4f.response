@@ -1,0 +1,71 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule fired for a suspicious PowerShell execution with base64 encoding, which is a known technique for malicious payloads",
+      "cites": ["E2", "E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author describes it as detecting commandline to launch PowerShell with base64 payload, which is a common indicator of malicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process ran with high integrity level, which is typical for legitimate system processes but can also be used by malicious actors",
+      "cites": ["E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran in terminal session 2, which is a user session but not the default non-interactive session (session 0)",
+      "cites": ["E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'THESHIRE\\pgustavo' is widespread in the baseline, with 4,559 events across 8 recordings, indicating it is a common user account",
+      "cites": ["E30"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The executable 'powershell.exe' is widespread in the baseline, with 2,725 events across 9 recordings, indicating it is a common legitimate process",
+      "cites": ["E31"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is published at medium severity and is in test status, which suggests it may not be fully validated for false positives",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author does not specify any false-positive conditions, which increases the risk of false positives",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains multiple PowerShell parameters that suppress interaction and hide the window, which can be used for stealthy malicious activity",
+      "cites": ["E18", "E19", "E20", "E21", "E22", "E23"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The parent process command line shows a PowerShell command that retrieves Windows Update settings and encodes them as a base64 payload, which is suspicious but could be legitimate system maintenance",
+      "cites": ["E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event was recorded under the NT AUTHORITY\\SYSTEM identity, which is the system account, not the user account that ran the process",
+      "cites": ["E26"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', which means it is not yet fully validated and may have false positives",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is not associated with any external communication (no addresses, ports, or URLs in the command line)",
+      "cites": ["E33"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line was truncated, so the full payload cannot

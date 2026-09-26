@@ -1,0 +1,67 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule that fired is a high-severity rule that detects suspicious PowerShell invocations, specifically targeting command parameters related to PowerShell execution.",
+      "cites": ["E2", "E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell script block contains a method for retrieving content over HTTP using System.Net.WebClient, indicating potential network communication.",
+      "cites": ["E8"],
+      "supports": "context"
+    },
+    {
+      "statement": "The script block includes a base64-encoded string that is at least 40 characters long, which is a common indicator of encoded data in PowerShell scripts.",
+      "cites": ["E9"],
+      "supports": "context"
+    },
+    {
+      "statement": "The script block uses PowerShell's backtick escape to break text matching, which is a technique sometimes used to obfuscate code.",
+      "cites": ["E10"],
+      "supports": "context"
+    },
+    {
+      "statement": "The script block contains the Invoke-Expression command, which executes strings as code, a common technique in malicious scripts.",
+      "cites": ["E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.theshire.local' has a high event count in the baseline (47,426 events across 8 of 15 recordings), suggesting it is a normal host with frequent activity.",
+      "cites": ["E13"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread across the baseline (3,731 events across 8 of 14 recordings), indicating it is a legitimate user account.",
+      "cites": ["E16"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status and has no specific false-positive conditions documented, which increases the risk of false positives.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "No network addresses, ports, or URLs are present in the event, making it difficult to determine if the activity is communicating with external targets.",
+      "cites": ["E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of a prevalence figure for the activity in the baseline means that the project does not report it as rare or unseen, but this does not confirm whether the activity is malicious or benign.",
+      "cites": ["E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity does not specify any executable, so it is unclear what process was used to run the script.",
+      "cites": ["E19"],
+      "supports": "context"
+    },
+    {
+      "statement": "The evidence does not provide sufficient information to determine whether the activity is malicious or benign, as the rule's high severity and test status, combined with the lack of network indicators, make it difficult to confirm malicious intent.",
+      "cites": ["E1", "E2", "E3", "E5", "E4", "E18", "E17", "E19"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is high-severity and targets PowerShell

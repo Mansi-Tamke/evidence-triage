@@ -185,11 +185,11 @@ def test_confidence_is_bounded(bad):
         verdict(confidence=bad)
 
 
-def test_notes_are_optional_and_capped():
+def test_notes_are_optional():
+    """Capped at NOTES_CEILING_CHARS by the record, not at MAX_NOTES_CHARS, which is what the
+    prompt and schema ASK for. See the asymmetry tests at the end of this file."""
     assert verdict().notes is None
     verdict(notes="x" * m.MAX_NOTES_CHARS)
-    with pytest.raises(ValidationError):
-        verdict(notes="x" * (m.MAX_NOTES_CHARS + 1))
 
 
 def test_cited_ids_and_uncited_claims():
@@ -428,3 +428,34 @@ def test_a_prompt_is_hashed_as_text_not_as_json():
     spec = m.PromptSpec(version="p1", text="You are triaging an alert.\n")
     assert spec.sha256 == views.digest(spec.text)
     assert spec.sha256 == canon.sha256_hex(spec.text.encode("utf-8"))
+
+
+# --------------------------------------------------------------------------- #
+# Request budgets versus record ceilings
+# --------------------------------------------------------------------------- #
+
+def test_a_record_accepts_more_notes_than_the_prompt_asks_for():
+    """A request budget bounds generation cost and is only worth anything at the moment of
+    asking. Enforcing it again on the way in rejects work already paid for, and makes records
+    written under an earlier budget unreadable - which is not hypothetical: it broke the pilot
+    records that motivated the change."""
+    assert m.MAX_NOTES_CHARS < m.NOTES_CEILING_CHARS
+    verdict(notes="x" * m.NOTES_CEILING_CHARS)
+    with pytest.raises(ValidationError):
+        verdict(notes="x" * (m.NOTES_CEILING_CHARS + 1))
+
+
+def test_the_claim_cap_is_not_enforced_by_the_record():
+    """Same asymmetry. The grammar prevents the overrun where prevention is free; a validator
+    ceiling would only destroy a verdict whose cost was already spent."""
+    over = tuple(claim(n, cites=("E1",), statement=f"Claim number {n} about this alert.")
+                 for n in range(1, m.MAX_CLAIMS + 3))
+    assert len(over) > m.MAX_CLAIMS
+    assert len(verdict(claims=over).claims) == len(over)
+
+
+def test_the_schema_and_the_prompt_both_ask_for_the_cap():
+    from llm import prompt, schema
+    assert schema.verdict_schema()["properties"]["claims"]["maxItems"] == m.MAX_CLAIMS
+    assert str(m.MAX_CLAIMS) in prompt.OUTPUT_CONTRACT
+    assert str(m.MAX_NOTES_CHARS) in prompt.OUTPUT_CONTRACT

@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.6 (see Section 15)
+**Version:** 1.7 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -83,7 +83,7 @@ needs more room is more than one claim, and Module 4 could not check it as a uni
 |---|---|---|
 | `model_decision` | `malicious` \| `benign` \| `abstain` | The same three values as `corpus.score`'s `DECISIONS`, so a prediction file needs no translation. |
 | `confidence` | float 0.0–1.0 | Required. Used for the risk-coverage curve Module 1's scorer already computes. |
-| `claims` | list of `Claim` | Rule S3. |
+| `claims` | list of `Claim` | Rule S3, and at most `MAX_CLAIMS` — see S5. |
 | `abstain_reason` | `insufficient_evidence` \| `conflicting_evidence` \| `outside_scope` \| `null` | Required when and only when `model_decision` is `abstain`. A closed set, so Module 4 can compare the model's reason with its own policy's reason rather than parsing prose. |
 | `notes` | string, ≤ 1000 chars, optional | Free text. **Never verified, never scored, never on the decision path** (Section 3.3). |
 
@@ -97,6 +97,30 @@ default. A verdict with no confidence is not a cautious verdict; it is an unusab
 itself a claim, and on the five thinnest bundles in this corpus it is a claim the K12 absence evidence
 directly supports. An abstention with no claims is indistinguishable from a model that gave up, and
 Module 5 has to be able to tell those apart.
+
+**S5 — At most six claims, capped in the grammar and asked for in the prompt, but NOT enforced by
+the validator.** Measured at step 3.11 and forced on the design rather than chosen: with no ceiling
+the model produced roughly one claim per three evidence items, so an 18-item bundle drew 7 claims and
+a 35-item bundle drew more than 14 and ran out of output budget mid-string after twenty minutes. The
+median bundle is 24 items, so most evidence calls would have failed. Bundle size was driving
+generation cost as well as prefill cost, and generation is the expensive half.
+
+Six is also defensible without the budget argument: the 14-claim response was visibly redundant — two
+of its claims said the rule's publication status is `test` — and a triage note naming the six things
+that matter is closer to what an analyst writes than an enumeration of the bundle. Module 4 verifies
+each claim, so six well-founded claims is not a weaker test of grounding than fourteen padded ones.
+
+**The validator does not enforce it, and that is deliberate.** The cap exists to bound cost, and cost
+is paid per token generated: by the time a validator sees a seventh claim the twenty minutes are
+spent. Rejecting the verdict would convert work that is well-formed and fully citation-checked into a
+failure record and buy nothing. So the grammar prevents the overrun where prevention is free, the
+prompt asks for restraint, and if a runtime turns out not to enforce an array length the conformance
+report's claims-per-verdict spread reports it on the next run. It also keeps records written under an
+earlier cap readable.
+
+**Capping claims is not capping citations.** A cap on citations would force a model to omit part of a
+claim's basis, distorting exactly what Module 4 measures; `llm/schema.py` refuses to do it for that
+reason. A cap on claims asks for prioritisation, which is an ordinary constraint on an analyst.
 
 **S4 — `model_decision` is what the model said, never what the system concluded.** Module 3 writes no
 `final_decision`. In the `bare` and `evidence` configurations the two are identical **by declaration**,
@@ -454,6 +478,7 @@ that does not, which is why it says so here rather than only in the table below.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.7 | 2026-09-26 | New rule S5, from the first real conformance pass and the reason it stopped. With no ceiling on claims the model wrote about one per three evidence items: 7 claims on an 18-item bundle, more than 14 on a 35-item bundle, where it exhausted its 768-token output budget mid-string after 1,227 seconds. The median bundle is 24 items, so most evidence calls would have failed as `not_json`, at ten to twenty minutes each. Claims are now capped at 6 in the grammar and in the prompt but **not** in the validator, for the reason S5 gives. `max_output_tokens` raised to 1,024, which costs nothing unless used because generation is paid per token produced. `MAX_NOTES_CHARS` cut from 1,000 to 400: unverified, unscored prose was costing about a tenth of every call's generation time. Schema `s2`, prompt `t3`. The pilot records that produced this finding are kept under `data/runs/t2-qwen3-4b-d4d684bd4ce8` rather than discarded — they are the evidence for the change. Model output on evidence bundles HAD been seen at the time of this change; that is what it is based on. |
 | 1.6 | 2026-09-26 | **The methodological line is crossed.** Section 14 records that at step 3.10b a model was given a real evidence bundle for the first time (`A-176fab276208`, the `evidence` view, `qwen3:4b` and `qwen3:8b`), and what that obliges from here. No rule changes. Measured on that call, and recorded because both figures were guesses until now: a real bundle prompt tokenises at **3.88 characters per token**, against 5.59 for plain English and the 2.5 floor `llm/run.py` assumes, so rule D5's pre-call estimate over-states by about half and `num_ctx` 8192 keeps roughly twice the headroom it needs. Every version up to 1.5 predates any model output on a bundle; this is the first that does not. |
 | 1.5 | 2026-09-26 | New rule F5, from the first measurements against a real runtime. Constrained decoding enforces structure and enumerations but not numeric ranges, because a context-free grammar cannot express one: `qwen3:4b` returned `"confidence": -1.5` against a schema declaring `minimum: 0.0`. `schema_invalid` is therefore a reachable outcome under constrained decoding rather than an impossible one, and the strict `ModelVerdict` is the gate rather than a formality. A `think` parameter was added to `Params` — reasoning models emit a thinking block that is paid for and reaches neither the verdict nor the record (2,651 characters on `qwen3:4b`), and since it changes what the model produces it must be hashed into a result's identity. No model output on an evidence bundle had been seen at the time of this change: both measurements are from synthetic filler. |
 | 1.4 | 2026-09-24 | D5 becomes a check in two places rather than one, and X3 is relaxed to allow it. Version 1.3 treated a `context_overflow` as always pre-call, so `called` was required to be false. That models only the harmless half. A local runtime asked for a prompt longer than its context window does not refuse: it drops the front of the prompt and answers, and the only evidence is the prompt-token count it reports afterwards. So the post-call check exists too, the response is discarded, and `called` distinguishes a prompt that was refused from one that was truncated. Found while writing the backend interface, where it became clear the pre-call measure can only ever be an estimate. No model output had been seen at the time of this change. |

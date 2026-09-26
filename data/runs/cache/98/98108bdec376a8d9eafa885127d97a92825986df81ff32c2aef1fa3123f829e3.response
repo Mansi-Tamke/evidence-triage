@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The alert describes an activity that may be an AMSI bypass attempt to disable script logging and make a HTTP request, but the evidence does not confirm whether this is malicious or benign.",
+      "cites": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E16", "E17", "E18", "E19", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule that fired is a high-severity rule for detecting obfuscated AMSI bypass PowerShell scripts, but it does not specify false positives or provide context on the host's behavior.",
+      "cites": ["E2", "E3", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.mordor.local' has a high volume of events (2,124 events in 1 of 15 recordings) and the user 'pgustavo' is widespread (4,914 events across 8 of 14 recordings), but this does not indicate whether the activity is malicious or benign.",
+      "cites": ["E14", "E15", "E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity does not contain any URLs, addresses, or ports, so it cannot be confirmed to be malicious based on the evidence provided.",
+      "cites": ["E19"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule detects obfuscated AMSI bypass scripts, but the alert lacks specific indicators of malicious intent (e.g., URLs, IPs, or command execution details) and the host/user activity is common. The rule's high severity and test status do not confirm malicious intent without additional context."
+}

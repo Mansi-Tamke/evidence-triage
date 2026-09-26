@@ -22,6 +22,12 @@ is optional here and the coupling is enforced by `ModelVerdict`: a model that ab
 reason is a `schema_invalid` failure. Stated rather than hidden, because it means constrained
 decoding does not make that particular error impossible.
 
+**`claims` is capped but `cites` is not.** A cap on claims asks the model to prioritise, which is
+an ordinary constraint on an analyst and was forced on us by measurement: without one, an unbounded
+claim count made generation cost scale with bundle size and most calls would have overrun their
+output budget. A cap on citations would be a different thing entirely - it would force a model to
+omit part of a claim's basis, distorting exactly what Module 4 measures. Hence one and not the other.
+
 **`cites` has no minimum length.** It could: requiring at least one citation in the evidence
 configurations would make `claim_without_citation` unreachable. That is exactly why it is not
 done. A model with nothing to point at would be forced to name SOMETHING, and a manufactured
@@ -37,6 +43,7 @@ shown no evidence is a finding worth measuring, and a grammar that prevents it w
 from __future__ import annotations
 
 from llm.models import (
+    MAX_CLAIMS,
     MAX_NOTES_CHARS,
     MAX_STATEMENT_CHARS,
     AbstainReason,
@@ -48,7 +55,7 @@ from llm.models import (
 # literal. A test asserts the two agree.
 EVIDENCE_ID_PATTERN = r"^E[1-9][0-9]*$"
 
-SCHEMA_VERSION = "s1"
+SCHEMA_VERSION = "s2"
 
 
 def claim_schema() -> dict:
@@ -91,6 +98,12 @@ def verdict_schema() -> dict:
             "claims": {
                 "type": "array",
                 "minItems": 1,
+                # Unlike the numeric bounds rule F5 shows a grammar cannot enforce, an array
+                # length is structural and a schema-to-grammar converter can express it. Whether
+                # THIS runtime does is measured rather than assumed: if it does not, the model
+                # writes more than MAX_CLAIMS, ModelVerdict rejects it, and the outcome is a
+                # counted schema_invalid rather than a silent overrun.
+                "maxItems": MAX_CLAIMS,
                 "items": claim_schema(),
             },
             "abstain_reason": {
