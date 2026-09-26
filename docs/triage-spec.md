@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 3 — LLM triage with citation-bearing structured output
-**Version:** 1.5 (see Section 15)
+**Version:** 1.6 (see Section 15)
 **Written:** 2026-09-23, before any prompt existed and before any model had seen an evidence bundle
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -431,16 +431,30 @@ re-executed or withdrawn, and any Module 4–5 result computed from the old reco
 withdrawn. A change to the prompt, the schema, or the parameters after the runs in Section 8 have
 begun invalidates those runs; it does not amend them.
 
-**This module crosses a line the earlier ones did not.** Every change to `docs/evidence-spec.md` so
-far carries the note *"no model output had been seen at the time of this change."* From step 3.10
-onward that guarantee is gone for the whole project. Any later change to Module 2 must be recorded as
-having been made after model output was seen, and any figure computed from the old bundles recomputed
-or withdrawn.
+**This module crossed a line the earlier ones did not, on 2026-09-26.** Every change to
+`docs/evidence-spec.md` before that date carries the note *"no model output had been seen at the time
+of this change,"* and every one of them is true. At step 3.10b a language model was given the evidence
+bundle for `A-176fab276208` — one quarantined alert, the `evidence` view, `qwen3:4b` and `qwen3:8b`,
+one call each. **From that moment the guarantee is spent for the whole project.**
+
+Three obligations follow, and they are not optional:
+
+1. Any change to Module 1 or Module 2 from that date is recorded as having been made **after** model
+   output was seen, in that module's own revision history, with no exception for a change that looks
+   harmless.
+2. Any figure computed from bundles built before such a change is recomputed or withdrawn.
+3. The first output is preserved rather than described. `data/runs/` and the response cache are
+   committed, so a reader can read what the model actually said on the first bundle it ever saw
+   instead of taking this document's word for it.
+
+Everything up to and including specification version 1.5 predates that call. Version 1.6 is the first
+that does not, which is why it says so here rather than only in the table below.
 
 ## 15. Revision history
 
 | Version | Date | Change |
 |---|---|---|
+| 1.6 | 2026-09-26 | **The methodological line is crossed.** Section 14 records that at step 3.10b a model was given a real evidence bundle for the first time (`A-176fab276208`, the `evidence` view, `qwen3:4b` and `qwen3:8b`), and what that obliges from here. No rule changes. Measured on that call, and recorded because both figures were guesses until now: a real bundle prompt tokenises at **3.88 characters per token**, against 5.59 for plain English and the 2.5 floor `llm/run.py` assumes, so rule D5's pre-call estimate over-states by about half and `num_ctx` 8192 keeps roughly twice the headroom it needs. Every version up to 1.5 predates any model output on a bundle; this is the first that does not. |
 | 1.5 | 2026-09-26 | New rule F5, from the first measurements against a real runtime. Constrained decoding enforces structure and enumerations but not numeric ranges, because a context-free grammar cannot express one: `qwen3:4b` returned `"confidence": -1.5` against a schema declaring `minimum: 0.0`. `schema_invalid` is therefore a reachable outcome under constrained decoding rather than an impossible one, and the strict `ModelVerdict` is the gate rather than a formality. A `think` parameter was added to `Params` — reasoning models emit a thinking block that is paid for and reaches neither the verdict nor the record (2,651 characters on `qwen3:4b`), and since it changes what the model produces it must be hashed into a result's identity. No model output on an evidence bundle had been seen at the time of this change: both measurements are from synthetic filler. |
 | 1.4 | 2026-09-24 | D5 becomes a check in two places rather than one, and X3 is relaxed to allow it. Version 1.3 treated a `context_overflow` as always pre-call, so `called` was required to be false. That models only the harmless half. A local runtime asked for a prompt longer than its context window does not refuse: it drops the front of the prompt and answers, and the only evidence is the prompt-token count it reports afterwards. So the post-call check exists too, the response is discarded, and `called` distinguishes a prompt that was refused from one that was truncated. Found while writing the backend interface, where it became clear the pre-call measure can only ever be an estimate. No model output had been seen at the time of this change. |
 | 1.3 | 2026-09-23 | New rule F4: a declared precedence over the failure kinds, so a conformance report counts a property of the responses rather than of the order the checks run in. Section 3.1 made unambiguous where 1.0 was contradictory: it said `claim_id` was assigned by the parser while the prompt asked the model for it and the schema required gaplessness, which a JSON grammar cannot enforce. The parser now assigns it, the model is not asked, and the prompt moves to version `t2`. Found while writing `llm/parse.py`. No model output had been seen at the time of this change. |

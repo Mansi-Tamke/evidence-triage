@@ -1,0 +1,61 @@
+{
+  "budget": {
+    "chars_per_token_floor": 2.5,
+    "num_ctx": 8192,
+    "output_reserve": 768,
+    "prompt_budget_tokens": 7424
+  },
+  "cache_keys": [
+    "e254cc2423b942df17aa3ed4edac8dc01734fc8419b3c931572bfbe772420e15"
+  ],
+  "counts": {
+    "alerts": 1,
+    "by_configuration": {
+      "evidence": {
+        "by_kind": {
+          "claim_without_citation": 1
+        },
+        "failed": 1,
+        "parsed": 0,
+        "records": 1
+      }
+    },
+    "failed": 1,
+    "parsed": 0,
+    "records": 1
+  },
+  "evidence": {
+    "bundles_sha256": "88d0d8240752afb452f4f2ffe681b6d47c391cfd05356619aa9580c0a08468eb",
+    "views_sha256": "ebf605775afe03618f5da8465e6acdff3a3dd8a4c9699532ac8728b312543330"
+  },
+  "model": {
+    "backend": "cached(ollama:qwen3:8b@500a1f067a9f782620b)",
+    "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+    "id": "qwen3:8b"
+  },
+  "params": {
+    "format_constrained": true,
+    "max_output_tokens": 768,
+    "num_ctx": 8192,
+    "seed": 20260923,
+    "stop": [],
+    "temperature": 0.0,
+    "think": false,
+    "top_p": 1.0
+  },
+  "params_sha256": "61e7befaf26017e237392bdf787a1b33ddc7b18120d069efd8311f4f2b613a10",
+  "prompt": {
+    "instruction_digests": {
+      "bare": "7c108ccc2e4663f37c1a4c5a659f9125130732d1c825b743381e12efcd12c7b7",
+      "evidence": "52bc9092ce917b0bb9d97c3ba33c016849ed86750dd870f3fc58742d1f52d91a"
+    },
+    "version": "t2"
+  },
+  "quarantine_sha256": "d5d4b27d63527c555e55ca39ba86dd4200fc26f11144fd6b421df22ee063a1c1",
+  "run_id": "t2-qwen3-8b-132af4984c04",
+  "run_version": "1",
+  "schema": {
+    "sha256": "c378a87fac4605cbe97348b607ec662eb4614c3be3d01dc7ed3ac6b5b6402402",
+    "version": "s1"
+  }
+}

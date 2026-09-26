@@ -1,0 +1,22 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.5,
+  "claims": [
+    {
+      "statement": "The alert describes an event that could be associated with PowerShell execution but lacks specific command-line or script details.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives, including scenarios where PowerShell is used directly without a dedicated interpreter.",
+      "cites": ["E4", "E6"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The alert does not provide enough information to determine if the activity is malicious or benign.",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence"
+}

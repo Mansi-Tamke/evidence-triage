@@ -524,6 +524,16 @@ fixed here, before any model has seen a bundle, so it cannot later be chosen to 
 
 ## 11. Changes to this specification
 
+> **STANDING NOTE, added 2026-09-26.** Every revision below this line was made before any language
+> model had seen an evidence bundle, and each records that fact. **That is no longer true of changes
+> made from 2026-09-26 onward.** On that date, at step 3.10b of Module 3, `qwen3:4b` and `qwen3:8b`
+> were each given the bundle for `A-176fab276208` — one quarantined alert, the `evidence` view, one
+> call each; the output is preserved under `data/runs/`. From that date a change to this
+> specification must be recorded as having been made **after model output was seen**, and any Module
+> 3, 4 or 5 figure computed from the bundles it affects must be recomputed or withdrawn. The note is
+> placed here, at the top of the rule that governs changes, so that nobody editing this document can
+> miss it. See `docs/triage-spec.md` section 14.
+
 A change after bundles have been built follows the same discipline as a label change. It is recorded
 in Section 12 with the date, the rule affected, and **whether any model output had been seen at the
 time**. Every affected bundle is rebuilt, every bundle hash is recorded anew, and any Module 3–5
