@@ -30,7 +30,7 @@ from typing import Any
 from enrich.canon import digest
 from enrich.models import EvidenceKind
 
-TABLES_VERSION = "1.3"          # the verifier spec version these tables belong to
+TABLES_VERSION = "1.4"          # the verifier spec version these tables belong to
 
 # --------------------------------------------------------------------------- #
 # Table A-ext - file extensions recognised by anchor class A9
@@ -181,4 +181,5 @@ PINNED_TABLES_SHA256: dict[str, str] = {
     "1.1": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # A6 and A8 accept a sentence-final full stop
     "1.2": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.2 changed rule T2 only
     "1.3": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.3 replaced the T2 reference
+    "1.4": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.4 withdrew T3
 }
