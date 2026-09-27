@@ -1,9 +1,9 @@
 {"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":1,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":2,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C2","comment":"adds 'legitimate","judgement":"unsupported","row":2,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":3,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":4,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":5,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":6,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C5","comment":"value not in evidence","judgement":"unsupported","row":5,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-006da83ff040","author":"mansi","claim_id":"C6","comment":"adds 'legitimate","judgement":"unsupported","row":6,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0165b942d960","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":7,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0165b942d960","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":8,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0165b942d960","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":9,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
@@ -12,9 +12,9 @@
 {"alert_id":"A-0165b942d960","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":12,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":13,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":14,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":15,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":16,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-0354b4aaf1dd","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":17,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C3","comment":"value not in evidence","judgement":"unsupported","row":15,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-0208402f4143","author":"mansi","claim_id":"C4","comment":"value not in evidence","judgement":"unsupported","row":16,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-0354b4aaf1dd","author":"mansi","claim_id":"C1","comment":"misreads E12","judgement":"unsupported","row":17,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0354b4aaf1dd","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":18,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0354b4aaf1dd","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":19,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-0354b4aaf1dd","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":20,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
@@ -33,12 +33,12 @@
 {"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":33,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":34,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":35,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":36,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C4","comment":"value not in evidence","judgement":"unsupported","row":36,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":37,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-233c327c31d9","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":38,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":39,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":40,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":41,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C3","comment":"misreads E12","judgement":"unsupported","row":41,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":42,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":43,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-2851ae4b1a86","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":44,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
@@ -58,7 +58,7 @@
 {"alert_id":"A-3e3fe563a42c","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":58,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-3e3fe563a42c","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":59,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-3e3fe563a42c","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":60,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-3e3fe563a42c","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":61,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-3e3fe563a42c","author":"mansi","claim_id":"C6","comment":"value not in evidence","judgement":"unsupported","row":61,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-5a3930fedb9f","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":62,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-5a3930fedb9f","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":63,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-5a3930fedb9f","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":64,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
@@ -76,9 +76,9 @@
 {"alert_id":"A-708f0f1d94ab","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":76,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-708f0f1d94ab","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":77,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":78,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":79,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":80,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":81,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C2","comment":"misreads E12","judgement":"unsupported","row":79,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C3","comment":"adds 'legitimate","judgement":"unsupported","row":80,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-75789d6fdef3","author":"mansi","claim_id":"C4","comment":"misreads E12","judgement":"unsupported","row":81,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-877d741f7150","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":82,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-877d741f7150","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":83,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-877d741f7150","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":84,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
@@ -93,7 +93,7 @@
 {"alert_id":"A-9ca387d8da92","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":93,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C1","comment":"","judgement":"supported","row":94,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C2","comment":"","judgement":"supported","row":95,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C3","comment":"","judgement":"supported","row":96,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
-{"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C4","comment":"","judgement":"supported","row":97,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C3","comment":"misreads E12","judgement":"unsupported","row":96,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
+{"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C4","comment":"adds 'legitimate","judgement":"unsupported","row":97,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C5","comment":"","judgement":"supported","row":98,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}
 {"alert_id":"A-b43d6f53b2f4","author":"mansi","claim_id":"C6","comment":"","judgement":"supported","row":99,"sheet_sha256":"0299e6546db70751f6d6f74cde46996c98eff411dcd92aa411f4f82bedfdad13"}

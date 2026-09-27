@@ -276,7 +276,9 @@ def import_sheet(author: str) -> Imported:
     for record in out:
         record["sheet_sha256"] = identity
     target = reference_path(author)
-    target.write_text("".join(canonical_json(r) + "\n" for r in out), encoding="ascii")
+    # write_bytes, not write_text: on Windows write_text turns every "\n" into "\r\n", and a
+    # canonical record file must be byte-identical on every platform.
+    target.write_bytes("".join(canonical_json(r) + "\n" for r in out).encode("ascii"))
     supported = sum(r["judgement"] == "supported" for r in out)
     return Imported(author, target, len(out), supported, len(out) - supported, identity)
 
@@ -356,10 +358,10 @@ def run_dev() -> DevRun:
         first = json.loads(stamp.read_text(encoding="ascii"))["first_run_utc"]
     else:
         first = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        stamp.write_text(canonical_json({"first_run_utc": first,
-                                         "spec_version": decisions[0]["verifier_spec_version"],
-                                         "tables_sha256": decisions[0]["tables_sha256"]}) + "\n",
-                         encoding="ascii")
+        stamp.write_bytes((canonical_json({"first_run_utc": first,
+                                           "spec_version": decisions[0]["verifier_spec_version"],
+                                           "tables_sha256": decisions[0]["tables_sha256"]})
+                           + "\n").encode("ascii"))
     return DevRun(target, len(data), decisions, first)
 
 
