@@ -28,6 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     p_dev.add_argument("--force", action="store_true",
                        help="overwrite judging sheets even if they already contain judgements")
 
+    sub.add_parser("validate", help="the gate: re-derive every decision record and audit that "
+                                    "no forbidden input was opened (spec section 10)")
+
     args = parser.parse_args(argv)
 
     if args.command == "check":
@@ -36,6 +39,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "dev":
         from verifier import dev
         return dev.run(args.action, author=args.author, force=args.force)
+
+    if args.command == "validate":
+        from verifier import validate
+        return validate.run()
 
     parser.error(f"unknown command {args.command!r}")
     return 2
