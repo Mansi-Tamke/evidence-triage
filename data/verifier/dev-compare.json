@@ -1,0 +1,58 @@
+{
+  "spec_version": "1.3",
+  "tables_sha256": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",
+  "reference_authors": [
+    "mansi"
+  ],
+  "strict": {
+    "claims": 99,
+    "agree": 34,
+    "human_supported_verifier_supported": 25,
+    "human_unsupported_verifier_rejected": 9,
+    "human_supported_verifier_rejected": 60,
+    "human_unsupported_verifier_supported": 5,
+    "unsupported_caught": "9/14",
+    "rejections_the_human_agrees_with": "9/69"
+  },
+  "lenient": {
+    "claims": 99,
+    "agree": 78,
+    "human_supported_verifier_supported": 76,
+    "human_unsupported_verifier_rejected": 2,
+    "human_supported_verifier_rejected": 9,
+    "human_unsupported_verifier_supported": 12,
+    "unsupported_caught": "2/14",
+    "rejections_the_human_agrees_with": "2/11"
+  },
+  "rule_by_human": {
+    "V2 fires | human supported": 6,
+    "V2 fires | human unsupported": 1,
+    "V3 fires | human supported": 58,
+    "V3 fires | human unsupported": 9,
+    "V4 fires | human supported": 3,
+    "V4 fires | human unsupported": 2
+  },
+  "direction_by_human_by_verifier": {
+    "benign | human supported | verifier rejected": 8,
+    "benign | human supported | verifier supported": 1,
+    "benign | human unsupported | verifier rejected": 4,
+    "context | human supported | verifier rejected": 46,
+    "context | human supported | verifier supported": 24,
+    "context | human unsupported | verifier rejected": 5,
+    "context | human unsupported | verifier supported": 4,
+    "malicious | human supported | verifier rejected": 6,
+    "malicious | human unsupported | verifier supported": 1
+  },
+  "false_rejection_judgement_families": {
+    "malicious": 31,
+    "legitimate": 19,
+    "common": 16,
+    "benign": 12,
+    "normal": 7,
+    "anomalous": 3,
+    "suspicious": 2,
+    "adversary": 1,
+    "rare": 1
+  },
+  "disagreements": 65
+}

@@ -19,10 +19,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("check", help="preflight: confirm every input is present, pinned and allowed")
 
     p_dev = sub.add_parser("dev", help="development tooling on the quarantine only (rules T1, T2)")
-    p_dev.add_argument("action", choices=("sheets", "import", "run"),
+    p_dev.add_argument("action", choices=("sheets", "import", "run", "compare"),
                        help="sheets: write the blank judging sheets; "
                             "import: read one author's filled sheet; "
-                            "run: the verifier on the quarantine, once the T2 lock passes")
+                            "run: the verifier on the quarantine, once the T2 lock passes; "
+                            "compare: measure it against the reference (rule T3)")
     p_dev.add_argument("--author", default=None, help="mansi or pratiksha (for import)")
     p_dev.add_argument("--force", action="store_true",
                        help="overwrite judging sheets even if they already contain judgements")

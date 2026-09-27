@@ -255,3 +255,24 @@ def test_the_lock_refuses_an_invalid_judgement(synthetic):
 
 def test_only_one_reference_is_required_since_revision_1_2():
     assert dev.REFERENCE_AUTHORS == ("mansi",)
+
+
+# --------------------------------------------------------------------------- #
+# T3: the confusion counts
+# --------------------------------------------------------------------------- #
+
+def test_confusion_counts_each_cell_once():
+    pairs = [("supported", True), ("supported", False), ("unsupported", False),
+             ("unsupported", True), ("unsupported", False)]
+    m = dev._confusion(pairs)
+    assert (m["human_supported_verifier_supported"], m["human_supported_verifier_rejected"],
+            m["human_unsupported_verifier_rejected"],
+            m["human_unsupported_verifier_supported"]) == (1, 1, 2, 1)
+    assert m["agree"] == 3 and m["claims"] == 5
+    assert m["unsupported_caught"] == "2/3"
+    assert m["rejections_the_human_agrees_with"] == "2/3"
+
+
+def test_compare_refuses_before_any_run(synthetic):
+    with pytest.raises(dev.DevError, match="no dev decisions"):
+        dev.compare()

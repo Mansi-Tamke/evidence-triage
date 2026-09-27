@@ -397,7 +397,116 @@ def summarise(decisions: list[dict]) -> list[str]:
 
 
 # --------------------------------------------------------------------------- #
-# Command line:  python -m verifier dev <sheets|import|run>
+# T3 - the verifier measured against the reference
+# --------------------------------------------------------------------------- #
+
+def compare_paths() -> tuple[Path, Path]:
+    return (paths.VERIFIER_DATA / "dev-compare.json",
+            paths.VERIFIER_DATA / "dev-disagreements.csv")
+
+
+def _confusion(pairs: list[tuple[str, bool]]) -> dict[str, int | str]:
+    """pairs of (human judgement, verifier supported?). Counts only; ratios given as n/d."""
+    both_s = sum(h == "supported" and v for h, v in pairs)
+    both_u = sum(h == "unsupported" and not v for h, v in pairs)
+    human_s_ver_rej = sum(h == "supported" and not v for h, v in pairs)
+    human_u_ver_sup = sum(h == "unsupported" and v for h, v in pairs)
+    human_u = both_u + human_u_ver_sup
+    rejected = both_u + human_s_ver_rej
+    return {
+        "claims": len(pairs),
+        "agree": both_s + both_u,
+        "human_supported_verifier_supported": both_s,
+        "human_unsupported_verifier_rejected": both_u,
+        "human_supported_verifier_rejected": human_s_ver_rej,
+        "human_unsupported_verifier_supported": human_u_ver_sup,
+        "unsupported_caught": f"{both_u}/{human_u}",
+        "rejections_the_human_agrees_with": f"{both_u}/{rejected}",
+    }
+
+
+def compare() -> dict:
+    """Rule T3. Reads the dev decision records and the reference; never changes either."""
+    from collections import Counter
+
+    from verifier import policy
+
+    decisions_file = dev_decisions_path()
+    if not decisions_file.is_file():
+        raise DevError("no dev decisions yet; run python -m verifier dev run")
+    rows = sheet_rows()
+    check_reference_ready(rows)
+    by_key = {(r["alert_id"], r["claim_id"]): r for r in rows}
+    human: dict[tuple[str, str], dict] = {}
+    for author in REFERENCE_AUTHORS:
+        for line in reference_path(author).read_text(encoding="ascii").splitlines():
+            ref = json.loads(line)
+            human[(ref["alert_id"], ref["claim_id"])] = ref
+
+    verified = [json.loads(l) for l in decisions_file.read_text(encoding="ascii").splitlines()]
+    verified = [d for d in verified if d["configuration"] == "verified"]
+    claims = [(d["alert_id"], c) for d in verified for c in d["claims"]]
+    if len(claims) != len(rows):
+        raise DevError(f"{len(claims)} checked claims but {len(rows)} issued")
+
+    lenient_rules = policy.VARIANTS["lenient"]
+    strict_pairs, lenient_pairs = [], []
+    per_rule: Counter = Counter()
+    per_direction: Counter = Counter()
+    false_rejection_families: Counter = Counter()
+    disagreements: list[dict[str, str]] = []
+    for alert_id, c in claims:
+        ref = human[(alert_id, c["claim_id"])]
+        h = ref["judgement"]
+        strict_ok = c["status"] == "supported"
+        lenient_ok = not any(r in lenient_rules for r in c["reasons"])
+        strict_pairs.append((h, strict_ok))
+        lenient_pairs.append((h, lenient_ok))
+        for rule in c["reasons"]:
+            per_rule[f"{rule} fires | human {h}"] += 1
+        per_direction[f"{c['supports']} | human {h} | verifier {c['status']}"] += 1
+        if h == "supported" and not strict_ok:
+            for t in c["judgement_terms"]:
+                if not t["exempt"]:
+                    false_rejection_families[t["family"]] += 1
+        if (h == "supported") != strict_ok:
+            row = by_key[(alert_id, c["claim_id"])]
+            disagreements.append({
+                "row": row["row"], "alert_id": alert_id, "claim_id": c["claim_id"],
+                "supports": c["supports"], "human": h, "verifier": c["status"],
+                "reasons": " ".join(c["reasons"]),
+                "judgement_terms": " ".join(t["form"] for t in c["judgement_terms"]
+                                            if not t["exempt"]),
+                "ungrounded_anchors": " | ".join(a["text"] for a in c["anchors"]
+                                                 if not a["grounded"]),
+                "human_comment": ref.get("comment", ""),
+                "claim": row["claim"], "cited_evidence": row["cited_evidence"],
+            })
+
+    report = {
+        "spec_version": verified[0]["verifier_spec_version"],
+        "tables_sha256": verified[0]["tables_sha256"],
+        "reference_authors": list(REFERENCE_AUTHORS),
+        "strict": _confusion(strict_pairs),
+        "lenient": _confusion(lenient_pairs),
+        "rule_by_human": dict(sorted(per_rule.items())),
+        "direction_by_human_by_verifier": dict(sorted(per_direction.items())),
+        "false_rejection_judgement_families": dict(false_rejection_families.most_common()),
+        "disagreements": len(disagreements),
+    }
+    json_path, csv_path = compare_paths()
+    json_path.write_bytes((json.dumps(report, indent=2, sort_keys=False) + "\n").encode("ascii"))
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=list(disagreements[0]) if disagreements
+                            else ["row"], lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(disagreements)
+    csv_path.write_bytes(buffer.getvalue().encode("utf-8-sig"))
+    return report
+
+
+# --------------------------------------------------------------------------- #
+# Command line:  python -m verifier dev <sheets|import|run|compare>
 # --------------------------------------------------------------------------- #
 
 def run(action: str, author: str | None = None, force: bool = False) -> int:
@@ -428,6 +537,22 @@ def run(action: str, author: str | None = None, force: bool = False) -> int:
             print(f"  first run {result.first_run_utc}")
             for line in summarise(result.decisions):
                 print(line)
+            return 0
+        if action == "compare":
+            report = compare()
+            json_path, csv_path = compare_paths()
+            print(f"verifier against the reference (rule T3), spec {report['spec_version']}")
+            for variant in ("strict", "lenient"):
+                m = report[variant]
+                print(f"  {variant:8s} agree {m['agree']}/{m['claims']}, unsupported caught "
+                      f"{m['unsupported_caught']}, rejections the human agrees with "
+                      f"{m['rejections_the_human_agrees_with']}")
+            for key, value in report["rule_by_human"].items():
+                print(f"    {key}: {value}")
+            print(f"  judgement families behind false rejections: "
+                  f"{report['false_rejection_judgement_families']}")
+            print(f"  wrote {paths.relative(json_path)} and {paths.relative(csv_path)} "
+                  f"({report['disagreements']} disagreements)")
             return 0
     except DevError as exc:
         print(f"ERROR: {exc}")
