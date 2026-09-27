@@ -275,4 +275,10 @@ def test_confusion_counts_each_cell_once():
 
 def test_compare_refuses_before_any_run(synthetic):
     with pytest.raises(dev.DevError, match="no dev decisions"):
+        dev.compare(allow_withdrawn=True)
+
+
+def test_compare_refuses_since_t3_was_withdrawn(synthetic):
+    """Revision 1.4: no new agreement figure may be produced by accident."""
+    with pytest.raises(dev.DevError, match="withdrawn"):
         dev.compare()

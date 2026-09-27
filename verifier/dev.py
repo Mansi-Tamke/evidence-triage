@@ -425,12 +425,25 @@ def _confusion(pairs: list[tuple[str, bool]]) -> dict[str, int | str]:
     }
 
 
-def compare() -> dict:
-    """Rule T3. Reads the dev decision records and the reference; never changes either."""
+T3_WITHDRAWN = "1.4"      # the specification revision that withdrew T3
+
+
+def compare(allow_withdrawn: bool = False) -> dict:
+    """Rule T3. Reads the dev decision records and the reference; never changes either.
+
+    Withdrawn by specification revision 1.4: the reference is not a valid yardstick and no blind
+    replacement exists. The function is kept, and its tests, so that the withdrawn figures in
+    dev-compare.json stay reproducible from the files that produced them - but the command
+    refuses to run unless `allow_withdrawn` is passed, so no new figure is made by accident.
+    """
     from collections import Counter
 
     from verifier import policy
 
+    if not allow_withdrawn:
+        raise DevError(f"T3 was withdrawn by specification revision {T3_WITHDRAWN}: the reference "
+                       "is not a valid yardstick, so no agreement figure is computed. The "
+                       "withdrawn figures stay in dev-compare.json as a record.")
     decisions_file = dev_decisions_path()
     if not decisions_file.is_file():
         raise DevError("no dev decisions yet; run python -m verifier dev run")

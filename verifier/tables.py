@@ -30,7 +30,7 @@ from typing import Any
 from enrich.canon import digest
 from enrich.models import EvidenceKind
 
-TABLES_VERSION = "1.4"          # the verifier spec version these tables belong to
+TABLES_VERSION = "1.5"          # the verifier spec version these tables belong to
 
 # --------------------------------------------------------------------------- #
 # Table A-ext - file extensions recognised by anchor class A9
@@ -133,6 +133,23 @@ JUDGEMENT_PATTERN: re.Pattern[str] = re.compile(
     + JUDGEMENT_BOUNDARY[1],
     re.IGNORECASE)
 
+# Revision 1.5 - a disjunction of the two directions asserts neither.
+# "...cannot be confirmed to be malicious or benign" names both possibilities in order to say the
+# evidence does not choose between them, which is the reasoning of abstention, not overreach.
+# A term from the `malicious` family joined by "or" to a term from the `benign` family, in either
+# order, is exempt from V3 as `disjunction`. Deliberately narrow: "not malicious", "no evidence
+# of malicious activity" and every other single-direction phrasing are still judgements.
+DISJUNCTION_FAMILIES: tuple[str, str] = ("malicious", "benign")
+
+DISJUNCTION_PATTERN: re.Pattern[str] = re.compile(
+    JUDGEMENT_BOUNDARY[0]
+    + "(?:(?P<m1>" + "|".join(JUDGEMENT_TERMS["malicious"]) + r")\s+or\s+(?P<b1>"
+    + "|".join(JUDGEMENT_TERMS["benign"]) + ")"
+    + "|(?P<b2>" + "|".join(JUDGEMENT_TERMS["benign"]) + r")\s+or\s+(?P<m2>"
+    + "|".join(JUDGEMENT_TERMS["malicious"]) + "))"
+    + JUDGEMENT_BOUNDARY[1],
+    re.IGNORECASE)
+
 # --------------------------------------------------------------------------- #
 # Table K - which evidence kinds may license a direction (rule V4)
 # --------------------------------------------------------------------------- #
@@ -166,6 +183,8 @@ def canonical_tables() -> dict[str, Any]:
         "judgement_terms": {family: list(forms) for family, forms in JUDGEMENT_TERMS.items()},
         "judgement_boundary": list(JUDGEMENT_BOUNDARY),
         "judgement_flags": "IGNORECASE",
+        "disjunction_families": list(DISJUNCTION_FAMILIES),
+        "disjunction_pattern": DISJUNCTION_PATTERN.pattern,
         "licenses_direction": dict(LICENSES_DIRECTION),
     }
 
@@ -182,4 +201,5 @@ PINNED_TABLES_SHA256: dict[str, str] = {
     "1.2": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.2 changed rule T2 only
     "1.3": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.3 replaced the T2 reference
     "1.4": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # unchanged: revision 1.4 withdrew T3
+    "1.5": "e1b9a8b3070cdfa03e59bd4ae5366a74de065f7030f5db76921e2f5f6fc8a5a6",   # V3 disjunction exemption
 }

@@ -83,7 +83,7 @@ class BundleIndex:
 class JudgementTerm:
     form: str               # as written in the claim
     family: str
-    exempt: str             # "" (not exempt), "quoted" or "cited"
+    exempt: str             # "" (not exempt), "quoted", "disjunction" or "cited"
 
 
 @dataclass(frozen=True)
@@ -124,11 +124,14 @@ def judgement_terms(statement: str, cited_statements: list[str],
     cited_families = {tables.TERM_FAMILY[m.group(1).casefold()]
                       for text in cited_statements
                       for m in tables.JUDGEMENT_PATTERN.finditer(text)}
+    disjunctions = tuple(m.span() for m in tables.DISJUNCTION_PATTERN.finditer(statement))
     terms = []
     for match in tables.JUDGEMENT_PATTERN.finditer(statement):
         family = tables.TERM_FAMILY[match.group(1).casefold()]
         if _inside(match.start(), quoted):
             exempt = "quoted"
+        elif _inside(match.start(), disjunctions):
+            exempt = "disjunction"             # revision 1.5: names both directions, asserts neither
         elif family in cited_families:
             exempt = "cited"
         else:

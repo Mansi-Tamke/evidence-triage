@@ -192,3 +192,33 @@ def test_the_checker_cannot_be_given_the_verdicts_other_fields():
     assert list(inspect.signature(claims.check_claims).parameters) == ["claims", "index"]
     assert list(inspect.signature(claims.check_claim).parameters) == [
         "claim_id", "statement", "supports", "cites", "index"]
+
+
+# --------------------------------------------------------------------------- #
+# Revision 1.5: a disjunction of the two directions asserts neither
+# --------------------------------------------------------------------------- #
+
+def test_a_disjunction_of_both_directions_is_exempt(index):
+    result = check(index, "No address or URL appears, so it cannot be told if this is "
+                          "malicious or benign.", "context", ["E33"])
+    assert result.supported
+    assert {t.exempt for t in result.judgement_terms} == {"disjunction"}
+
+
+def test_the_disjunction_works_in_either_order(index):
+    result = check(index, "The evidence does not choose between benign or malicious.",
+                   "context", ["E33"])
+    assert result.supported
+
+
+def test_a_single_direction_negation_is_still_a_judgement(index):
+    result = check(index, "No address appears, so this does not indicate malicious intent.",
+                   "context", ["E33"])
+    assert result.reasons == ("V3",)
+
+
+def test_a_disjunction_does_not_exempt_another_judgement_in_the_same_claim(index):
+    result = check(index, "It is a legitimate tool, but it cannot be said whether this run is "
+                          "malicious or benign.", "context", ["E33"])
+    assert result.reasons == ("V3",)
+    assert [t.form for t in result.judgement_terms if not t.exempt] == ["legitimate"]
