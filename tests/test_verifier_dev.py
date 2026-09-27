@@ -209,3 +209,49 @@ def test_real_quarantine_has_18_verdicts_and_99_claims():
 def test_real_quarantine_records_are_all_quarantined():
     ids = dev.quarantine_ids()
     assert {r.alert_id for r in dev.quarantine_records()} == ids
+
+
+# --------------------------------------------------------------------------- #
+# The T2 lock (synthetic reference files only - never the real one)
+# --------------------------------------------------------------------------- #
+
+def _reference(tmp_path, rows, *, sheet=None, judgement="supported", order=None):
+    sheet = sheet or dev.sheet_sha256(rows)
+    chosen = order or rows
+    lines = [json.dumps({"author": "mansi", "row": int(r["row"]), "alert_id": r["alert_id"],
+                         "claim_id": r["claim_id"], "judgement": judgement, "comment": "",
+                         "sheet_sha256": sheet}) for r in chosen]
+    (tmp_path / "reference-mansi.jsonl").write_text("\n".join(lines) + "\n", encoding="ascii")
+
+
+def test_the_lock_refuses_when_the_reference_is_missing(synthetic):
+    with pytest.raises(dev.DevError, match="T2 lock"):
+        dev.check_reference_ready()
+
+
+def test_the_lock_passes_on_a_complete_reference(synthetic):
+    _reference(synthetic, dev.sheet_rows())
+    dev.check_reference_ready()
+
+
+def test_the_lock_refuses_a_reference_made_from_another_sheet(synthetic):
+    _reference(synthetic, dev.sheet_rows(), sheet="0" * 64)
+    with pytest.raises(dev.DevError, match="different sheet"):
+        dev.check_reference_ready()
+
+
+def test_the_lock_refuses_a_reference_missing_a_claim(synthetic):
+    rows = dev.sheet_rows()
+    _reference(synthetic, rows, order=rows[:-1])
+    with pytest.raises(dev.DevError, match="exactly"):
+        dev.check_reference_ready()
+
+
+def test_the_lock_refuses_an_invalid_judgement(synthetic):
+    _reference(synthetic, dev.sheet_rows(), judgement="maybe")
+    with pytest.raises(dev.DevError, match="invalid judgement"):
+        dev.check_reference_ready()
+
+
+def test_only_one_reference_is_required_since_revision_1_2():
+    assert dev.REFERENCE_AUTHORS == ("mansi",)

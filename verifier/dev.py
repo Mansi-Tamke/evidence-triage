@@ -27,6 +27,17 @@ The sheet is CSV so it opens in Excel with nothing installed. The import refuses
 claim or evidence columns were edited, a blank or unrecognised judgement, and a missing or
 duplicated row: the reference is only worth having if it is a judgement of exactly these 99
 claims.
+
+Since specification revision 1.2 the reference is ONE annotator's (REFERENCE_AUTHORS). A sheet
+issued to a second author is kept but not required.
+
+THE T2 LOCK
+-----------
+`python -m verifier dev run` is the first time the verifier sees a real claim. It refuses to
+start unless every required reference file exists, holds one valid judgement per issued claim,
+and names the sheet digest of the claims issued today. The rule is enforced by the code, not by
+remembering it. The first time the run succeeds, its UTC time is written to dev-run.json and
+never overwritten: that is the date a later second judgement is compared against (rule T2).
 """
 
 from __future__ import annotations
@@ -42,7 +53,8 @@ from llm.models import Configuration, RunRecord
 
 from verifier import paths
 
-AUTHORS: tuple[str, ...] = ("mansi", "pratiksha")
+AUTHORS: tuple[str, ...] = ("mansi", "pratiksha")      # sheets issued at step 4.4
+REFERENCE_AUTHORS: tuple[str, ...] = ("mansi",)         # required by T2 since revision 1.2
 
 JUDGEMENTS: dict[str, str] = {
     "supported": "supported", "s": "supported",
@@ -270,7 +282,120 @@ def import_sheet(author: str) -> Imported:
 
 
 # --------------------------------------------------------------------------- #
-# Command line:  python -m verifier dev <sheets|import>
+# The T2 lock, and the first verifier run on the quarantine
+# --------------------------------------------------------------------------- #
+
+def dev_decisions_path() -> Path:
+    return paths.VERIFIER_DATA / "dev-decisions.jsonl"
+
+
+def dev_run_path() -> Path:
+    return paths.VERIFIER_DATA / "dev-run.json"
+
+
+def check_reference_ready(rows: list[dict[str, str]] | None = None) -> None:
+    """Raise unless every required reference exists and judges exactly the issued claims.
+    Reads only the structure of the file - counts, ids, digests - never reports a judgement."""
+    rows = rows if rows is not None else sheet_rows()
+    identity = sheet_sha256(rows)
+    issued = [(r["alert_id"], r["claim_id"]) for r in rows]
+    for author in REFERENCE_AUTHORS:
+        path = reference_path(author)
+        if not path.is_file():
+            raise DevError(f"T2 lock: {paths.relative(path)} does not exist; the verifier may not "
+                           f"run on any claim before it does. Run python -m verifier dev import "
+                           f"--author {author}")
+        lines = [json.loads(line) for line in path.read_text(encoding="ascii").splitlines()]
+        if [(l.get("alert_id"), l.get("claim_id")) for l in lines] != issued:
+            raise DevError(f"T2 lock: {paths.relative(path)} does not judge exactly the "
+                           f"{len(issued)} issued claims in order; re-import it")
+        if {l.get("sheet_sha256") for l in lines} != {identity}:
+            raise DevError(f"T2 lock: {paths.relative(path)} was made from a different sheet "
+                           f"than the one issued; re-import it")
+        if any(l.get("judgement") not in ("supported", "unsupported") for l in lines):
+            raise DevError(f"T2 lock: {paths.relative(path)} has an invalid judgement")
+
+
+@dataclass(frozen=True)
+class DevRun:
+    path: Path
+    size: int
+    decisions: list[dict]
+    first_run_utc: str
+
+
+def run_dev() -> DevRun:
+    """Rule T2's lock, then every quarantine evidence verdict through the verifier, written as
+    decision records for the three configurations that share the evidence view (rule P8)."""
+    from datetime import datetime, timezone
+
+    from enrich.refs import Store
+
+    from verifier.claims import BundleFault, BundleIndex
+    from verifier.records import EVIDENCE_VIEW_CONFIGURATIONS, decision_records
+
+    records = quarantine_records()
+    check_reference_ready(sheet_rows(records))
+
+    bundles = bundles_for(frozenset(r.alert_id for r in records))
+    refs = Store()
+    decisions: list[dict] = []
+    for record in records:
+        index = BundleIndex(bundles[record.alert_id], refs)
+        if index.hash != record.bundle_hash:
+            raise BundleFault(f"{record.alert_id}: run record names bundle "
+                              f"{record.bundle_hash[:12]}, pinned bundle is {index.hash[:12]}")
+        decisions.extend(decision_records(record, index, EVIDENCE_VIEW_CONFIGURATIONS))
+
+    target = dev_decisions_path()
+    data = "".join(canonical_json(d) + "\n" for d in decisions).encode("ascii")
+    target.write_bytes(data)
+
+    stamp = dev_run_path()
+    if stamp.is_file():
+        first = json.loads(stamp.read_text(encoding="ascii"))["first_run_utc"]
+    else:
+        first = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        stamp.write_text(canonical_json({"first_run_utc": first,
+                                         "spec_version": decisions[0]["verifier_spec_version"],
+                                         "tables_sha256": decisions[0]["tables_sha256"]}) + "\n",
+                         encoding="ascii")
+    return DevRun(target, len(data), decisions, first)
+
+
+def summarise(decisions: list[dict]) -> list[str]:
+    """Counts only: what was checked and what the policy decided. No claim text."""
+    from collections import Counter
+
+    from verifier import policy
+
+    lines: list[str] = []
+    verified = [d for d in decisions if d["configuration"] == "verified"]
+    claims = [c for d in verified for c in d["claims"]]
+    lines.append(f"  verdicts {len(verified)}, claims checked {len(claims)}")
+    status = Counter(c["status"] for c in claims)
+    lines.append(f"  supported {status['supported']}, rejected {status['rejected']}")
+    for rule in ("V1", "V2", "V3", "V4"):
+        any_ = sum(rule in c["reasons"] for c in claims)
+        primary = sum(c["primary_reason"] == rule for c in claims)
+        lines.append(f"    {rule}: fails {any_:3d} claim(s), primary reason for {primary:3d}")
+    lines.append(f"  unanchored claims {sum(not c['anchored'] for c in claims)}")
+    lenient = sum(not any(r in policy.VARIANTS["lenient"] for r in c["reasons"]) for c in claims)
+    lines.append(f"  supported under the T6 lenient variant {lenient}")
+    for configuration in ("evidence", "verified", "full"):
+        finals = Counter(d["final_decision"] for d in decisions
+                         if d["configuration"] == configuration)
+        reasons = Counter(d["policy_reason"] for d in decisions
+                          if d["configuration"] == configuration and d["policy_reason"])
+        lines.append(f"  {configuration:9s} final {dict(sorted(finals.items()))}"
+                     + (f"  reasons {dict(sorted(reasons.items()))}" if reasons else ""))
+    agree = Counter(d["reason_agrees"] for d in verified)
+    lines.append(f"  model abstain_reason vs derived (Q3): {dict(sorted((str(k), v) for k, v in agree.items()))}")
+    return lines
+
+
+# --------------------------------------------------------------------------- #
+# Command line:  python -m verifier dev <sheets|import|run>
 # --------------------------------------------------------------------------- #
 
 def run(action: str, author: str | None = None, force: bool = False) -> int:
@@ -292,6 +417,15 @@ def run(action: str, author: str | None = None, force: bool = False) -> int:
                   f"{result.supported} supported, {result.unsupported} unsupported")
             print(f"  wrote {paths.relative(result.path)}")
             print(f"  sheet sha256 {result.sheet_sha256}")
+            return 0
+        if action == "run":
+            result = run_dev()
+            print("verifier run on the quarantine (rule T1), after the T2 lock passed")
+            print(f"  wrote {paths.relative(result.path)}  {len(result.decisions)} decision "
+                  f"records, {result.size:,} bytes")
+            print(f"  first run {result.first_run_utc}")
+            for line in summarise(result.decisions):
+                print(line)
             return 0
     except DevError as exc:
         print(f"ERROR: {exc}")
