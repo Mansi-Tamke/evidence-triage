@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell command lines with suspicious casing in the Net.Webclient string, but the command line here contains no Net.Webclient string with abnormal casing.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains a base64-encoded PowerShell script, but the rule's description does not specify that encoded scripts are considered malicious.",
+      "cites": ["E17", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author does not specify any false-positive conditions, so the alert could be a false positive.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the SYSTEM account, which is common and not suspicious by itself.",
+      "cites": ["E25", "E29"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The PowerShell process was started by cmd.exe, which is a normal Windows process for executing commands.",
+      "cites": ["E14", "E24"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is published at a test status, which means it may not be fully validated for false positives.",
+      "cites": ["E5"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule detects abnormal casing in Net.Webclient, but the command line here does not contain such a string. The rule is in test status and has no false-positive conditions specified, so it could be a false positive. The activity ran as SYSTEM and was started by cmd.exe, which are common and not suspicious. However, the rule's author does not specify false positives, and the command line is base64"
+}

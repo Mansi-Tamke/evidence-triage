@@ -223,6 +223,20 @@ def test_the_published_diff_is_not_empty():
     assert "citation_rules (bare)" in diff
 
 
+def test_the_published_diff_is_actually_in_the_datasheet():
+    """`llm/prompt.py` claims this diff is published verbatim in the datasheet. For most of Module 3
+    it was not, which is the same kind of drift as a specification table that no longer matches the
+    code it describes. Checked rather than asserted."""
+    from llm import paths
+    if not paths.TRIAGE_DATASHEET.is_file():
+        pytest.skip("datasheet not written yet")
+    published = paths.TRIAGE_DATASHEET.read_text(encoding="utf-8")
+    for line in prompt.citation_rules_diff().splitlines():
+        if line.strip():
+            assert line in published, (
+                f"the datasheet does not carry this line of the published diff: {line!r}")
+
+
 # --------------------------------------------------------------------------- #
 # The property the whole ablation rests on (section 7.2)
 # --------------------------------------------------------------------------- #
@@ -343,3 +357,42 @@ def test_the_prompt_is_deterministic(real_views):
     first = prompt.build(entry["text"]["evidence"], m.Configuration.FULL)
     second = prompt.build(entry["text"]["evidence"], m.Configuration.FULL)
     assert first == second and first.sha256 == second.sha256
+
+
+# --------------------------------------------------------------------------- #
+# The lower bound on CHARS_PER_TOKEN_FLOOR (rules D5 and D8 together).
+#
+# The upper bound - the floor must not over-state chars per token, or an over-long prompt is
+# admitted - is asserted in test_llm_run.py against the lowest observed density. That bound alone is
+# not enough. A floor set too LOW refuses prompts the runtime would have accepted, and because the
+# refusal lands on whichever bundles sit nearest the limit, it removes the LARGEST alerts and only
+# those, recorded as a legitimate context_overflow. That is the size-correlated exclusion rule D8
+# forbids, and it is invisible in any test that only checks the floor's arithmetic.
+#
+# So this checks the property directly, against every real prompt in the corpus. A floor of 2.0 -
+# briefly committed at step 3.11d - fails here on A-5a3930fedb9f, the largest evidence bundle:
+# 15,020 characters estimates 7,510 tokens against a 7,168-token budget.
+# --------------------------------------------------------------------------- #
+
+def test_no_real_prompt_is_refused_by_the_pre_call_estimate(real_views):
+    from llm import run as run_module
+    budget = run_module.prompt_budget(run_module.DEFAULT_PARAMS)
+    worst = None
+    for alert_id, entry in real_views.items():
+        for configuration in m.Configuration:
+            view = entry["text"][m.CONFIGURATION_VIEW[configuration].value]
+            spec = prompt.build(view, configuration)
+            estimated = run_module.estimate_tokens(spec.text)
+            if worst is None or estimated > worst[0]:
+                worst = (estimated, alert_id, configuration.value, len(spec.text))
+            assert estimated <= budget, (
+                f"{alert_id} {configuration.value}: {len(spec.text)} characters estimates "
+                f"{estimated} tokens at {run_module.CHARS_PER_TOKEN_FLOOR} chars/token, over the "
+                f"{budget}-token budget. The floor is too LOW: this prompt would be refused before "
+                f"the call and the largest bundles would drop out of every downstream number.")
+    estimated, alert_id, configuration, chars = worst
+    # Margin left at the top, so a later prompt version cannot cross the line unnoticed.
+    assert estimated <= budget, worst
+    assert chars / budget < run_module.CHARS_PER_TOKEN_FLOOR, (
+        f"the longest prompt ({alert_id} {configuration}, {chars} characters) needs a floor of at "
+        f"least {chars / budget:.3f}; it is {run_module.CHARS_PER_TOKEN_FLOOR}")

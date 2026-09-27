@@ -32,6 +32,15 @@ def main(argv: list[str] | None = None) -> int:
     p_triage.add_argument("--dry-run", action="store_true",
                           help="build and measure every prompt; call nothing, write nothing")
     p_triage.add_argument("--host", default=None, help="override the runtime address")
+    p_triage.add_argument("--retry-failed", action="store_true",
+                          help="re-attempt records that failed as timeout or backend_error. "
+                               "A model's own output (not_json, schema_invalid, "
+                               "claim_without_citation and the rest) is never retried.")
+
+    p_validate = sub.add_parser("validate",
+                                help="re-derive every recorded run from its own fields, and audit "
+                                     "that no forbidden input was opened")
+    p_validate.add_argument("--run", default=None, help="one run id; default every run found")
 
     p_conf = sub.add_parser("conformance",
                             help="what a run can be measured on without ground truth")
@@ -61,7 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         return run_module.run(backend_name=args.backend, model=args.model,
                              model_digest=args.model_digest, alerts=args.alerts,
                              configs=args.configs, runs=args.runs, dry=args.dry_run,
-                             host=args.host)
+                             host=args.host, retry_failed=args.retry_failed)
+    if args.command == "validate":
+        from llm import validate as validate_module
+        return validate_module.run(args.run)
     if args.command == "conformance":
         from llm import conformance
         return conformance.run(args.run)

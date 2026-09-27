@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule detects uncommon executables loading vss_ps.dll, but the process is lsass.exe, a legitimate Windows process that is widespread and signed by Microsoft.",
+      "cites": ["E1", "E2", "E13", "E15", "E16", "E18", "E22"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author describes vss_ps.dll as being abused by attackers, but the binary is signed by Microsoft and the module is located in the Windows system directory, indicating it is a legitimate component.",
+      "cites": ["E2", "E8", "E9", "E11", "E12", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at a test status and has no false-positive conditions specified, so its detection logic may not be reliable for this specific scenario.",
+      "cites": ["E3", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is observed on a host that has a high volume of events but does not indicate unusual behavior beyond what is typical for Windows systems.",
+      "cites": ["E18", "E19", "E21", "E22"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule's test status and lack of false-positive conditions suggest the detection may not be reliable. The process and module are legitimate Windows components, but the rule's high severity and test status indicate potential false positives. More context about the host's behavior and the rule's false positive rate would be needed to determine malicious intent."
+}

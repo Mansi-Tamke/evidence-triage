@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.5,
+  "claims": [
+    {
+      "statement": "The alert indicates a download of a PowerShell script via BITS administration utility",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell script was saved to a temporary directory",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert does not provide evidence of malicious intent or execution of the downloaded script",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity could be benign if the user is authorized to download and execute the script",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert does not specify whether the script was executed or if it was a legitimate update process",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The evidence does not confirm whether the activity is malicious or benign",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert shows a download of a PowerShell script via BITS, but does not indicate if the script was executed, if it was malicious, or if the user has authorization. The activity could be part of a legitimate update or a malicious operation."
+}

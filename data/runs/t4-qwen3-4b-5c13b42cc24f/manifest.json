@@ -1,0 +1,100 @@
+{
+  "budget": {
+    "chars_per_token_floor": 2.5,
+    "num_ctx": 8192,
+    "output_reserve": 1024,
+    "prompt_budget_tokens": 7168
+  },
+  "cache_keys": [
+    "07004e54961f0b95c62c2b1af5c69d1541d32eede9b46ed010159c2f60b0c029",
+    "08e1e6597ec4c98ae876f561788bdd3bc5c2e22492ced5c65d011d02b3e97ffa",
+    "151002ead8c34678d8e34d4217b6354bafeed0720fd7e522b2ba8378b21dc154",
+    "290ffd7caf7dbd9da54a0de631509ec062398e04ca39fdf7cb2e3889cf94cd88",
+    "2bdf782e2b2844f70a537adb99f44170fefdd7d3e12c9a4bc10df5e1fc22f9e9",
+    "2d07afc65208f2616940ccfcd2aee18630ab13a1a4dfdef4d5953e86f6fb7d98",
+    "38298e32c85e55b04d235f8423ba36896cfb56fcab96843571dee8990bd3370a",
+    "3d26a085e55977e4761242b3ca3037230549704678b555cae40da7c4def0b657",
+    "474314d6ca354b09dba3114d2d4d44a7eac299acb995a44d48097f9821967376",
+    "5805e0d4f61ea1cc04ed346e9ff1d4288ddba2ecf9bf75dd5e22d02d928c62cf",
+    "5e62288f3f057c9637863add929172d4de0d885005db4904e71dda43c3a4295a",
+    "6029e93a24293c77abd21bc358f9c95afb7fb00daa0c3ae6d04b08869d0ccad0",
+    "68146d281b3a93a8a74fbc56bde6c0728868f1f74ddbdca95766c505bcac4940",
+    "6ef85b295232b8fb01b8405673238fc88a24fe35666d1b29cbf5ea5dbb0208df",
+    "75f2ad892acd119111bb5c5ba11a89d02e147d3a1cb0b6a3086149de2655be38",
+    "76fad838950b3ca945999b053c92da01fc3f48d8b530b2c556ca0b4f1afd363d",
+    "8980fe5f6f83fbd364df285cdcac81ae25987ebefb3189d84df3a3d8af4e4ec3",
+    "8e1ddd65320eb8523c0371083d7b384097972c47e8fa8ac4534ca9755181f340",
+    "90ad666378f94af6504bb6a1c5ed3e7c63effb2b58dcafe52948c86872a17e73",
+    "94f2de79e533fc7693f70b18744d19b4e8431cad44fda1dfbebd4348b104b58d",
+    "9fcd4c3826c09df27bad6563b3f93a3cb3a1aa9f078de4994b124b9d4a8a43dc",
+    "a72cd3b4cc779b12d93af8cbfc25e3ffa76918a256440d0fa57d12cab73a8d51",
+    "ae26b08abd896d0d64e35539b5d125d417c339ca4daf239e4344876aa8d8cf32",
+    "aeec482975ff158df90a2f2bef8ec584cf8a9099368eb32ce91007696696704b",
+    "b088481dabd8016f4ba95bd1618b2273400c9ce149d2e85427606ae109010dc3",
+    "b0dd3257dfe4c1f9a975e44bc19d5c0c11e1c4823de7d6957d2df0ceb6d1ba84",
+    "b1477e8c856b349ce6d311b7f5961606d608ba62eb660887846f1160f30089c0",
+    "b568ee5dcdb6d78beb45bc1cd3ea0cd6db31a82f8c80bfc71cefbc19bdb9ba84",
+    "bd7e0d1e893bfd368972a8ef1a63253adba5ec4e4772453a287f76024c9f0f15",
+    "d470faf458247c6aef29aff788380fa672ee768d9be6d39ef1474b47ec69c116",
+    "dbe2cc48f3a78f69d43f06a3f46f5018e70081ca9eb8b381a7df997c1c61f59f",
+    "dd5896bb8f4b17b95ec91d7b6eae326d7ea5e6a40bb20a6f8674a59744ebefc0",
+    "e65696aaacdf263eeedc74211fff093ccae3169aa13da8d2f565e9fd5b8ed757",
+    "e91468f51ca227798940132f6f09cfbc87f4a237384b1166da6b02ea3c5a5cc0",
+    "efb3d7270599801528953668724c2a8e830205bf9aec7764beea51bc04191048",
+    "f7e4de31173b2062b060ad53ee1e5a3c31022339041a342cf32ccb5b7defe230"
+  ],
+  "counts": {
+    "alerts": 18,
+    "by_configuration": {
+      "bare": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      },
+      "evidence": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      }
+    },
+    "failed": 0,
+    "parsed": 36,
+    "records": 36
+  },
+  "evidence": {
+    "bundles_sha256": "88d0d8240752afb452f4f2ffe681b6d47c391cfd05356619aa9580c0a08468eb",
+    "views_sha256": "ebf605775afe03618f5da8465e6acdff3a3dd8a4c9699532ac8728b312543330"
+  },
+  "model": {
+    "backend": "cached(ollama:qwen3:4b@359d7dd4bcdab3d86b8)",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "id": "qwen3:4b"
+  },
+  "params": {
+    "format_constrained": true,
+    "max_output_tokens": 1024,
+    "num_ctx": 8192,
+    "seed": 20260923,
+    "stop": [],
+    "temperature": 0.0,
+    "think": false,
+    "top_p": 1.0
+  },
+  "params_sha256": "415695125ca1659f7fea5da1caef780ac73ffb3dece63b785ffb0e1e35b53fa7",
+  "prompt": {
+    "instruction_digests": {
+      "bare": "80a961a46d034d726932b8f1878b314807e98b487032d3cffd382755e2459d84",
+      "evidence": "a87b405d13fc68a86b51294a6a0ef446e4ac4a5be14c0475150cce450701d838"
+    },
+    "version": "t4"
+  },
+  "quarantine_sha256": "d5d4b27d63527c555e55ca39ba86dd4200fc26f11144fd6b421df22ee063a1c1",
+  "run_id": "t4-qwen3-4b-5c13b42cc24f",
+  "run_version": "1",
+  "schema": {
+    "sha256": "74b410a2b02c89abc9b710fc2b2e8a5977624e04ad452857bddb7145d362eab4",
+    "version": "s2"
+  }
+}

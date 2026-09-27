@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule detects network connections initiated by Regsvr32.exe, which is a legitimate Windows process that can be used for system operations.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'MORDOR\\pgustavo', a common account in the environment with 4,914 events across 8 recordings, indicating normal user activity.",
+      "cites": ["E14", "E19"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The connection destination (10.10.10.5:8444) is not a known malicious IP or port, and the host has a high volume of normal activity (2,124 events in 1 recording).",
+      "cites": ["E13", "E16"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event was logged by the Local System account (S-1-5-18), which is the standard identity for Windows system events, not the user account that initiated the activity.",
+      "cites": ["E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a 'test' publication status and has no specific false-positive conditions, so it may not be reliable for detecting malicious activity.",
+      "cites": ["E5", "E4"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The absence of command line or parent process information means the activity could not be traced to a specific malicious invocation.",
+      "cites": ["E21", "E22"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is in test status and lacks false-positive conditions, but the host shows normal activity patterns. The connection destination is not malicious, and the user account is widespread. However, the rule's test status and lack of specific context make it difficult to confirm malicious intent without more evidence."
+}

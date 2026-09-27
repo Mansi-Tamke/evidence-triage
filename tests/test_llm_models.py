@@ -396,8 +396,60 @@ def test_changing_anything_substantive_changes_the_identity():
 
 
 def test_timing_fields_are_exactly_the_declared_set():
+    """Deliberately an EXACT set, not a subset. Anything listed here is excluded from a record's
+    identity, so this assertion is the gate that stops something substantive being moved out of
+    rule D6's determinism check by adding one line to a frozenset. Widening it is allowed; widening
+    it without coming here and saying which new field is a measurement rather than a finding is not.
+
+    Every member is something the same call could legitimately report differently on a second run
+    on the same machine: three token and duration totals, the two per-phase durations behind
+    elapsed_ms, and the size of a thinking block that reaches neither the verdict nor the record's
+    meaning.
+    """
     assert m.TIMING_FIELDS <= set(m.RunRecord.model_fields)
-    assert m.TIMING_FIELDS == {"prompt_tokens", "response_tokens", "elapsed_ms"}
+    assert m.TIMING_FIELDS == {"prompt_tokens", "response_tokens", "elapsed_ms",
+                               "prefill_ms", "generate_ms", "thinking_chars"}
+
+
+def test_provenance_fields_are_exactly_the_declared_set():
+    """The same gate, for the fields that describe how a record came to exist rather than what it
+    measures. All three are outside identity, so a record served from the cache on a second attempt
+    still hashes equal to one freshly called first time. Nothing carrying the model's own output may
+    be added here - that would hide a real difference from rule D6's determinism check."""
+    assert m.PROVENANCE_FIELDS <= set(m.RunRecord.model_fields)
+    assert m.PROVENANCE_FIELDS == {"attempt", "done_reason", "from_cache"}
+
+
+def test_a_cached_record_hashes_equal_to_a_freshly_called_one():
+    """The point of keeping from_cache outside identity: the ablation's three evidence
+    configurations share one cache entry per alert, so most of a full-corpus run is served without a
+    call, and those records must still compare equal to the one that paid for the bytes."""
+    called = record(from_cache=False, elapsed_ms=740_000, prompt_tokens=3923, response_tokens=420)
+    cached = record(from_cache=True, elapsed_ms=0, prompt_tokens=0, response_tokens=0)
+    assert called.identity_sha256 == cached.identity_sha256
+
+
+def test_the_two_excluded_sets_do_not_overlap():
+    """They are excluded for different reasons and are reported differently; a field in both would
+    make it ambiguous which reason applies."""
+    assert not (m.TIMING_FIELDS & m.PROVENANCE_FIELDS)
+
+
+def test_nothing_substantive_is_excluded_from_identity():
+    """The fields that decide what a record SAYS must all survive into its identity."""
+    excluded = m.TIMING_FIELDS | m.PROVENANCE_FIELDS
+    declared = set(m.RunRecord.model_fields)
+    # Stated positively and completely: every field of the record that is NOT one of the two
+    # excluded sets. Derived from the model rather than typed out, so a field added later is
+    # covered by this test on the day it is added.
+    substantive = declared - excluded
+    assert substantive, "no substantive fields found - the sets have swallowed the record"
+    sample = record()
+    for field in substantive:
+        assert field in sample.identity(), f"{field} is missing from a record's identity"
+    for field in excluded:
+        assert field in declared, f"{field} is excluded from identity but is not a record field"
+        assert field not in sample.identity(), f"{field} should not be in identity"
 
 
 def test_the_expected_cache_key_is_derived_from_the_records_own_fields():
@@ -459,3 +511,56 @@ def test_the_schema_and_the_prompt_both_ask_for_the_cap():
     assert schema.verdict_schema()["properties"]["claims"]["maxItems"] == m.MAX_CLAIMS
     assert str(m.MAX_CLAIMS) in prompt.OUTPUT_CONTRACT
     assert str(m.MAX_NOTES_CHARS) in prompt.OUTPUT_CONTRACT
+
+
+# --------------------------------------------------------------------------- #
+# Rule D9 - what a re-run may and may not attempt again. This is the rule most likely to be
+# loosened by someone trying to raise a parse rate, so it is pinned by name rather than by count.
+# --------------------------------------------------------------------------- #
+
+def test_only_the_failures_that_produced_nothing_may_be_retried():
+    assert m.RETRYABLE_FAILURES == {m.FailureKind.TIMEOUT, m.FailureKind.BACKEND_ERROR}
+
+
+def test_no_failure_carrying_model_output_is_retryable():
+    """Retrying these would call the model again because its first answer was not liked."""
+    for kind in (m.FailureKind.EMPTY_RESPONSE, m.FailureKind.NOT_JSON,
+                 m.FailureKind.SCHEMA_INVALID, m.FailureKind.UNKNOWN_EVIDENCE_ID,
+                 m.FailureKind.CLAIM_WITHOUT_CITATION):
+        assert kind not in m.RETRYABLE_FAILURES, f"{kind.value} must stand as a result"
+
+
+def test_a_deterministic_refusal_is_not_retryable():
+    """The identical prompt is refused identically, so a retry could only waste time."""
+    assert m.FailureKind.CONTEXT_OVERFLOW not in m.RETRYABLE_FAILURES
+
+
+def test_a_retryable_failure_left_no_response_to_hash():
+    """The structural reason the set is safe: if there are no response bytes, there is no output a
+    retry could be selecting for. Stated as an invariant so the two sets cannot drift apart."""
+    assert m.RETRYABLE_FAILURES <= m.NO_RESPONSE_FAILURES
+
+
+# --------------------------------------------------------------------------- #
+# Rule D10 - the measurements the record keeps, and why they sit outside identity.
+# --------------------------------------------------------------------------- #
+
+def test_the_per_phase_timings_are_outside_identity():
+    """A retry that reused a warm prefix cache must still hash equal to a cold first attempt, or
+    D6's determinism check reports a disagreement that is really a difference in luck."""
+    for field in ("prefill_ms", "generate_ms", "thinking_chars", "attempt", "done_reason"):
+        assert field in (m.TIMING_FIELDS | m.PROVENANCE_FIELDS), field
+
+
+def test_two_records_differing_only_in_attempt_share_an_identity():
+    first = record(attempt=0, elapsed_ms=600_000, prefill_ms=500_000)
+    retry = record(attempt=1, elapsed_ms=220_000, prefill_ms=20_000)
+    assert first.identity_sha256 == retry.identity_sha256
+
+
+def test_the_new_measurements_default_so_older_records_still_load():
+    """Records written before step 3.11d carry none of these fields."""
+    older = record()
+    assert older.prefill_ms == 0 and older.generate_ms == 0
+    assert older.thinking_chars == 0 and older.attempt == 0
+    assert older.done_reason == ""

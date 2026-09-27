@@ -85,6 +85,12 @@ class Context:
 def report(records: list[RunRecord], context: Context) -> dict:
     parsed = [r for r in records if r.parse_ok]
     failed = [r for r in records if not r.parse_ok]
+    # First attempts only. See the note on "cost" below for why a retry's timing cannot be pooled
+    # with a cold call's.
+    # First attempts that actually called a model. A retry can reuse the runtime's warm prefix
+    # cache, and a record served from the response cache ran no model at all and reports zeros;
+    # pooling either into the cost figures makes every projection built on them too cheap.
+    cold = [r for r in records if r.attempt == 0 and not r.from_cache]
 
     kinds = Counter(r.failure.kind.value for r in failed)
     # Every declared kind appears, at zero if it never happened. A taxonomy that only lists what
@@ -210,10 +216,27 @@ def report(records: list[RunRecord], context: Context) -> dict:
             "note": "the evidence datasheet states Module 3 should abstain on these. Whether an "
                     "abstention is CORRECT is Module 5's question and is not asked here",
         },
+        # Cost is reported over FIRST ATTEMPTS ONLY. A call retried after a timeout can reuse the
+        # runtime's warm prefix cache, because the abandoned request went on computing server-side
+        # after the client gave up: the three retries in the t3 quarantine pass ran at 0.52x their
+        # predicted cost against 0.97x for the fifteen cold calls. Averaging those in would make
+        # every projection built on this figure - step 3.13's runtime above all - too cheap.
         "cost": {
-            "prompt_tokens": _spread([r.prompt_tokens for r in records if r.prompt_tokens]),
-            "response_tokens": _spread([r.response_tokens for r in records if r.response_tokens]),
-            "seconds": _spread([round(r.elapsed_ms / 1000, 1) for r in records if r.elapsed_ms]),
+            "basis": "first attempts that actually called a model; retried calls may reuse a "
+                     "warm prefix cache, and cache hits ran no model at all",
+            "model_calls": sum(1 for r in records if r.attempt == 0 and not r.from_cache),
+            "retried_calls_excluded": sum(1 for r in records if r.attempt > 0),
+            "served_from_cache": sum(1 for r in records if r.from_cache),
+            "prompt_tokens": _spread([r.prompt_tokens for r in cold if r.prompt_tokens]),
+            "response_tokens": _spread([r.response_tokens for r in cold if r.response_tokens]),
+            "seconds": _spread([round(r.elapsed_ms / 1000, 1) for r in cold if r.elapsed_ms]),
+            "prefill_seconds": _spread([round(r.prefill_ms / 1000, 1)
+                                        for r in cold if r.prefill_ms]),
+            "generate_seconds": _spread([round(r.generate_ms / 1000, 1)
+                                         for r in cold if r.generate_ms]),
+            "thinking_chars": _spread([r.thinking_chars for r in cold if r.thinking_chars]),
+            "done_reasons": dict(sorted(Counter(
+                r.done_reason for r in records if r.done_reason).items())),
         },
     }
 
@@ -277,10 +300,28 @@ def summarise(payload: dict, echo=print) -> None:
         echo(f"  determinism     {determinism['repeated_pairs']} repeated pair(s), "
              f"{determinism['disagreeing_pairs']} disagreeing")
     cost = payload["cost"]
+    if cost["served_from_cache"]:
+        echo(f"  cache           {cost['served_from_cache']} of {len(records)} record(s) served "
+             f"from the response cache, no model call (rule D3)")
     if cost["seconds"].get("n"):
-        echo(f"  cost            {cost['seconds']['total']:.0f}s total, "
+        echo(f"  cost            {cost['seconds']['total']:.0f}s over "
+             f"{cost['seconds']['n']} model call(s), "
              f"median {cost['seconds']['median']:.0f}s/call, "
              f"{cost['response_tokens'].get('total', 0)} response tokens")
+        if cost["seconds"]["n"] != cost["model_calls"]:
+            echo(f"  [!] timings      {cost['model_calls']} call(s) were made but "
+                 f"{cost['seconds']['n']} reported a duration; the rest are not in the figures")
+        if cost["retried_calls_excluded"]:
+            echo(f"  [!] excluded     {cost['retried_calls_excluded']} retried call(s) from the "
+                 f"cost figures; a retry can reuse a warm prefix cache and run several times "
+                 f"faster than a cold call")
+        if cost["prefill_seconds"].get("n"):
+            echo(f"  phases          prefill median "
+                 f"{cost['prefill_seconds']['median']:.0f}s, generation median "
+                 f"{cost['generate_seconds']['median']:.0f}s")
+        elif cost["seconds"].get("n"):
+            echo("  phases          not recorded on these records; re-run to measure prefill "
+                 "and generation separately")
 
 
 def run(run_id: str | None = None) -> int:

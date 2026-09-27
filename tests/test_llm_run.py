@@ -65,10 +65,20 @@ def one(alert_id, configuration=m.Configuration.EVIDENCE, *, inputs, backend=Non
 # The budget
 # --------------------------------------------------------------------------- #
 
+# The LOWEST whole-prompt density observed over the 18 records of the t3 quarantine pass: reported
+# prompt tokens divided into reconstructed whole-prompt characters, measured directly rather than
+# decomposed into view plus instructions. The floor must sit below this or it is not a floor.
+#
+# Two earlier versions of this test were wrong in opposite directions, which is why the bound is now
+# a directly measured quantity: `< 3.6` came from a single mis-measured call, and `< 2.358` came
+# from a regression intercept and would have accepted a floor that refuses the corpus's largest
+# prompt. The upper bound alone cannot catch that; test_llm_prompt.py holds the lower bound.
+LOWEST_OBSERVED_CHARS_PER_TOKEN = 2.842
+
+
 def test_the_token_estimate_over_states_rather_than_under_states():
-    """Under-stating would let an over-long prompt through, which is the failure D5 prevents.
-    Measured on this corpus the evidence prompts run near 3.6 chars/token; the floor is 2.5."""
-    assert run.CHARS_PER_TOKEN_FLOOR < 3.6
+    """Under-stating would let an over-long prompt through, which is the failure D5 prevents."""
+    assert run.CHARS_PER_TOKEN_FLOOR < LOWEST_OBSERVED_CHARS_PER_TOKEN
     text = "x" * 3600
     assert run.estimate_tokens(text) > 1000            # a realistic tokeniser would say ~1000
 

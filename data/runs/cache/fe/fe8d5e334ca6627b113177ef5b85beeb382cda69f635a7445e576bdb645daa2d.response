@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule detects the presence of the keywords 'Wscript', 'Shell', and 'Run' in the command line, which could indicate suspicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author documents a known false positive for this rule: inline scripting can be used by some rare third-party applications or administrators",
+      "cites": ["E4"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is published at severity level 'medium' and is in a test publication status",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran with high integrity level, which is typical for system processes but could indicate elevated privileges",
+      "cites": ["E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host account 'WORKSTATION5\\wardog' has a high event count (5,016 events in 5 of 15 recordings), suggesting it is a normal user account",
+      "cites": ["E20"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's publication status being 'test' indicates that the rule is not yet fully validated in production environments",
+      "cites": ["E5"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has a known false positive for legitimate inline scripting use cases, and the host account is active with a high event count. The rule is in test status, so it may not be fully validated. The evidence does not conclusively determine if the activity is malicious or benign."
+}

@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule fired for a suspicious PowerShell execution with base64 encoding, which is a known technique for malicious payloads",
+      "cites": ["E2", "E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author describes it as detecting commandline to launch PowerShell with a base64 payload, which is a common indicator of malicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is published at severity level 'medium' and tagged with ATT&CK technique T1059.001 (PowerShell execution), which is associated with malicious activity",
+      "cites": ["E3", "E7"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process ran with high integrity level and in a terminal session that is not the default interactive session (session 2), which is common for legitimate administrative tasks",
+      "cites": ["E11", "E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'THESHIRE\\pgustavo' is widespread in the baseline, with 4,559 events across 8 recordings, indicating it is a common user account",
+      "cites": ["E30"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The executable 'powershell.exe' is widespread in the baseline, with 2,725 events across 9 recordings, indicating it is a legitimate Windows component",
+      "cites": ["E31"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows that the rule detects a common malicious pattern (base64 encoded PowerShell commands), but the user account and the PowerShell executable are widespread in the baseline, suggesting legitimate activity. The rule's severity level and ATT&CK tags indicate potential malicious activity, but the context of the user and the widespread nature of the activity in the baseline make it hard"
+}

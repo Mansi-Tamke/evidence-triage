@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell commands with base64-encoded payloads, which is a common technique for malicious actors to hide command execution.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author does not specify false-positive conditions, so the alert could be triggered by legitimate system processes.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is marked as 'test' in the pinned rule release, indicating it may not be fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran with high integrity level and in a terminal session that is not the default interactive session (session 0), which is typical for legitimate administrative tasks.",
+      "cites": ["E11", "E12"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The account 'THESHIRE\\pgustavo' is widespread across the baseline, suggesting this user is legitimate and not a threat actor.",
+      "cites": ["E30"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The 'powershell.exe' executable is widespread across the baseline, indicating it is commonly used by legitimate system processes.",
+      "cites": ["E31"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert's evidence shows both potential malicious indicators (base64-encoded command) and benign indicators (widespread user and process). The rule's test status and lack of false-positive conditions add uncertainty. The evidence does not conclusively determine if this is malicious or benign."
+}

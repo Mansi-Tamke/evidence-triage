@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The alert describes an event where PowerShell is executing a pipeline, but the command line and script text are not present, so it cannot be determined if the activity was malicious or benign.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule that fired is known to have false positives for common legitimate activities, including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are not relevant to this event.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not provide any command line or script text, so it is impossible to determine the specific activity that triggered the rule.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity could be a legitimate use case, such as programs using PowerShell directly without invocation of a dedicated interpreter, which is common in the environment.",
+      "cites": ["E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event's account is widespread in the environment, but this alone does not indicate whether the activity is malicious or benign.",
+      "cites": ["E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status and has known false positives, so it is not yet fully validated for this environment.",
+      "cites": ["E7", "E4", "E5", "E6"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert lacks critical details like command line and script text, and the rule has known false positives. Without more context, it's impossible to determine if this activity is malicious or benign."
+}

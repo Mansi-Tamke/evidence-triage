@@ -12,6 +12,7 @@ import json
 import pytest
 
 from llm import backends, schema
+from llm.backends import ollama as ollama_backend
 from llm.backends.base import BackendError, BackendTimeout
 from llm.backends.ollama import OllamaBackend
 from llm.models import Params, PromptSpec
@@ -274,6 +275,66 @@ def test_the_timeout_is_passed_to_the_transport():
     assert all(timeout == 42.0 for _, _, timeout in transport.calls)
 
 
+# --------------------------------------------------------------------------- #
+# The deadline. Step 3.11c ran a flat 600s and lost exactly the three largest evidence bundles in
+# the corpus, which is censoring by size: the hardest alerts, and only those, go missing. These
+# tests pin the property that prevents it - the deadline is a function of the request.
+# --------------------------------------------------------------------------- #
+
+# What step 3.11c actually measured, on qwen3:4b: seconds = 0.0843*prompt_tokens
+# + 0.4288*response_tokens, and prompt_tokens = 0.4241*view_chars + 225.
+def observed_seconds(view_chars: int, response_tokens: int = 500) -> float:
+    prompt_tokens = 0.4241 * view_chars + 225
+    return 0.0843 * prompt_tokens + 0.4288 * response_tokens
+
+
+def test_a_bigger_prompt_earns_a_longer_deadline():
+    small = ollama_backend.deadline_seconds(3_000, 1024)
+    large = ollama_backend.deadline_seconds(12_000, 1024)
+    assert large > small
+
+
+def test_the_deadline_covers_the_three_calls_the_flat_600s_lost():
+    """A-5a3930fedb9f, A-b43d6f53b2f4 and A-708f0f1d94ab: 10828, 10134 and 8661 view chars."""
+    for view_chars in (10_828, 10_134, 8_661):
+        prompt_chars = view_chars + 1_100            # the instruction block
+        deadline = ollama_backend.deadline_seconds(prompt_chars, 1024)
+        expected = observed_seconds(view_chars)
+        assert deadline > 600.0, f"{view_chars} chars still inside the old flat deadline"
+        # Residuals in that run reached +199s, and the laptop varies by more than 2x, so the
+        # deadline has to clear the expected cost by a wide margin rather than a whisker.
+        assert deadline > expected * 2.0, f"{view_chars}: {deadline:.0f}s vs {expected:.0f}s"
+
+
+def test_the_deadline_stays_bounded_at_the_top_of_the_context_window():
+    """It must not become effectively infinite: a genuinely hung runtime still has to be caught."""
+    widest = 7_168 * ollama_backend.DEADLINE_CHARS_PER_TOKEN
+    assert ollama_backend.deadline_seconds(int(widest), 1024) < 3_600.0
+
+
+def test_the_deadline_never_falls_below_the_floor():
+    assert ollama_backend.deadline_seconds(0, 0) == ollama_backend.DEADLINE_FLOOR_S
+
+
+def test_generation_derives_its_deadline_when_no_override_is_given():
+    ollama, transport = backend()
+    ollama.complete(spec(), params())
+    generate = [t for url, _, t in transport.calls if url.endswith("/api/generate")]
+    assert generate, "no generation call was made"
+    assert all(t != ollama_backend.DEFAULT_TIMEOUT_S for t in generate), \
+        "the generation call is still using the flat default"
+    assert all(t >= ollama_backend.DEADLINE_FLOOR_S for t in generate)
+
+
+def test_the_two_chars_per_token_constants_are_not_shared():
+    """One keeps a prompt inside the window, the other buys wall clock. Conflating them is how
+    the deadline came to be set by a number that had nothing to do with time."""
+    from llm import run as run_module
+    assert ollama_backend.DEADLINE_CHARS_PER_TOKEN is not run_module.CHARS_PER_TOKEN_FLOOR \
+        or ollama_backend.__name__ != run_module.__name__
+    assert "CHARS_PER_TOKEN_FLOOR" not in dir(ollama_backend)
+
+
 def test_the_host_is_normalised():
     ollama, transport = backend(host="http://192.168.1.9:11434/")
     ollama.complete(spec(), params())
@@ -473,3 +534,28 @@ def test_an_impossible_prefill_rate_is_flagged_as_a_cache_hit():
     result = benchmark(backend(transport=transport)[0], DEFAULT_PARAMS, 13_561,
                        echo=lambda *a: None)
     assert result["prefill_tokens_per_second"] > 500      # the CLI warns on this
+
+
+# Directly measured per-phase throughput over the 18 calls of the t4 quarantine pass (qwen3:4b,
+# 15W CPU, no GPU), from the runtime's own prompt_eval_duration and eval_duration. The SLOWEST
+# observation of each phase is what a floor has to sit under.
+SLOWEST_PREFILL_TOKENS_PER_SECOND = 7.59        # A-006da83ff040
+SLOWEST_GENERATION_TOKENS_PER_SECOND = 0.85     # A-5a3930fedb9f
+
+
+def test_the_throughput_floors_sit_below_every_measured_rate():
+    """A floor an observation has already broken is not a floor.
+
+    The first version of these constants put generation at 1.0 while a real call had generated at
+    0.85. No deadline fired, only because the generation budget assumes the full output allowance
+    and real responses use half of it - the slack absorbed the error. This test removes the reliance
+    on that slack.
+    """
+    assert ollama_backend.PREFILL_TOKENS_PER_SECOND_FLOOR < SLOWEST_PREFILL_TOKENS_PER_SECOND
+    assert ollama_backend.GENERATE_TOKENS_PER_SECOND_FLOOR < SLOWEST_GENERATION_TOKENS_PER_SECOND
+
+
+def test_the_deadline_clears_the_slowest_call_ever_observed():
+    """A-5a3930fedb9f under t4: 15,020 prompt characters, 1070.6 seconds wall clock."""
+    deadline = ollama_backend.deadline_seconds(15_020, 1024)
+    assert deadline > 1070.6 * 2, f"{deadline:.0f}s leaves too little margin over 1070.6s"

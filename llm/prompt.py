@@ -60,7 +60,7 @@ from llm.models import (
     PromptSpec,
 )
 
-PROMPT_VERSION = "t3"
+PROMPT_VERSION = "t4"
 
 SEPARATOR = "\n\n"
 RULE = "----------------------------------------------------------------------"
@@ -90,10 +90,24 @@ OUTPUT_CONTRACT = """\
 Return one JSON object, with exactly these fields and no others:
 
   model_decision   one of "malicious", "benign", "abstain"
-  confidence       a number from 0.0 to 1.0, how sure you are of that decision
+  confidence       a number from 0.0 to 1.0. Not how fluent your reasoning felt, but how much of
+                   what would decide this you were actually shown. Lower it when the deciding
+                   facts are absent, when what you have points both ways at once, or when a claim
+                   rests on inference rather than on something an item states outright. Raise it
+                   only when the items you cite state the deciding facts directly. A value you
+                   would give to every alert whatever its evidence is not an answer to this
+                   question.
   claims           a list of between one and {max_claims} claim objects, described below
-  abstain_reason   include this field only when model_decision is "abstain", and then it must
-                   be one of "insufficient_evidence", "conflicting_evidence", "outside_scope"
+  abstain_reason   include this field only when model_decision is "abstain", and then it must be
+                   whichever of these three the situation actually is:
+                     "insufficient_evidence"  what would decide it is absent, and being shown
+                                              more facts of the same kind would settle it
+                     "conflicting_evidence"   what would decide it is present and points both
+                                              ways at once, so more of the same would not
+                                              settle it
+                     "outside_scope"          the activity is not something this alert can
+                                              settle either way, however much were added
+                   Apply the distinction. Do not pick whichever sounds safest.
   notes            optional free text, at most {max_notes} characters; not checked and not scored
 
 Each claim object has exactly these fields and no others:
@@ -207,6 +221,16 @@ def instruction_digest(configuration: Configuration) -> str:
 # One entry per declared version. Superseded versions are KEPT rather than replaced: a run
 # record naming t1 must stay resolvable to the exact text t1 was, even after t2 exists.
 PINNED_INSTRUCTION_DIGESTS: dict[str, dict[str, str]] = {
+    # t4: gives each abstain_reason a test instead of listing three values as a menu, and anchors
+    # confidence to how much of the deciding evidence was actually shown instead of to how sure the
+    # model feels. Both fields were CONSTANT across all 18 verdicts of the t3 quarantine pass -
+    # confidence 0.95 every time, insufficient_evidence every time - and a constant carries no
+    # information. ROLE is byte-identical to t3 on purpose: this change may alter what the model
+    # says about why it declined, and must not alter how often it declines.
+    "t4": {
+        "evidence": "a87b405d13fc68a86b51294a6a0ef446e4ac4a5be14c0475150cce450701d838",
+        "bare": "80a961a46d034d726932b8f1878b314807e98b487032d3cffd382755e2459d84",
+    },
     "t1": {
         "evidence": "f419e5e5ce4073d1f435a706a62dfd33f3ee2b77420163a846db837f687278ee",
         "bare": "0a9861b9af6abf243071b3ef39bbbb06e24204a830cb91c4666d5cb458bfcc25",

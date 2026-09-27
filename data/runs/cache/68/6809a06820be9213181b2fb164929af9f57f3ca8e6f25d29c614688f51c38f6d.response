@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious child processes of shell and scripting processes, including PowerShell, but the rule's known false positives include administrative scripts and Microsoft SCCM, which are legitimate activities.",
+      "cites": ["E2", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'high' but is in a 'test' publication status, indicating it may not be fully validated for production use.",
+      "cites": ["E3", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line uses PowerShell's -EncodedCommand parameter to run a base64-encoded script, which is a common technique for stealthy execution but does not inherently indicate malicious intent.",
+      "cites": ["E24"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'THESHIRE\\pgustavo', who is widespread in the baseline (5,032 events across 8 recordings), suggesting this is a legitimate user activity rather than malicious behavior.",
+      "cites": ["E29", "E34"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event was recorded under the identity NT AUTHORITY\\SYSTEM, which is the logging provider's own identity and not the account the activity ran as, indicating the event was logged by the system rather than the user.",
+      "cites": ["E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's known false positives for this alert include administrative scripts and Microsoft SCCM, which are legitimate activities that could trigger the rule without malicious intent.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule's false positives (administrative scripts and SCCM) are legitimate activities that could explain this event without malicious intent. The user is widespread in the baseline, but the rule's test status and false positive documentation make it impossible to definitively rule out benign activity."
+}

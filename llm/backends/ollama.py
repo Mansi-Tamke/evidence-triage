@@ -55,7 +55,35 @@ from llm.backends.base import Backend, BackendError, BackendTimeout, Completion
 from llm.models import Params, PromptSpec
 
 DEFAULT_HOST = "http://127.0.0.1:11434"
-DEFAULT_TIMEOUT_S = 600.0        # CPU inference on a laptop; measured for real at step 3.10
+# The HTTP deadline. A flat 600s censored by SIZE: at step 3.11c the three largest evidence
+# bundles in the corpus - and only those three - timed out, which would have quietly dropped the
+# hardest alerts out of every downstream number. A deadline must be derived from the work the
+# request actually asks for, never fixed.
+#
+# Measured DIRECTLY, per phase, over the 18 calls of the t4 quarantine pass - the first run whose
+# records keep prompt_eval_duration and eval_duration rather than one wall-clock total (rule D10):
+#     prefill     min  7.59  median 14.40  max 24.42  tokens/second
+#     generation  min  0.85  median  1.97  max  3.64  tokens/second
+#
+# The earlier floors here were 6.0 and 1.0, derived from a least-squares fit of total seconds on
+# token counts, which claimed 11.9 and 2.3. Direct measurement contradicts both: the fit overstated
+# prefill throughput by 1.6x, and - the part that matters - GENERATION FELL BELOW ITS OWN FLOOR on
+# A-5a3930fedb9f at 0.85 tokens/second. No deadline fired, because the generation budget assumes the
+# full 1024-token output allowance while actual responses run 344-525 tokens, so the slack absorbed
+# it. That is luck, not design: a floor an observation has already broken is not a floor.
+#
+# Both are now set below every observation with margin. Note also that prefill throughput DEGRADES
+# with prompt length - the two slowest prefills, 7.59 and 7.69, are the two longest prompts - so cost
+# is super-linear in prompt size and extrapolating past the corpus maximum would be unsafe.
+PREFILL_TOKENS_PER_SECOND_FLOOR = 5.0
+GENERATE_TOKENS_PER_SECOND_FLOOR = 0.6
+# Characters per token for the deadline only. Deliberately NOT the context-budget floor in
+# llm/run.py: that one keeps a prompt inside the window, this one buys wall clock. They are
+# different measurements and sharing a constant would conflate them. Measured density on the
+# evidence prompts is 2.36 chars/token; 2.0 over-states the token count, lengthening the deadline.
+DEADLINE_CHARS_PER_TOKEN = 2.0
+DEADLINE_FLOOR_S = 180.0
+DEFAULT_TIMEOUT_S = 600.0        # metadata calls (/api/tags) only; generation derives its own
 DEFAULT_KEEP_ALIVE = "30m"
 
 # (url, body or None, timeout) -> (status, response bytes). Injected so the tests never open a
@@ -83,11 +111,22 @@ def urllib_transport(url: str, body: bytes | None, timeout: float) -> tuple[int,
             f"`ollama serve` starts it, and `ollama list` shows the models it holds.") from exc
 
 
+def deadline_seconds(prompt_chars: int, max_output_tokens: int) -> float:
+    """How long this one request may run before it is called hung, derived from its own size.
+
+    Both phases are budgeted because they scale on different things: prefill on how much prompt
+    there is to read, generation on how many tokens the request permits the model to write.
+    """
+    prefill = (prompt_chars / DEADLINE_CHARS_PER_TOKEN) / PREFILL_TOKENS_PER_SECOND_FLOOR
+    generate = max_output_tokens / GENERATE_TOKENS_PER_SECOND_FLOOR
+    return max(DEADLINE_FLOOR_S, prefill + generate)
+
+
 class OllamaBackend(Backend):
     name: ClassVar[str] = "ollama"
 
     def __init__(self, model_id: str, model_digest: str | None = None, *,
-                 host: str = DEFAULT_HOST, timeout_s: float = DEFAULT_TIMEOUT_S,
+                 host: str = DEFAULT_HOST, timeout_s: float | None = None,
                  keep_alive: str = DEFAULT_KEEP_ALIVE,
                  transport: Transport | None = None) -> None:
         self._model_id = model_id
@@ -111,9 +150,15 @@ class OllamaBackend(Backend):
             self._model_digest = self._resolve_digest()
         return self._model_digest
 
-    def _get_json(self, path: str, body: dict | None = None) -> dict:
+    def _get_json(self, path: str, body: dict | None = None,
+                  timeout_s: float | None = None) -> dict:
         payload = json.dumps(body).encode("utf-8") if body is not None else None
-        status, raw = self._transport(f"{self.host}{path}", payload, self.timeout_s)
+        # An explicit timeout_s on the backend is a flat override for every call, including the
+        # metadata ones. Left unset, a generation call passes its own derived deadline and a
+        # metadata call falls back to the fixed default.
+        effective = self.timeout_s if self.timeout_s is not None else (
+            timeout_s if timeout_s is not None else DEFAULT_TIMEOUT_S)
+        status, raw = self._transport(f"{self.host}{path}", payload, effective)
         if status == 404:
             raise BackendError(
                 f"{path} returned 404 for model {self._model_id!r}. "
@@ -176,7 +221,8 @@ class OllamaBackend(Backend):
 
     def complete(self, prompt: PromptSpec, params: Params) -> Completion:
         started = time.monotonic()
-        payload = self._get_json("/api/generate", self.request_body(prompt, params))
+        deadline = deadline_seconds(len(prompt.text), params.max_output_tokens)
+        payload = self._get_json("/api/generate", self.request_body(prompt, params), deadline)
         elapsed_ms = int((time.monotonic() - started) * 1000)
 
         if "response" not in payload:

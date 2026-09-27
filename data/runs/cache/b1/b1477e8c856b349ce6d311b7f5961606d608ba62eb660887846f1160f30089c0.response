@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The alert describes a PowerShell event that could be a false positive for the rule 'Alternate PowerShell Hosts - PowerShell Module' due to the rule's known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher.",
+      "cites": ["E2", "E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity belongs to the ATT&CK 'Execution' tactic and technique T1059.001, but the event itself does not show command line or script text, so it cannot be confirmed as malicious.",
+      "cites": ["E8", "E9", "E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.theshire.local' is widespread in the baseline, with 47,426 events across 8 of 15 recordings, indicating normal activity patterns.",
+      "cites": ["E11", "E12", "E13", "E14"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is in 'test' publication status and has known false positives, so the alert may not be malicious.",
+      "cites": ["E7", "E4", "E5", "E6"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert lacks specific command line or script text to confirm malicious intent, and the rule has known false positives. The host is widespread but the event type does not show invocation details. The rule's test status and false positives suggest it's not malicious, but the evidence doesn't definitively rule out benign activity."
+}

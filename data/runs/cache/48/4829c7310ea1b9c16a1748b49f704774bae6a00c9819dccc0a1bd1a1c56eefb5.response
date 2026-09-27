@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects shell open key manipulation for persistence and UAC bypass, but the event shows a registry value set by SYSTEM with no command text or parent process.",
+      "cites": ["E2", "E10", "E12", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author does not specify false-positive conditions, and the activity is widespread in the baseline (47,426 events for SYSTEM, 2,725 for powershell.exe), indicating common benign usage.",
+      "cites": ["E13", "E16", "E17", "E18"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is published as a test version and tagged with ATT&CK techniques for persistence and privilege escalation, but the event lacks indicators of malicious intent such as command execution or network activity.",
+      "cites": ["E3", "E6", "E7", "E8", "E9"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of command text, parent process, and signature information means the event cannot be confirmed as malicious without additional context.",
+      "cites": ["E19", "E20", "E21"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule's high severity and ATT&CK tags suggest potential malicious activity, but the event shows a common benign operation by SYSTEM with no command text or parent process. The widespread nature of the activity in the baseline and lack of malicious indicators (e.g., network activity, command execution) make it difficult to confirm malicious intent without more evidence."
+}

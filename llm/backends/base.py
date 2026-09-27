@@ -65,6 +65,10 @@ class Completion:
     prefill_ms: int = 0
     generate_ms: int = 0
     thinking_chars: int = 0
+    # True when these bytes came from the response cache and no model ran. The distinction is not
+    # visible in the timings - a cache hit reports zeros, and so would a runtime that declined to
+    # report - so it is stated rather than inferred.
+    from_cache: bool = False
 
     @property
     def token_count_known(self) -> bool:

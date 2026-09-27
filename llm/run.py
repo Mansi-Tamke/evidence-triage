@@ -51,6 +51,7 @@ from llm.models import (
     FailureKind,
     Params,
     PromptSpec,
+    RETRYABLE_FAILURES,
     RunRecord,
 )
 
@@ -68,12 +69,35 @@ DEFAULT_SEED = 20260923
 DEFAULT_PARAMS = Params(temperature=0.0, top_p=1.0, seed=DEFAULT_SEED, num_ctx=8192,
                         max_output_tokens=1024, format_constrained=True)
 
-# Characters per token, assumed LOW on purpose. Measured on this corpus, the evidence prompts run
-# at roughly 3.6 characters per token; using 2.5 means the estimate always over-states the token
-# count, so a prompt this check passes is certainly within budget and one it refuses might have
-# fitted. Over-stating wastes nothing on this data - the largest evidence prompt is 13,561
-# characters, or 5,425 estimated tokens against a 7,424 budget - and under-stating would let an
-# over-long prompt through, which is the failure rule D5 exists to prevent.
+# Characters per token for rule D5's pre-call estimate, applied to the WHOLE assembled prompt -
+# instructions, fencing and view together - not to the evidence view alone.
+#
+# This constant is bounded on BOTH sides, and that is the whole subtlety of it:
+#
+#   too HIGH and it stops being a floor: the estimate drops below the true token count and an
+#           over-long prompt is admitted, which is the failure D5 exists to prevent.
+#   too LOW  and it refuses prompts that would have fitted: the estimate rises above the budget for
+#           a prompt the runtime would have accepted, and the refusal lands on the LARGEST bundles
+#           because they are the ones near the limit. That is a size-correlated exclusion wearing a
+#           legitimate failure kind - precisely what rule D8 forbids, arriving through the estimator
+#           instead of through a deadline.
+#
+# Measured directly over the 18 records of the t3 quarantine pass, as reported prompt tokens divided
+# into reconstructed whole-prompt characters - no regression, no decomposition into view plus
+# instructions, because an earlier attempt at that decomposition produced an intercept extrapolated
+# far outside the data and a conclusion that was simply wrong (see revision 1.10):
+#
+#   whole-prompt density: min 2.842, median 4.263, max 4.818 characters per token
+#
+# and under prompt t4 the longest evidence prompt in the corpus is 15,020 characters against a
+# 7,168-token budget. So:
+#
+#   floor >= 15020/7168 = 2.095  or a valid prompt is refused
+#   floor <= 2.842               or it is not a floor
+#
+# 2.5 sits inside that window with margin at both ends, which is where it started. It is NOT a
+# guess: tests/test_llm_prompt.py asserts the second bound against every real prompt in the corpus,
+# so narrowing the window from either side fails there rather than in a batch run.
 CHARS_PER_TOKEN_FLOOR = 2.5
 
 # A records file touched more recently than this means another triage process is probably live.
@@ -246,7 +270,7 @@ def write_records(path: Path, records: dict[Key, RunRecord]) -> int:
 
 def execute_one(alert_id: str, configuration: Configuration, run_index: int, *,
                 inputs: Inputs, backend: Backend, params: Params,
-                prompt_version: str = prompt.PROMPT_VERSION) -> RunRecord:
+                prompt_version: str = prompt.PROMPT_VERSION, attempt: int = 0) -> RunRecord:
     """Everything that happens to one alert under one configuration. Never raises for a model
     failure - that is what the taxonomy is for - but does raise CacheMiss, which is not one."""
     view_name = CONFIGURATION_VIEW[configuration]
@@ -264,7 +288,7 @@ def execute_one(alert_id: str, configuration: Configuration, run_index: int, *,
         bundle_hash=bundle["bundle_hash"],
         prompt_version=spec.version, prompt_sha256=spec.sha256,
         model_id=backend.model_id, model_digest=backend.model_digest,
-        params=params, params_sha256=params.sha256, cache_key=key,
+        params=params, params_sha256=params.sha256, cache_key=key, attempt=attempt,
     )
 
     # Rule D5, first half: refuse before the call.
@@ -281,22 +305,33 @@ def execute_one(alert_id: str, configuration: Configuration, run_index: int, *,
                                                 f"{params.output_reserve} reserved). Not sent."),
                          prompt_tokens=estimated, response_tokens=0, elapsed_ms=0)
 
+    # Timed here, not only inside the backend: a call that RAISES never reaches the backend's own
+    # measurement, and recording zero for it understated the total cost of step 3.11c by the three
+    # full deadlines actually spent waiting. A cost figure that omits its failures is not a cost.
+    call_started = time.monotonic()
     try:
         completion: Completion = backend.complete(spec, params)
     except CacheMiss:
         raise
     except BaseException as exc:
+        waited_ms = int((time.monotonic() - call_started) * 1000)
         for exception_type, kind in FAILURE_FOR_EXCEPTION:
             if isinstance(exc, exception_type):
                 return RunRecord(**common, called=True, response_sha256=None, parse_ok=False,
                                  failure=Failure(kind=kind, detail=str(exc)),
-                                 prompt_tokens=0, response_tokens=0, elapsed_ms=0)
+                                 prompt_tokens=0, response_tokens=0, elapsed_ms=waited_ms,
+                                 done_reason="raised")
         raise
 
     response_sha256 = canon.sha256_hex(completion.response)
     measured = dict(prompt_tokens=completion.prompt_tokens,
                     response_tokens=completion.response_tokens,
-                    elapsed_ms=completion.elapsed_ms)
+                    elapsed_ms=completion.elapsed_ms,
+                    prefill_ms=completion.prefill_ms,
+                    generate_ms=completion.generate_ms,
+                    done_reason=completion.done_reason,
+                    thinking_chars=completion.thinking_chars,
+                    from_cache=completion.from_cache)
 
     # Rule D5, second half, and the one that matters. A runtime asked for a prompt longer than
     # its context window does not refuse: it drops the FRONT of the prompt and answers anyway.
@@ -354,6 +389,7 @@ def execute(alert_ids: tuple[str, ...], configurations: tuple[Configuration, ...
             inputs: Inputs, backend: Backend, params: Params, runs: int,
             records: dict[Key, RunRecord], records_path: Path,
             prompt_version: str = prompt.PROMPT_VERSION,
+            attempts: dict[Key, int] | None = None,
             echo=print) -> Progress:
     progress = Progress()
     total = len(alert_ids) * len(configurations) * runs
@@ -368,7 +404,8 @@ def execute(alert_ids: tuple[str, ...], configurations: tuple[Configuration, ...
                     continue
                 record = execute_one(alert_id, configuration, run_index, inputs=inputs,
                                      backend=backend, params=params,
-                                     prompt_version=prompt_version)
+                                     prompt_version=prompt_version,
+                                     attempt=(attempts or {}).get(key, 0))
                 records[key] = record
                 write_records(records_path, records)
                 progress.note(record)
@@ -493,7 +530,7 @@ def dry_run(alert_ids: tuple[str, ...], configurations: tuple[Configuration, ...
 
 def run(backend_name: str = "replay", model: str = "", model_digest: str = "",
         alerts: str = "quarantine", configs: str = "all", runs: int = 1,
-        dry: bool = False, host: str | None = None) -> int:
+        dry: bool = False, host: str | None = None, retry_failed: bool = False) -> int:
     try:
         inputs = load_inputs()
         alert_ids = select_alerts(alerts, inputs)
@@ -533,6 +570,19 @@ def run(backend_name: str = "replay", model: str = "", model_digest: str = "",
         print(f"FAIL  {exc}")
         return EXIT_CONFIG
 
+    # A record already present is skipped, which is what makes a long run resumable. That would
+    # also make an infrastructure failure permanent, so --retry-failed drops the records a re-run is
+    # permitted to attempt again. Only those: RETRYABLE_FAILURES is deliberately narrow, because
+    # retrying a model's own output until it parses would select for lucky answers.
+    retried: list[Key] = []
+    attempts: dict[Key, int] = {}
+    if retry_failed:
+        for key, record in list(records.items()):
+            if record.failure is not None and record.failure.kind in RETRYABLE_FAILURES:
+                del records[key]
+                retried.append(key)
+                attempts[key] = record.attempt + 1
+
     # Two triage processes against one local runtime do not run twice as fast; they queue, and
     # the second produces nothing for however long the first takes per call. Worse, a process
     # started before an edit to the prompt or schema keeps the OLD ones in memory - Python imports
@@ -564,11 +614,16 @@ def run(backend_name: str = "replay", model: str = "", model_digest: str = "",
     print(f"  selection      {len(alert_ids)} alert(s) x {len(configurations)} "
           f"configuration(s) x {runs} run(s)")
     print(f"  already done   {len(records)} record(s) in {paths.relative(where.records)}")
+    if retry_failed:
+        kinds = ", ".join(sorted(k.value for k in RETRYABLE_FAILURES))
+        print(f"  retrying       {len(retried)} record(s) that failed as: {kinds}")
+        for alert_id, configuration, run_index in sorted(retried):
+            print(f"                 {alert_id} {configuration} run{run_index}")
 
     try:
         progress = execute(alert_ids, configurations, inputs=inputs, backend=backend,
                            params=params, runs=runs, records=records,
-                           records_path=where.records)
+                           records_path=where.records, attempts=attempts)
     except CacheMiss as exc:
         print(f"ABORT {exc}")
         print("      A replay backend does not call a model. Nothing further was attempted, and "

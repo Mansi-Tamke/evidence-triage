@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell command line parameters used in Empire, but it has known false positives for other tools that incidentally use the same parameters.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status, which may indicate it is not yet fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity involves a PowerShell process with encoded command line parameters, which is a common technique for malicious payloads but can also be used benignly.",
+      "cites": ["E17", "E18", "E19", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran with high integrity level and in a terminal session that is not the default interactive session (session 0), which is typical for legitimate system processes but could also be malicious.",
+      "cites": ["E11", "E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline, but this does not necessarily indicate benign activity as the account could be used for malicious purposes.",
+      "cites": ["E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell executable is widespread in the baseline, but this does not necessarily indicate benign activity as the executable could be used for malicious purposes.",
+      "cites": ["E31"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the evidence does not conclusively indicate malicious or benign activity. The presence of encoded commands and specific parameters is common in both malicious and legitimate contexts."
+}

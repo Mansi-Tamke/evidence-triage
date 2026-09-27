@@ -148,6 +148,22 @@ class FailureKind(StrEnum):
 # hash - an empty answer is an answer, it is cacheable, and a re-run has to reproduce it.
 MAY_SKIP_THE_CALL: frozenset[FailureKind] = frozenset({FailureKind.CONTEXT_OVERFLOW})
 
+# Failures a re-run is allowed to attempt again, and the reasoning is a methodological one rather
+# than an operational one. TIMEOUT and BACKEND_ERROR mean the model produced NOTHING: there is no
+# output, so there is nothing a retry could be selecting for, and leaving them in place instead
+# lets an infrastructure fault silently remove alerts from the corpus (see rule D8).
+#
+# Every other kind is the model's own output. Retrying those would mean calling a model again
+# because its first answer was not liked, which is the one thing this framework exists to prevent -
+# it would turn the corpus into a record of the attempts that happened to succeed. A `not_json` or a
+# `claim_without_citation` therefore stands, permanently, and is a result rather than a mishap.
+# CONTEXT_OVERFLOW is deterministic: the identical prompt is refused identically, so a retry would
+# change nothing and it is excluded for that reason too.
+RETRYABLE_FAILURES: frozenset[FailureKind] = frozenset({
+    FailureKind.TIMEOUT,
+    FailureKind.BACKEND_ERROR,
+})
+
 # The backend was reached but returned nothing to hash.
 NO_RESPONSE_FAILURES: frozenset[FailureKind] = frozenset({
     FailureKind.BACKEND_ERROR,
@@ -362,7 +378,16 @@ class Failure(_Strict):
 
 # Fields that legitimately differ between two identical runs. Excluded from a record's
 # identity (rule D6) so that "the same run twice" is a hash comparison and not a judgement.
-TIMING_FIELDS: frozenset[str] = frozenset({"prompt_tokens", "response_tokens", "elapsed_ms"})
+TIMING_FIELDS: frozenset[str] = frozenset({
+    "prompt_tokens", "response_tokens", "elapsed_ms", "prefill_ms", "generate_ms",
+    "thinking_chars",
+})
+
+# Fields that describe how a record came to exist rather than what it says. Excluded from identity
+# for the same reason as timings: a record produced on a second attempt after an infrastructure
+# failure must still hash equal to one produced first time, or rule D6's determinism check would
+# report a disagreement that is really a difference in luck.
+PROVENANCE_FIELDS: frozenset[str] = frozenset({"attempt", "done_reason", "from_cache"})
 
 
 class RunRecord(_Strict):
@@ -395,6 +420,33 @@ class RunRecord(_Strict):
     prompt_tokens: int = Field(ge=0)
     response_tokens: int = Field(ge=0)
     elapsed_ms: int = Field(ge=0)
+
+    # Measured by the runtime and kept, rather than measured and discarded. Step 3.11c had to fit a
+    # two-parameter regression over 15 calls to answer a question `prompt_eval_duration` already
+    # answers per call, and still could not settle whether three retried calls had reused a warm
+    # prefix cache - because the only figure on disk was one wall-clock total. Prefill is
+    # compute-bound and generation is memory-bandwidth-bound; a single number hides which one moved.
+    # All default to 0, so records written before this field existed still load.
+    prefill_ms: int = Field(default=0, ge=0)
+    generate_ms: int = Field(default=0, ge=0)
+    # Why the runtime stopped. A response truncated at the token ceiling and one the model chose to
+    # end are different events that otherwise look identical in the record.
+    done_reason: str = Field(default="", max_length=64)
+    # Reasoning tokens are paid for and reach neither the verdict nor the cost figures (rule F5).
+    thinking_chars: int = Field(default=0, ge=0)
+    # Whether a model actually ran for this record, or the bytes came from the cache. The ablation
+    # is four configurations over two distinct prompts, so three of the four share one cache entry
+    # per alert (rule D3) and roughly half of a full-corpus run's records are served without a call.
+    # Those records are real results and are scored like any other; they are simply not evidence
+    # about cost, and nothing else in the record distinguishes them - `called` is true for both,
+    # because it means there are response bytes (X3), and a cache hit reports zero timings exactly
+    # as a runtime that declined to report them would.
+    from_cache: bool = False
+    # 0 for a first attempt, 1 for the first retry after an infrastructure failure, and so on
+    # (rule D9). A retry can reuse the runtime's warm prefix cache and so run several times faster
+    # than a cold call, which makes its timing unrepresentative: cost statistics are therefore
+    # reported over first attempts only. Without this field that contamination is invisible.
+    attempt: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def _outcome_is_exactly_one_thing(self) -> RunRecord:
@@ -468,7 +520,7 @@ class RunRecord(_Strict):
     def identity(self) -> dict:
         """Everything that must be identical between two identical runs (rule D6)."""
         payload = self.model_dump(mode="json")
-        for field in TIMING_FIELDS:
+        for field in TIMING_FIELDS | PROVENANCE_FIELDS:
             payload.pop(field, None)
         return payload
 

@@ -1,0 +1,160 @@
+{
+  "citations": {
+    "distinct_ids_per_verdict": {
+      "max": 17,
+      "median": 9.0,
+      "min": 6,
+      "n": 18,
+      "total": 166
+    },
+    "ids_not_in_the_bundle": {
+      "count": 0,
+      "examples": []
+    },
+    "measured_over": [
+      "evidence",
+      "full",
+      "verified"
+    ],
+    "per_claim": {
+      "max": 5,
+      "median": 2,
+      "min": 1,
+      "n": 107,
+      "total": 202
+    },
+    "share_of_bundle_cited": {
+      "max": 0.654,
+      "median": 0.387,
+      "min": 0.176,
+      "n": 18,
+      "total": 6.924
+    },
+    "verdicts_measured": 18
+  },
+  "claims": {
+    "cited_in_bare": {
+      "count": 0,
+      "note": "an id named when none was shown - the parser rejects these too"
+    },
+    "notes_filled": 18,
+    "per_verdict": {
+      "max": 6,
+      "median": 6.0,
+      "min": 5,
+      "n": 18,
+      "total": 107
+    },
+    "supports": {
+      "benign": 11,
+      "context": 85,
+      "malicious": 11
+    },
+    "uncited_in_bare": {
+      "count": 0,
+      "note": "expected: the bare view contains no ids to cite (section 7.3)"
+    },
+    "uncited_where_required": {
+      "count": 0,
+      "examples": [],
+      "note": "a defect. The parser rejects these, so a non-zero count means the parser and this report disagree"
+    }
+  },
+  "cost": {
+    "basis": "first attempts only; retried calls may reuse a warm prefix cache",
+    "done_reasons": {},
+    "first_attempt_calls": 15,
+    "generate_seconds": {
+      "n": 0
+    },
+    "prefill_seconds": {
+      "n": 0
+    },
+    "prompt_tokens": {
+      "max": 3738,
+      "median": 1946,
+      "min": 1426,
+      "n": 15,
+      "total": 32258
+    },
+    "response_tokens": {
+      "max": 507,
+      "median": 457,
+      "min": 421,
+      "n": 15,
+      "total": 6935
+    },
+    "retried_calls_excluded": 3,
+    "seconds": {
+      "max": 622.0,
+      "median": 437.3,
+      "min": 154.9,
+      "n": 15,
+      "total": 5613.8
+    },
+    "thinking_chars": {
+      "n": 0
+    }
+  },
+  "counts": {
+    "alerts": 18,
+    "by_configuration": {
+      "evidence": {
+        "parsed": 18,
+        "records": 18
+      }
+    },
+    "failed": 0,
+    "parse_rate": 1.0,
+    "parsed": 18,
+    "records": 18
+  },
+  "decisions": {
+    "abstain_reason": {
+      "insufficient_evidence": 18
+    },
+    "confidence": {
+      "max": 0.95,
+      "median": 0.95,
+      "min": 0.95,
+      "n": 18,
+      "total": 17.099999999999998
+    },
+    "model_decision": {
+      "abstain": 18
+    }
+  },
+  "determinism": {
+    "disagreeing_pairs": 0,
+    "examples": [],
+    "note": "at temperature zero a repeated (alert, configuration) must return identical bytes; disagreement measures the runtime, not the model",
+    "repeated_pairs": 0
+  },
+  "failures": {
+    "by_kind": {
+      "backend_error": 0,
+      "claim_without_citation": 0,
+      "context_overflow": 0,
+      "empty_response": 0,
+      "not_json": 0,
+      "schema_invalid": 0,
+      "timeout": 0,
+      "unknown_evidence_id": 0
+    },
+    "total": 0
+  },
+  "note": "computed from run records and Module 2 outputs only; no label file is read",
+  "report_version": "1",
+  "thin_bundles": {
+    "criterion": "alerts python -m enrich health reports as thin, identified from evidence coverage before any model existed",
+    "decisions": {
+      "abstain": 2
+    },
+    "failed_to_parse": [],
+    "in_this_run": [
+      "A-176fab276208",
+      "A-75789d6fdef3"
+    ],
+    "note": "the evidence datasheet states Module 3 should abstain on these. Whether an abstention is CORRECT is Module 5's question and is not asked here"
+  }
+}

@@ -49,7 +49,7 @@ class CachingBackend(Backend):
         if entry is not None:
             self.hits += 1
             return Completion(response=entry.response, model_id=self.inner.model_id,
-                              model_digest=self.inner.model_digest)
+                              model_digest=self.inner.model_digest, from_cache=True)
         self.misses += 1
         completion = self.inner.complete(prompt, params)
         # Store under the inner backend's own reported identity, not the one it was configured

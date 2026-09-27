@@ -59,6 +59,15 @@
     }
   },
   "cost": {
+    "basis": "first attempts only; retried calls may reuse a warm prefix cache",
+    "done_reasons": {},
+    "first_attempt_calls": 11,
+    "generate_seconds": {
+      "n": 0
+    },
+    "prefill_seconds": {
+      "n": 0
+    },
     "prompt_tokens": {
       "max": 3675,
       "median": 1879,
@@ -73,12 +82,16 @@
       "n": 11,
       "total": 5115
     },
+    "retried_calls_excluded": 0,
     "seconds": {
       "max": 1226.9,
       "median": 288.2,
       "min": 53.6,
       "n": 11,
       "total": 4142.900000000001
+    },
+    "thinking_chars": {
+      "n": 0
     }
   },
   "counts": {

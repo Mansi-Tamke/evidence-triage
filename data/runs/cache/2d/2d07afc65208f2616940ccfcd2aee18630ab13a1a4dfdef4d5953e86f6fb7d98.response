@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI (Application Layer Security) to disable logging, but the evidence does not confirm whether this activity is malicious or benign.",
+      "cites": ["E2", "E3", "E4", "E5", "E6", "E7", "E8"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell script block contains HTTP client code and base64-encoded data, but the evidence does not confirm whether this activity is malicious or benign.",
+      "cites": ["E9", "E10", "E11", "E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host is observed in the baseline with 2,124 events across 1 recording, but the evidence does not confirm whether this activity is malicious or benign.",
+      "cites": ["E14", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline with 4,914 events across 8 recordings, but the evidence does not confirm whether this activity is malicious or benign.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test' and it has no known false positives, but the evidence does not confirm whether this activity is malicious or benign.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "No address, port, or URL appears in the event, so the activity cannot be confirmed to be malicious or benign.",
+      "cites": ["E19"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule detects obfuscated PowerShell scripts that bypass AMSI, but the activity's context (e.g., whether it's a legitimate admin task or malicious) is not confirmed by the evidence. The rule is in test status and has no known false positives, but the absence of URLs or addresses makes it impossible to determine malicious intent."
+}
