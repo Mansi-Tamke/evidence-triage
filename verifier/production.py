@@ -39,8 +39,9 @@ from llm.models import Configuration, RunRecord
 
 from verifier import paths, policy, tables
 
-# Rule T5. None until the freeze is declared in a specification revision; then that version.
-FROZEN_SPEC_VERSION: str | None = None
+# Rule T5. Declared frozen by specification revision 1.6, before any record outside the
+# quarantine was read. Changing this, or the tables, invalidates every production decision.
+FROZEN_SPEC_VERSION: str | None = "1.6"
 
 CONFIGURATIONS: tuple[str, ...] = tuple(c.value for c in Configuration)
 

@@ -153,3 +153,10 @@ def test_a_forbidden_open_during_the_pass_writes_nothing(monkeypatch, tmp_path, 
     with pytest.raises(production.ProductionError, match="G4"):
         production.run(mini_run)
     assert not (tmp_path / "decisions").exists()
+
+
+def test_the_freeze_is_declared_at_the_current_spec_version():
+    """Revision 1.6. A later spec revision fails this test, so moving past the freeze has to be
+    done on purpose - and rule T5 then invalidates every production decision."""
+    assert production.FROZEN_SPEC_VERSION == tables.TABLES_VERSION == "1.6"
+    assert tables.PINNED_TABLES_SHA256["1.6"] == tables.PINNED_TABLES_SHA256["1.5"]
