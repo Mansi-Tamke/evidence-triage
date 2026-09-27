@@ -28,6 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     p_dev.add_argument("--force", action="store_true",
                        help="overwrite judging sheets even if they already contain judgements")
 
+    sub.add_parser("run", help="the production pass over the whole corpus; refuses until the "
+                               "tables are frozen (rule T5) and the batch is complete")
     sub.add_parser("validate", help="the gate: re-derive every decision record and audit that "
                                     "no forbidden input was opened (spec section 10)")
 
@@ -40,6 +42,9 @@ def main(argv: list[str] | None = None) -> int:
         from verifier import dev
         return dev.run(args.action, author=args.author, force=args.force)
 
+    if args.command == "run":
+        from verifier import production
+        return production.main()
     if args.command == "validate":
         from verifier import validate
         return validate.run()
