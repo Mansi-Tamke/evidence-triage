@@ -30,7 +30,7 @@ from typing import Any
 from enrich.canon import digest
 from enrich.models import EvidenceKind
 
-TABLES_VERSION = "1.0"          # the verifier spec version these tables belong to
+TABLES_VERSION = "1.1"          # the verifier spec version these tables belong to
 
 # --------------------------------------------------------------------------- #
 # Table A-ext - file extensions recognised by anchor class A9
@@ -68,9 +68,9 @@ ANCHOR_CLASSES: tuple[tuple[str, str, str], ...] = (
     ("A3", "path", r"(?<![\w\\])(?:[A-Za-z]:\\|\\\\)[^\s\"'`,;]*"),
     ("A4", "account", r"(?<![\w\\.$-])[\w.$-]+\\[\w.$-]+"),
     ("A5", "sid", r"(?<![\w-])S-1-\d+(?:-\d+)+(?![\w-])"),
-    ("A6", "ipv4", r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])"),
+    ("A6", "ipv4", r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?!\d|\.\d)"),
     ("A7", "hex", r"(?<!\w)0x[0-9A-Fa-f]+(?!\w)"),
-    ("A8", "attack_id", r"(?<!\w)(?:TA\d{4}|T\d{4}(?:\.\d{3})?)(?![\w.])"),
+    ("A8", "attack_id", r"(?<!\w)(?:TA\d{4}|T\d{4}(?:\.\d{3})?)(?!\w|\.\d)"),
     ("A9", "filename", r"(?<![\w.-])[\w.-]+\.(?:" + _EXT + r")(?![\w-])"),
     ("A10", "switch", r"(?<![\w-])--?[A-Za-z][A-Za-z0-9]*"),
     ("A11", "evidence_id", r"(?<!\w)E\d+(?!\w)"),
@@ -178,4 +178,5 @@ def tables_sha256() -> str:
 # without adding a version here fails tests/test_verifier_tables.py.
 PINNED_TABLES_SHA256: dict[str, str] = {
     "1.0": "f1f570256c2b1764e3285da53bc26f68ea0c429e8151027949c328cef9bddfbb",
+    "1.1": "a57882e571b43bd57c91ea2be9fc691ae065e177f089cb36304abc93b075948d",   # A6 and A8 accept a sentence-final full stop
 }

@@ -164,3 +164,23 @@ def test_judgement_pattern(text, expected):
 def test_every_judgement_form_is_matched_by_the_pattern():
     for form in tables.TERM_FAMILY:
         assert tables.JUDGEMENT_PATTERN.fullmatch(form), form
+
+
+@pytest.mark.parametrize("name, text, expected", [
+    ("url", "to https://ex.org/p.", "https://ex.org/p."),
+    ("path", "ran C:\\x\\y.exe.", "C:\\x\\y.exe."),
+    ("account", "as CORP\\bob.", "CORP\\bob."),
+    ("sid", "sid S-1-5-18.", "S-1-5-18"),
+    ("ipv4", "to 10.1.2.3.", "10.1.2.3"),
+    ("hex", "hex 0x1F.", "0x1F"),
+    ("attack_id", "tagged T1003.", "T1003"),
+    ("attack_id", "tagged T1003.001.", "T1003.001"),
+    ("filename", "ran run.bat.", "run.bat"),
+    ("switch", "used -Flag.", "-Flag"),
+    ("evidence_id", "see E7.", "E7"),
+    ("number", "saw 12.", "12"),
+])
+def test_a_value_that_ends_a_sentence_is_still_found(name, text, expected):
+    """Revision 1.1: A6 and A8 missed a value followed by a sentence's full stop. Checked for
+    every class. Trailing punctuation that the pattern keeps is removed later by N5."""
+    assert found(name, text) == [expected]
