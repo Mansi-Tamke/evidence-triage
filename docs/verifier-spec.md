@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Module:** 4 — grounding verifier and abstention policy
-**Version:** 1.1 (see Section 13)
+**Version:** 1.2 (see Section 13)
 **Written:** 2026-09-27, before any verifier code existed and before the verifier had been run on
 any verdict
 **Authors:** Mansi Tamke, Pratiksha Paithankar
@@ -409,16 +409,22 @@ concretely: the full-corpus batch appends to the same `records.jsonl`, and at th
 already holds 6 records for alerts outside the quarantine. They were counted and not opened.
 
 **T2 — A human reference judgement, made before the verifier is run.** Before the verifier is run on
-any verdict, both authors independently judge each of the 99 claims in the 18 quarantine `evidence`
-verdicts as `supported` or `unsupported`, against one written question: *is everything this statement
-asserts either stated in the cited items or a direction the cited items can bear?* Each author works
-alone, without the other's answers and without verifier output, and writes
-`data/verifier/reference-<author>.jsonl`. Agreement is reported as raw agreement and Cohen's kappa.
-Disagreements are then settled by discussion into `data/verifier/reference.jsonl`, and every settled
-disagreement keeps both original answers. These are judgements about claims, not labels of alerts;
-no label file is involved.
+any verdict, **one annotator (Mansi Tamke)** judges each of the 99 claims in the 18 quarantine
+`evidence` verdicts as `supported` or `unsupported`, against one written question: *is everything
+this statement asserts either stated in the cited items or a direction the cited items can bear?*
+The annotator works without verifier output and writes `data/verifier/reference-mansi.jsonl`, which
+is the reference. These are judgements about claims, not labels of alerts; no label file is involved.
 
-**T3 — The verifier is measured against the reference.** On the 99 claims: how many the verifier
+*A second annotator is optional and, if added, is reported as secondary.* A sheet was issued to
+Pratiksha Paithankar at step 4.4 and is not required. If it is completed later, it is imported only
+by its author's own judging — never filled in by anyone else — and its import date is recorded
+against the date the verifier was first run on the quarantine. A second judgement made after that
+date is reported with that fact stated, as a check on the reference rather than a replacement for
+it, together with raw agreement and Cohen's kappa. The reference itself is never revised to agree
+with it.
+
+**T3 — The verifier is measured against the reference.** On the 99 claims, against
+`reference-mansi.jsonl`: how many the verifier
 rejects that the reference calls supported, and how many it accepts that the reference calls
 unsupported, reported per check. This is the verifier's validity figure. It rests on 99 claims from
 18 structural extremes and is reported as directional evidence about the verifier, never as a rate
@@ -483,6 +489,11 @@ That is what T2 and T3 measure, on the quarantine, by hand.
    threshold, and that trade is what Module 5 measures.
 7. **The validity figure is small and biased.** 99 claims from 18 alerts selected as structural
    extremes. It says whether the verifier behaves sensibly, not how it performs on the corpus.
+8. **The reference is one person's judgement.** Under revision 1.2 the T2 reference was made by
+   a single annotator who is also an author of the verifier's rules, so it is not independent of
+   them in the way a second, uninvolved annotator would be, and no inter-annotator agreement
+   supports it. The annotator was asked to judge as an analyst rather than by applying V1–V4, which
+   reduces the dependence without removing it.
 
 ## 12. Changes to this specification
 
@@ -496,5 +507,6 @@ withdrawn.
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-09-27 | **Rule T2 reduced from two annotators to one.** The authors decided that the second, independent judgement would not be made at this time; rather than leave T2 unmet or have one person fill both sheets — which would report one opinion twice as inter-annotator agreement — the rule now names a single annotator, and T3 measures the verifier against that one reference. What is lost is stated in new limitation 8: no agreement figure, and a reference made by an author of the rules it tests. Pratiksha Paithankar's sheet, issued blank at step 4.4, is kept unchanged in the repository as a record of what was issued, and T2 now says how it is reported if it is completed later. Made before any judgement had been imported and before the verifier had been run on any verdict. No table changed; the tables digest for 1.2 equals 1.1's. Model output had been seen at the time of this change, exactly as recorded for 1.0 and no more. |
 | 1.1 | 2026-09-27 | **Table A patterns A6 (`ipv4`) and A8 (`attack_id`) corrected: both failed to find a value that ends a sentence.** Their closing look-ahead refused any following full stop, meant to stop `1.2.3.4.5` or `T1003.0015` from yielding a partial match, and so also refused `...to 10.9.9.9.` and `...tagged T1003.` — a claim ending in an address or a technique id would have carried no anchor for it and passed V2 vacuously on that value. Both now refuse a following digit or a full stop followed by a digit, and nothing else. The other ten classes were checked against the same sentence-final form and were already correct; a test now asserts it for all twelve. Found by a synthetic test written at step 4.5, before the verifier had been run on any verdict; no claim of any model was used to find or fix it. The wording of Table A is unchanged, because the prose already said "as a whole word" and the pattern did not implement it. Tables digest moves from `f1f57025…` (1.0) to `a57882e5…` (1.1), both pinned in `verifier/tables.py`. Model output had been seen at the time of this change, exactly as recorded for 1.0 and no more. |
 | 1.0 | 2026-09-27 | Initial specification, written before any verifier code existed and before the verifier had been run on any verdict. Defines support as four necessary conditions (V1 integrity, V2 anchor grounding, V3 no new judgement, V4 direction licensed by evidence kind), a monotone per-configuration policy (P1–P8) that never reads `confidence`, `abstain_reason` or `notes`, an abstention reason derived from the claims' own structure (Q1–Q3), a human reference judgement made before the verifier is measured (T2), and one pre-declared sensitivity analysis (T6). **Model output HAD been seen at the time of this change**, and exactly what is stated here. Seen: the aggregate measurements of the 18-alert `t4` quarantine pass recorded in triage spec revisions 1.12 and 1.13 and the Module 4 brief, including two overreach examples quoted in the brief; and the full `evidence` verdict for one quarantined alert, `A-006da83ff040`, with its bundle, read while working out the definition. That verdict contains the words `legitimate`, `typical` and `commonly` and one claim resting on K1 alone and one on K11 alone; Tables J and K were written from the evidence specification's own limits rather than from that verdict, but they were written by people who had read it, and this is recorded rather than claimed otherwise. Directly counted from the quarantine `evidence` records: 18 verdicts, 99 claims, 79 `context`, 13 `benign`, 7 `malicious`. Not seen: any verdict of any alert outside the quarantine. The `t4` records file held 6 such records when this was written; they were counted by alert id against `quarantine.json` and not opened. |
