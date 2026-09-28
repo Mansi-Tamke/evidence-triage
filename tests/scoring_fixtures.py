@@ -117,3 +117,16 @@ class World:
                     [{"alert_id": self.id[n], "decision": d, "confidence": confidence,
                       "config": config or name} for n, d in decisions.items()])
         return run_dir
+
+    def write_run(self, finals: dict[str, str | None] | None = None) -> Path:
+        """Decisions AND the six prediction files exactly as verifier/production.py would write
+        them (every alert with a final decision, failures omitted), plus a clean dev
+        calibration: a project that `python -m scoring check` calls ready."""
+        finals = {name: "abstain" for name in self.alerts} | (finals or {})
+        run_dir = self.write_decisions(finals)
+        for name in ("bare", "evidence", "verified", "full", "verified-lenient", "full-lenient"):
+            self.write_predictions(name, {n: d for n, d in finals.items() if d})
+        write_json(self.paths.baselines_summary,
+                   {"split": "dev", "alerts": 3, "calibration": [
+                       {"baseline": "all-malicious", "expectation": "e", "observed": "o", "ok": True}]})
+        return run_dir
