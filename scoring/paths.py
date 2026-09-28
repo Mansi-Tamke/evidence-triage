@@ -18,6 +18,9 @@ CONFIGURATIONS = ("bare", "evidence", "verified", "full")
 LENIENT = ("verified-lenient", "full-lenient")
 PREDICTION_NAMES = CONFIGURATIONS + LENIENT
 
+# Scoring spec E2: a split is always named, and only these two are ever scored.
+SCORED_SPLITS = ("dev", "test")
+
 
 @dataclass(frozen=True)
 class Paths:
@@ -47,6 +50,13 @@ class Paths:
     @property
     def quarantine(self) -> Path:
         return self.alerts_dir / "quarantine.json"
+
+    @property
+    def agreement(self) -> Path:
+        return self.alerts_dir / "agreement.json"
+
+    def exclusion_files(self) -> list[Path]:
+        return sorted(self.alerts_dir.glob("exclusions-*.jsonl"))
 
     @property
     def baselines_summary(self) -> Path:
