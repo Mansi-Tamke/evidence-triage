@@ -6,9 +6,11 @@
       score one split and write data/results/<run_id>/<split>/ (see scoring/run.py)
   python -m scoring report --split dev|test [--run RUN_ID]
       re-render report.md and the figures from an existing results.json (changes no number)
+  python -m scoring validate
+      re-derive every result directory as a stranger would (scoring spec Section 9)
 
 Exit codes: 0 ok, 8 not ready (something PENDING), 9 a precondition or rule FAILED,
-            10 test already scored (rule D4).
+            10 test already scored (rule D4). `validate`: 0 passed, 1 failed, 11 nothing to do.
 """
 
 from __future__ import annotations
@@ -54,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     p_report = sub.add_parser("report", help="re-render report.md and figures from results.json")
     p_report.add_argument("--split", required=True, choices=SCORED_SPLITS)
     p_report.add_argument("--run", default=None, help="the data/decisions/<run_id> to use")
+    sub.add_parser("validate", help="re-derive every result directory (scoring spec Section 9)")
     args = parser.parse_args(argv)
     if args.command == "check":
         return check(args.run)
@@ -61,6 +64,9 @@ def main(argv: list[str] | None = None) -> int:
         return score_split(args.split, DEFAULT, args.run, args.d5_rescore)
     if args.command == "report":
         return rerender(args.split, args.run)
+    if args.command == "validate":
+        from scoring import validate
+        return validate.main()
     return EXIT_FAILED
 
 
