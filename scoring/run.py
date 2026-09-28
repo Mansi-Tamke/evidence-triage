@@ -11,6 +11,8 @@
 Output, under data/results/<run_id>/<split>/ :
   results.json    Tables 1-10 as counts and rates (no formatting)
   manifest.json   the SHA-256 of every input, the spec version, the preconditions as found
+  report.md, figure1.svg, figure2.svg
+                  rendered from results.json alone (scoring/report.py)
 
 Both are deterministic: sorted keys, no timestamps, LF endings - scoring the same inputs twice
 gives byte-identical files (spec Section 9.8). The commit that adds them records when.
@@ -23,7 +25,7 @@ import json
 from pathlib import Path
 from typing import Callable
 
-from scoring import SPEC_VERSION, behaviour, preconditions, tables
+from scoring import SPEC_VERSION, behaviour, preconditions, report, tables
 from scoring.inputs import Inputs, ScoringError, load
 from scoring.paths import SCORED_SPLITS, Paths
 
@@ -144,6 +146,7 @@ def score_split(split: str, paths: Paths, run_id: str | None = None, d5_rescore:
     }
     write_json(results, out / "results.json")
     write_json(manifest, out / "manifest.json")
+    report.render(out)
 
     headline = results["table3_headline"]["rows"]
     echo(f"scoring {split}   run {run_dir.name}   {len(inputs.ids)} alerts")
@@ -152,6 +155,6 @@ def score_split(split: str, paths: Paths, run_id: str | None = None, d5_rescore:
         echo(f"  {name:9s} coverage {r['coverage']['numerator']}/{r['coverage']['denominator']}   "
              f"precision {r['precision']['numerator']}/{r['precision']['denominator']}   "
              f"errors incl. missing {row['errors_including_missing']}")
-    echo(f"RESULT: written -> {paths.relative(out / 'results.json')}, "
-         f"{paths.relative(out / 'manifest.json')}")
+    echo(f"RESULT: written -> {paths.relative(out)}/ "
+         "(results.json, manifest.json, report.md, figure1.svg, figure2.svg)")
     return EXIT_OK
