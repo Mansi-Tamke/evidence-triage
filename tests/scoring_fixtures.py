@@ -105,3 +105,13 @@ class World:
         run_dir = self.paths.decisions / RUN_ID
         write_jsonl(run_dir / "decisions.jsonl", records)
         return run_dir
+
+    def write_predictions(self, name: str, decisions: dict[str, str],
+                          confidence: float = 0.7, config: str | None = None) -> Path:
+        """predictions-<name>.jsonl in Module 4's format. An alert left out of `decisions` has
+        no prediction - exactly what production.py does with a failed record."""
+        run_dir = self.paths.decisions / RUN_ID
+        write_jsonl(run_dir / f"predictions-{name}.jsonl",
+                    [{"alert_id": self.id[n], "decision": d, "confidence": confidence,
+                      "config": config or name} for n, d in decisions.items()])
+        return run_dir

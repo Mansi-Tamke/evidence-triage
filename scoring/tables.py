@@ -5,6 +5,9 @@ without any formatting in the way. Rendering is separate.
 Built so far:
   Table 1  the corpus as scored
   Table 2  completeness: verdicts and failures per configuration (triage spec F1, F2)
+  Table 3  the headline: bare, evidence, verified, full
+  Table 4  the declared sensitivity variant: verified-lenient, full-lenient (secondary)
+  Table 5  the five baselines of corpus/baselines.py
 """
 
 from __future__ import annotations
@@ -12,8 +15,9 @@ from __future__ import annotations
 import json
 from collections import Counter
 
+from scoring import measure
 from scoring.inputs import Inputs, ScoringError, load_jsonl
-from scoring.paths import CONFIGURATIONS, Paths
+from scoring.paths import CONFIGURATIONS, LENIENT, Paths
 
 
 # ---- Table 1 -------------------------------------------------------------------------------
@@ -96,3 +100,47 @@ def table2_completeness(inputs: Inputs) -> dict:
                         "failures_by_kind": dict(sorted(kinds.items()))}
     return {"table": 2, "split": inputs.split, "run_id": inputs.run_dir.name,
             "configurations": rows}
+
+
+# ---- Tables 3 and 4 --------------------------------------------------------------------------
+
+def _prediction_rows(inputs: Inputs, names: tuple[str, ...]) -> tuple[dict, dict]:
+    if inputs.run_dir is None:
+        raise ScoringError("Tables 3-4 need Module 4's predictions: no run directory was given")
+    rows, hashes = {}, {}
+    for name in names:
+        path = inputs.run_dir / f"predictions-{name}.jsonl"
+        predictions, digest = measure.read_prediction_file(path, name)
+        rows[name] = measure.row(inputs, predictions)
+        hashes[f"predictions-{name}.jsonl"] = digest
+    return rows, hashes
+
+
+def table3_headline(inputs: Inputs) -> dict:
+    rows, hashes = _prediction_rows(inputs, CONFIGURATIONS)
+    return {"table": 3, "split": inputs.split, "run_id": inputs.run_dir.name,
+            "rows": rows, "prediction_sha256": hashes}
+
+
+def table4_lenient(inputs: Inputs) -> dict:
+    """Secondary (verifier spec T6). Each variant is placed beside the row it varies."""
+    rows, hashes = _prediction_rows(inputs, LENIENT)
+    return {"table": 4, "split": inputs.split, "run_id": inputs.run_dir.name,
+            "secondary": True, "varies": {n: n.removesuffix("-lenient") for n in LENIENT},
+            "rows": rows, "prediction_sha256": hashes}
+
+
+# ---- Table 5 --------------------------------------------------------------------------------
+
+def table5_baselines(inputs: Inputs) -> dict:
+    """corpus/baselines.py's own predict(), over this split's alerts in file order - the same
+    call, the same order and the same seed as `python -m corpus baselines --split <split>`."""
+    from corpus import baselines
+
+    alerts = list(inputs.alerts.values())
+    rows = {}
+    for name in baselines.BASELINES:
+        predictions = {p["alert_id"]: p for p in baselines.predict(name, alerts)}
+        rows[name] = measure.row(inputs, predictions)
+    return {"table": 5, "split": inputs.split, "rows": rows,
+            "bar": "rule-severity"}

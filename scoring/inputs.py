@@ -73,9 +73,12 @@ def load(paths: Paths, split: str, run_dir: Path | None = None) -> Inputs:
     if unknown:
         raise ScoringError(f"{len(unknown)} label(s) in {split} name no alert, first {unknown[0]}")
 
+    # Kept in FILE order (real.jsonl, then lookalike.jsonl), exactly the order corpus/score.py
+    # and corpus/baselines.py use. The bootstrap resamples by position and the random baseline
+    # draws in sequence, so any other order would give different intervals than the scorer.
     inputs = Inputs(split=split,
-                    alerts={i: all_alerts[i] for i in sorted(in_labels)},
-                    labels={i: all_labels[i] for i in sorted(in_labels)},
+                    alerts={i: a for i, a in all_alerts.items() if i in in_labels},
+                    labels={i: all_labels[i] for i in all_alerts if i in in_labels},
                     quarantined=quarantined,
                     held_out_templates=tuple(frozen.get("held_out_templates", [])),
                     run_dir=run_dir)
