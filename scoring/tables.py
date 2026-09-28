@@ -9,6 +9,10 @@ Built so far:
   Table 4  the declared sensitivity variant: verified-lenient, full-lenient (secondary)
   Table 5  the five baselines of corpus/baselines.py
   Table 6  transitions: what each step of the ablation changed, alert by alert
+  Table 7  look-alike pairs
+  Table 8  slices: real vs look-alike, seen vs held-out template (rule level: appendix)
+  Table 9  confidence: covered alerts by confidence value, and the scorer's risk-coverage curve
+Table 10, what the verifier did, is label-free and lives in scoring/behaviour.py.
 """
 
 from __future__ import annotations
@@ -164,9 +168,15 @@ def outcome_class(outcome) -> str:
     return "correct" if outcome.correct else "wrong"
 
 
-def _classes(inputs: Inputs, name: str) -> dict[str, str]:
+def _outcomes(inputs: Inputs, name: str) -> list:
+    if inputs.run_dir is None:
+        raise ScoringError("this table needs Module 4's predictions: no run directory was given")
     predictions, _ = measure.read_prediction_file(inputs.run_dir / f"predictions-{name}.jsonl", name)
-    return {o.alert_id: outcome_class(o) for o in measure.outcomes_for(inputs, predictions)}
+    return measure.outcomes_for(inputs, predictions)
+
+
+def _classes(inputs: Inputs, name: str) -> dict[str, str]:
+    return {o.alert_id: outcome_class(o) for o in _outcomes(inputs, name)}
 
 
 def transition(before: dict[str, str], after: dict[str, str]) -> dict:
@@ -188,8 +198,6 @@ def transition(before: dict[str, str], after: dict[str, str]) -> dict:
 
 def table6_transitions(inputs: Inputs) -> dict:
     """Counts of alerts, never rates. Every matrix sums to the split's alert count (Section 9.6)."""
-    if inputs.run_dir is None:
-        raise ScoringError("Table 6 needs Module 4's predictions: no run directory was given")
     classes = {name: _classes(inputs, name) for name in CONFIGURATIONS}
     steps = {}
     for before, after in TRANSITIONS:
@@ -199,3 +207,85 @@ def table6_transitions(inputs: Inputs) -> dict:
                                f"split has {len(inputs.ids)}")
         steps[f"{before}->{after}"] = step
     return {"table": 6, "split": inputs.split, "run_id": inputs.run_dir.name, "steps": steps}
+
+
+# ---- Table 7 --------------------------------------------------------------------------------
+
+def table7_pairs(inputs: Inputs) -> dict:
+    """corpus/score.py's pair_consistency, per configuration. Counts first: with so few pairs
+    its rates are quoted only with their numerator and denominator (spec Table 7, M3)."""
+    from corpus import score as corpus_score
+
+    alerts = list(inputs.alerts.values())
+    rows = {}
+    for name in CONFIGURATIONS:
+        pairs = corpus_score.pair_consistency(_outcomes(inputs, name), alerts)
+        n = pairs.get("pairs_scored", 0)
+        rows[name] = {
+            "pairs_scored": n,
+            "both_correct": measure.ratio(pairs.get("both_correct", 0), n),
+            "same_decision_for_both": measure.ratio(pairs.get("same_decision_for_both", 0), n),
+            "pairs_with_an_abstention": pairs.get("pairs_with_an_abstention", 0),
+        }
+    return {"table": 7, "split": inputs.split, "rows": rows}
+
+
+# ---- Table 8 --------------------------------------------------------------------------------
+
+def slice_members(inputs: Inputs, outcomes: list) -> dict[str, dict[str, list]]:
+    held_out = set(inputs.held_out_templates)
+    slices: dict[str, dict[str, list]] = {
+        "origin": {"real": [], "lookalike": []},
+        "template": {"seen": [], "held_out": []},            # look-alikes only
+        "rule_level_appendix": {},
+    }
+    for o in outcomes:
+        slices["origin"][o.origin].append(o)
+        if o.origin == "lookalike":
+            slices["template"]["held_out" if o.template_id in held_out else "seen"].append(o)
+        slices["rule_level_appendix"].setdefault(o.level, []).append(o)
+    slices["rule_level_appendix"] = dict(sorted(slices["rule_level_appendix"].items()))
+    return slices
+
+
+def table8_slices(inputs: Inputs) -> dict:
+    """M1-M4 on each slice; no intervals. An empty slice is still a row (all zeros, rates
+    undefined) - a table may show that something is empty, never drop it (spec Section 6)."""
+    rows = {}
+    for name in CONFIGURATIONS:
+        members = slice_members(inputs, _outcomes(inputs, name))
+        rows[name] = {dimension: {key: measure.row_from_outcomes(group, intervals=False)
+                                  for key, group in groups.items()}
+                      for dimension, groups in members.items()}
+    return {"table": 8, "split": inputs.split, "held_out_templates": list(inputs.held_out_templates),
+            "rows": rows}
+
+
+# ---- Table 9 --------------------------------------------------------------------------------
+
+TIE_NOTE = ("alerts tied on confidence are ordered by alert_id, so points inside a tied block "
+            "reflect id order, not the model")
+CONFIDENCE_NOTE = ("confidence is a coarse signal with few distinct values, not a calibrated "
+                   "probability (verifier spec P6, scoring spec M8)")
+
+
+def table9_confidence(inputs: Inputs) -> dict:
+    """Covered alerts by each distinct confidence value, and corpus/score.py's risk-coverage
+    curve where the scorer marks it available. No calibration metric is computed (M8)."""
+    from corpus import score as corpus_score
+
+    rows = {}
+    for name in CONFIGURATIONS:
+        outcomes = _outcomes(inputs, name)
+        levels: dict[str, dict[str, int]] = {}
+        for o in outcomes:
+            if not o.covered:
+                continue
+            key = "none" if o.confidence is None else f"{o.confidence:g}"
+            level = levels.setdefault(key, {"covered": 0, "correct": 0, "wrong": 0})
+            level["covered"] += 1
+            level["correct" if o.correct else "wrong"] += 1
+        rows[name] = {"by_confidence": dict(sorted(levels.items())),
+                      "risk_coverage": corpus_score.risk_coverage(outcomes)}
+    return {"table": 9, "split": inputs.split, "rows": rows,
+            "notes": [CONFIDENCE_NOTE, TIE_NOTE]}

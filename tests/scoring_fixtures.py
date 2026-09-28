@@ -98,7 +98,9 @@ class World:
             for name in self.alerts:
                 final = finals.get(name, "abstain")
                 record = {"alert_id": self.id[name], "configuration": config,
-                          "verifier_applied": config in ("verified", "full"), "confidence": 0.7}
+                          "verifier_applied": config in ("verified", "full"), "confidence": 0.7,
+                          "claims": [], "policy_reason": None, "shape_all": "descriptive",
+                          "shape_supported": "descriptive", "reason_agrees": "true"}
                 record.update({"final_decision": final} if final
                               else {"failure": {"kind": "not_json"}})
                 records.append(record)

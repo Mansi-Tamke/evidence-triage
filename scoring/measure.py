@@ -72,8 +72,13 @@ def outcomes_for(inputs: Inputs, predictions: dict[str, dict]) -> list:
     return outcomes
 
 
-def row(inputs: Inputs, predictions: dict[str, dict]) -> dict:
-    outcomes = outcomes_for(inputs, predictions)
+def row(inputs: Inputs, predictions: dict[str, dict], intervals: bool = True) -> dict:
+    return row_from_outcomes(outcomes_for(inputs, predictions), intervals)
+
+
+def row_from_outcomes(outcomes: list, intervals: bool = True) -> dict:
+    """M1-M4 for any list of outcomes (a whole split, or one slice of it for Table 8), and the
+    M5 intervals when asked for. Tables 3-5 ask; Table 8's slices do not (spec Table 8)."""
     m = corpus_score.metrics(outcomes)
     c = m["confusion_on_covered"]
     tp, fp, tn, fn = c["tp"], c["fp"], c["tn"], c["fn"]
@@ -97,13 +102,7 @@ def row(inputs: Inputs, predictions: dict[str, dict]) -> dict:
             raise ScoringError(f"{name}: {rates[name]['value']} from counts, "
                                f"{m[name]} from corpus/score.py")
 
-    intervals = {}
-    for name, statistic in INTERVAL_STATISTICS.items():
-        interval = corpus_score.bootstrap_interval(outcomes, statistic)
-        intervals[name] = ({"low": interval["ci95_low"], "high": interval["ci95_high"]}
-                           if interval else None)                      # None: not estimable
-
-    return {
+    result = {
         "alerts": alerts,
         "covered": covered,
         "abstained": m["abstained"],
@@ -111,6 +110,14 @@ def row(inputs: Inputs, predictions: dict[str, dict]) -> dict:
         "confusion_on_covered": {"tp": tp, "fp": fp, "tn": tn, "fn": fn},
         "errors_including_missing": m["errors_including_missing"],
         "rates": rates,
-        "ci95": intervals,
-        "bootstrap": {"samples": corpus_score.BOOTSTRAP_SAMPLES, "seed": corpus_score.BOOTSTRAP_SEED},
     }
+    if intervals:
+        ci95 = {}
+        for name, statistic in INTERVAL_STATISTICS.items():
+            interval = corpus_score.bootstrap_interval(outcomes, statistic)
+            ci95[name] = ({"low": interval["ci95_low"], "high": interval["ci95_high"]}
+                          if interval else None)                       # None: not estimable
+        result["ci95"] = ci95
+        result["bootstrap"] = {"samples": corpus_score.BOOTSTRAP_SAMPLES,
+                               "seed": corpus_score.BOOTSTRAP_SEED}
+    return result
