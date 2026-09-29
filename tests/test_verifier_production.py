@@ -68,13 +68,43 @@ def test_the_pass_accepts_the_frozen_version(monkeypatch):
 # F2, P8
 # --------------------------------------------------------------------------- #
 
+def _run_with(tmp_path, name, configurations):
+    """A run directory holding only the quarantine records of the named configurations."""
+    run_dir = tmp_path / name
+    run_dir.mkdir()
+    kept = [l for l in LINES if json.loads(l)["configuration"] in configurations]
+    (run_dir / "records.jsonl").write_text("".join(kept), encoding="utf-8", newline="")
+    return run_dir
+
+
 @real
-def test_four_decisions_per_alert_with_verified_and_full_derived(mini_run):
-    decisions = production.build(mini_run, ids_in(LINES))
+def test_without_own_records_verified_and_full_are_derived_from_evidence(tmp_path):
+    """Rule P8, fallback: only bare and evidence were recorded (the quarantine pass)."""
+    run_dir = _run_with(tmp_path, "t4-two-arms", {"bare", "evidence"})
+    decisions = production.build(run_dir, ids_in(LINES))
     assert len(decisions) == 4 * len(ids_in(LINES))
     derived = {d["derived_from_configuration"] for d in decisions
                if d["configuration"] in ("verified", "full")}
     assert derived == {"evidence"}
+
+
+@real
+def test_own_verified_and_full_records_are_used_when_they_exist(tmp_path):
+    """Rule P8 as clarified in revision 1.7: a decision is built from its own configuration's
+    record when the run holds one, so it traces to that record; the three still share one
+    cache key, which is what makes the verdicts identical."""
+    configs = {json.loads(l)["configuration"] for l in LINES}
+    if not {"verified", "full"} <= configs:
+        pytest.skip("this run holds no verified/full records for the quarantine")
+    run_dir = _run_with(tmp_path, "t4-four-arms", {"bare", "evidence", "verified", "full"})
+    decisions = production.build(run_dir, ids_in(LINES))
+    assert len(decisions) == 4 * len(ids_in(LINES))
+    assert {d["derived_from_configuration"] for d in decisions} == {None}
+    keys: dict = {}
+    for d in decisions:
+        if d["configuration"] != "bare":
+            keys.setdefault(d["alert_id"], set()).add(d["cache_key"])
+    assert all(len(k) == 1 for k in keys.values())
 
 
 @real
@@ -156,7 +186,8 @@ def test_a_forbidden_open_during_the_pass_writes_nothing(monkeypatch, tmp_path, 
 
 
 def test_the_freeze_is_declared_at_the_current_spec_version():
-    """Revision 1.6. A later spec revision fails this test, so moving past the freeze has to be
+    """Revisions 1.6 and 1.7. A later spec revision fails this test, so moving past the freeze has to be
     done on purpose - and rule T5 then invalidates every production decision."""
-    assert production.FROZEN_SPEC_VERSION == tables.TABLES_VERSION == "1.6"
-    assert tables.PINNED_TABLES_SHA256["1.6"] == tables.PINNED_TABLES_SHA256["1.5"]
+    assert production.FROZEN_SPEC_VERSION == tables.TABLES_VERSION == "1.7"
+    assert tables.PINNED_TABLES_SHA256["1.7"] == tables.PINNED_TABLES_SHA256["1.6"] \
+        == tables.PINNED_TABLES_SHA256["1.5"]

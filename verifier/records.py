@@ -13,9 +13,16 @@ A run record carrying `failure` produces a decision record carrying the same fai
 P8 - VERIFICATION IS PER RESPONSE, POLICY IS PER CONFIGURATION
 --------------------------------------------------------------
 `evidence`, `verified` and `full` share one cache entry per alert, so their verdicts are
-byte-identical. The claims are checked once and the policy is applied per configuration. When
-a decision for `verified` or `full` is derived from an `evidence` record - as it must be on the
-quarantine, where only `evidence` records exist - `derived_from_configuration` says so.
+byte-identical. The claims are checked once and the policy is applied per configuration.
+
+Which record a `verified` or `full` decision is built from (clarified in spec revision 1.7):
+  - the PRODUCTION pass uses that configuration's own run record whenever the run holds one,
+    so the decision traces to the record it describes, and `derived_from_configuration` is
+    None; it falls back to the `evidence` record only where no own record exists;
+  - the DEVELOPMENT run always derives from the `evidence` record, because it examines each
+    response once, and the quarantine pass that it was built for recorded only `evidence`.
+Whenever a decision is derived, `derived_from_configuration` says so. Either way the gate
+re-checks that the three configurations share one cache key (section 10, item 7).
 """
 
 from __future__ import annotations
