@@ -1,7 +1,7 @@
 # Labelling Protocol
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
-**Version:** 1.1 (see Section 12)
+**Version:** 1.2 (see Section 12)
 **Written:** 2026-09-16, before any dataset was downloaded or any alert was viewed
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -182,6 +182,11 @@ view without them and a test enforces it. The scorer is the only component that 
 
 ## 10. Quality control
 
+**Since revision 1.2, the second labeller of item 1 is not carried out.** Every label is made by one
+labeller, no Cohen's kappa is computed, and `data/alerts/agreement.json` records it as null. Items
+1-3 below are kept as written so that what was planned stays visible; Section 12, revision 1.2, says
+why they were dropped and what is lost.
+
 1. **Second labeller.** A second team member independently labels every `manual_review` alert and a
    random 20% sample of `dataset_metadata` alerts, without seeing the first label.
 2. **Agreement.** Cohen's kappa is computed and reported. Target: kappa ≥ 0.80. Below that, the
@@ -201,5 +206,6 @@ result is re-computed after a label change, and the number of post-freeze change
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-09-29 | **Section 10's second labeller is dropped: every label is made by one labeller (Mansi Tamke) and no inter-labeller agreement is measured.** The project has one working machine and the authors judged that a second, independent labelling of the remaining alerts could not be carried out properly in the time available; a second labelling done hastily would report agreement that does not exist. What is lost: no Cohen's kappa, so there is no measurement of whether a second person applying Sections 5-6 would reach the same labels. This is a stated limitation of the corpus and of every result scored against it. What is kept: every label still records its rule and a rationale naming the field values that decided it, so any label can be checked against its alert by a reader. Made **before the split was built** and before any label was joined to any prediction. At the time of this change 56 real alerts were labelled (all on 2026-09-19) and 82 scoreable real alerts were not; six labels made on 2026-09-28/29 had been withdrawn to `data/alerts/withdrawn-labels-mansi.jsonl` because their rationales did not name field values present in their alerts. Model output HAD been produced for alerts outside the quarantine by the Module 3 batch; the labeller declares she has not opened it (scoring spec PRE3). |
 | 1.1 | 2026-09-22 | Section 8a added: the quarantine set, 18 real alerts held out of both sides of the split and scored nowhere, for Module 3 prompt development. Written and frozen **before any prompt existed and before any model had seen an evidence bundle**, which is the only point at which such a set can honestly be chosen. Section 8's dev/test discipline is unchanged; 8a exists because that discipline does not by itself protect against tuning a prompt over the whole corpus before a split has been built. Quarantined alerts no longer need a label (8a.8), which reduces the outstanding labelling from 94 real alerts to 82. Implemented in `corpus/quarantine.py`, enforced in `corpus/split.py` and `corpus/validate.py`, and recorded in `data/alerts/split.json` by the quarantine set's own hash so that refreezing one and not the other is visible in a diff. |
 | 1.0 | 2026-09-16 | Initial protocol, written before data collection. |
