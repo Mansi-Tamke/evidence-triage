@@ -12,7 +12,8 @@ How it works:
   - an R1 proposal can be accepted with Enter, but it is still a human confirming it;
   - every manual decision records which protocol rule was applied and a rationale in your words;
   - excluded alerts (protocol S6) go to data/alerts/exclusions-<name>.jsonl with their reason,
-    and are never silently dropped.
+    and are never silently dropped;
+  - quarantined alerts (protocol S8a) are never shown: they need no label and must not get one.
 
 Keys:  m = malicious   b = benign   x = exclude   s = skip for now   q = save and quit
        Enter on a proposed alert = accept the R1 proposal
@@ -241,7 +242,15 @@ def run(labeller: str, only: str = "all", limit: int | None = None) -> int:
         print(f"[FAIL] {PROPOSALS_PATH} not found - run `python -m corpus propose` first")
         return EXIT_CONFIG
 
-    proposals = load_jsonl(PROPOSALS_PATH)
+    # Quarantined alerts are never shown. They are scored nowhere and need no label
+    # (labelling protocol 8a.8), and their model output has been seen, so a label made on
+    # one would not be independent. Hiding them here is simpler than asking a person to
+    # recognise twelve ids on sight.
+    from corpus.quarantine import quarantined_ids
+    held = quarantined_ids()
+    proposals = [p for p in load_jsonl(PROPOSALS_PATH) if p["alert_id"] not in held]
+    if held:
+        print(f"corpus review - {len(held)} quarantined alert(s) held out: never shown, never labelled")
     counts = review(proposals, labeller, only, limit)
 
     print("=" * 78)

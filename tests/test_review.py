@@ -202,3 +202,23 @@ def test_labellers_do_not_see_each_others_work(workspace):
     counts = review.review(items, "pratiksha", "all", None, ask=scripted([""]), say=lambda *_: None, now=NOW)
     assert counts["already_done"] == 0          # the second labeller starts from nothing
     assert len(labels_of(workspace, "pratiksha")) == 1
+
+def test_run_never_shows_a_quarantined_alert(workspace, monkeypatch):
+    """Protocol 8a: a quarantined alert needs no label and must never be offered for one."""
+    path = workspace / "label-proposals.jsonl"
+    path.write_text("".join(json.dumps(proposal(i)) + "\n"
+                            for i in ("A-000000000001", "A-000000000002", "A-000000000003")),
+                    encoding="utf-8")
+    monkeypatch.setattr(review, "PROPOSALS_PATH", path)
+    monkeypatch.setattr("corpus.quarantine.quarantined_ids",
+                        lambda *a, **k: frozenset({"A-000000000002"}))
+    shown = []
+
+    def fake_review(proposals, labeller, only, limit, **_):
+        shown.extend(p["alert_id"] for p in proposals)
+        return {"malicious": 0, "benign": 0, "excluded": 0, "skipped": 0,
+                "accepted_proposals": 0, "already_done": 0}
+
+    monkeypatch.setattr(review, "review", fake_review)
+    assert review.run("mansi") == 0
+    assert shown == ["A-000000000001", "A-000000000003"]
