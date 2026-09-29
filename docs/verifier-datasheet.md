@@ -15,11 +15,11 @@ withdrawn, and why.
 Every figure below is a direct count from `data/verifier/dev-decisions.jsonl` under specification
 1.6, re-derivable with `python -m verifier dev run` and checked by `python -m verifier validate`.
 
-**Status.** Everything in Module 4 is built, tested (191 tests) and frozen (spec 1.6, tables
-`e1b9a8b3…`). One step remains and it is not Module 4's to schedule: the production pass,
-`python -m verifier run`, over the whole corpus. It refuses to run until the Module 3 batch has
-written a `bare` and an `evidence` record for all 158 alerts. Every figure here is therefore from the
-18-alert quarantine, which is a set of structural extremes and **not a sample of the corpus**.
+**Status.** Complete. Built, tested (192 tests), frozen (spec 1.7, tables `e1b9a8b3…`, carried
+forward unchanged from the 1.6 freeze), and run over the whole corpus: `python -m verifier run`
+wrote `data/decisions/t4-qwen3-4b-5c13b42cc24f/`, and `python -m verifier validate` passed every
+check on it with the audit hook clean. Section 2 describes the 18-alert quarantine, a set of
+structural extremes and **not a sample of the corpus**; Section 7 gives the corpus pass.
 
 ---
 
@@ -100,6 +100,7 @@ record; `python -m verifier dev compare` now refuses to produce new ones.
 | 1.4 | reference withdrawn from T3; T3 withdrawn; V3 defect recorded | — |
 | 1.5 | V3 exempts "malicious or benign" disjunctions (V3 rejections 67 → 58) | **no** — made on principle, reported as a count of what changed, not an improvement |
 | 1.6 | freeze declared before any non-quarantine record was read | — |
+| 1.7 | P8 clarified: production uses own `verified`/`full` records; no behaviour or table changed | — |
 
 ## 5. What guarantees the result
 
@@ -123,3 +124,28 @@ record; `python -m verifier dev compare` now refuses to produce new ones.
 7. Every figure here is from 18 structural extremes.
 8. The one human reference was made by an author of the rules.
 9. **The verifier's agreement with human judgement was not measured.**
+
+## 7. The production pass over the corpus
+
+158 alerts, four configurations, 632 decision records, under frozen spec 1.7.
+
+| Configuration | Final decisions |
+|---|---|
+| `bare` | abstain 158 |
+| `evidence` | abstain 155, failure `schema_invalid` 3 |
+| `verified` | abstain 155, failure `schema_invalid` 3 |
+| `full` | abstain 155, failure `schema_invalid` 3 |
+
+**The model abstained on every alert it answered, in every configuration.** Module 4 can only turn a
+decision into an abstention (rule P5), so it had no decision to act on: `evidence`, `verified` and
+`full` are identical at the level of final decisions, and coverage is zero in all four. That is the
+behaviour of this model on this corpus, recorded as found. It is not a defect of Module 4 and no
+part of Modules 2–4 was changed in response to it. The verifier's work is recorded per claim in
+`decisions.jsonl`, and that claim level is the only place its effect can be reported. The three
+failures are the model's own malformed output; they have no decision and are omitted from the
+prediction files, so the scorer counts them as errors (rule P1).
+
+The gate re-derived all 632 records, checked blindness to confidence, abstain reason and notes on
+the 623 that carry a decision, confirmed the three evidence-view configurations share one cache
+key on all 158 alerts, and watched 11 forbidden paths with none opened.
+
