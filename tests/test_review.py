@@ -210,6 +210,7 @@ def test_run_never_shows_a_quarantined_alert(workspace, monkeypatch):
                             for i in ("A-000000000001", "A-000000000002", "A-000000000003")),
                     encoding="utf-8")
     monkeypatch.setattr(review, "PROPOSALS_PATH", path)
+    monkeypatch.setattr(review, "PROJECT_ROOT", workspace)
     monkeypatch.setattr("corpus.quarantine.quarantined_ids",
                         lambda *a, **k: frozenset({"A-000000000002"}))
     shown = []
