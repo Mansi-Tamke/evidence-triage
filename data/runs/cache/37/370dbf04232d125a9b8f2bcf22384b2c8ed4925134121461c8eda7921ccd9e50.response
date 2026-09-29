@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious usage of ntdsutil.exe for credential access, but the rule's author documents legitimate admin activities that can trigger false positives",
+      "cites": ["E2", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the Administrator account with high integrity, which is common for legitimate admin tasks",
+      "cites": ["E16", "E12"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is in a test publication status, indicating it is not yet fully validated for production use",
+      "cites": ["E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's known false positives include legitimate snapshot restoration activities, which are common admin tasks",
+      "cites": ["E5"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The activity was observed on a host that has a high volume of admin events, suggesting this is a common admin behavior",
+      "cites": ["E22"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "conflicting_evidence",
+  "notes": "The rule's false positives for legitimate admin activities (E4, E5) and the high volume of admin events on this host (E22) suggest benign activity, but the rule's test status (E6) and the rule's detection of credential access (E7, E8) create conflicting interpretations. The evidence does not conclusively determine whether this is malicious or benign."
+}

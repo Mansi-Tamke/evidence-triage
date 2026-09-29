@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule fired for an external RDP logon from a public IP address, which is a known false positive for this rule type",
+      "cites": ["E1", "E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account performing the action, WORKSTATION5$, is a computer account (as indicated by the $ suffix) and is the built-in Local System account",
+      "cites": ["E16", "E21"],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon type 10 indicates a remote interactive logon, such as Remote Desktop, which is consistent with a legitimate RDP session",
+      "cites": ["E22"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that legitimate or intentional inbound connections from public IP addresses on the RDP port are false positives for this rule",
+      "cites": ["E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'WORKSTATION5$' is widespread in the baseline, with 487 events across 11 recordings, indicating it is a legitimate system account",
+      "cites": ["E26"],
+      "supports": "context"
+    },
+    {
+      "statement": "The 'svchost.exe' process is a legitimate Windows system process that is widespread in the baseline, with 5,687 events across all recordings",
+      "cites": ["E27"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule's known false positive (E3) indicates legitimate RDP connections from public IPs are possible. The account and process are legitimate system accounts (E16, E21, E26, E27). However, the rule's test status (E4) and the lack of specific context about the RDP session (e.g., whether it's a legitimate user or a brute force attempt) prevent a definitive conclusion. The evidence shows the event's"
+}

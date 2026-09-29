@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule detects execution of ntdsutil.exe, which can be used for attacks against the NTDS database (NTDS.DIT), but it also has a known false positive for NTDS maintenance.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status, which means it is not yet fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the Administrator account, which is a high-privilege account, but this does not inherently indicate malicious intent.",
+      "cites": ["E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity belongs to the ATT&CK 'Credential Access' tactic, but this is a common use case for legitimate administrative tasks.",
+      "cites": ["E6", "E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity was observed on a host that has a high number of events (11,184 events in 1 of 15 recordings), indicating that the host is active and not isolated.",
+      "cites": ["E21"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of a prevalence figure for this activity means that the rule's false positive rate cannot be determined from the baseline data provided.",
+      "cites": ["E24"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has a known false positive for NTDS maintenance (E4) and is in test publication status (E5), which suggests the activity could be legitimate. The host is active with many events (E21), but the prevalence data is not available (E24). The rule's context (E2, E6, E7) indicates it's for credential access, which is common in admin tasks. Without more evidence on the specific activity's intent,"
+}

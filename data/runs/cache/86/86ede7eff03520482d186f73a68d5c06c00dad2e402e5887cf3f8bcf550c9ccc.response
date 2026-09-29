@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule fired detects PowerShell scripts installed as services, which is a high-severity activity in the ATT&CK Execution tactic.",
+      "cites": ["E1", "E2", "E5", "E6"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command the service runs uses PowerShell's -EncodedCommand parameter, indicating a potentially obfuscated script.",
+      "cites": ["E7"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command runs with -NoProfile and -WindowStyle 1, which are common in malicious scripts to avoid user interaction.",
+      "cites": ["E8", "E9"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline, but this does not confirm benign activity as the rule does not specify false positives.",
+      "cites": ["E10", "E14", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command text was truncated, so the full script content is not available for analysis.",
+      "cites": ["E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', which may indicate it is not yet fully validated for production use.",
+      "cites": ["E4"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule detects high-severity PowerShell service execution with obfuscation techniques, but the truncated command and lack of specific false-positive conditions prevent a definitive conclusion. The widespread account does not confirm benign activity as the rule does not specify false positives."
+}

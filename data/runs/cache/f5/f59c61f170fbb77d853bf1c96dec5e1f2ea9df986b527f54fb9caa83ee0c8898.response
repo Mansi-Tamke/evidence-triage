@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell invocations with specific command parameters, but the evidence does not confirm whether the activity is malicious or benign.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at a high severity level but has a test status in the pinned rule release, indicating potential false positives.",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell script block contains HTTP client operations and base64-encoded data, which could indicate malicious activity but are also common in legitimate system operations.",
+      "cites": ["E8", "E9"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event is logged under the SYSTEM account, which is widespread and common in legitimate system operations, but the absence of specific command details makes it difficult to determine intent.",
+      "cites": ["E12", "E16"],
+      "supports": "context"
+    },
+    {
+      "statement": "The baseline data shows that the host has a high number of events and diverse activity patterns, but this specific event lacks sufficient detail to confirm malicious intent.",
+      "cites": ["E13", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule does not specify any false-positive conditions, and the absence of a prevalence figure for this activity in the baseline means it cannot be confirmed as rare or malicious.",
+      "cites": ["E4", "E17"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule is high severity but test status, and the activity involves HTTP operations and base64 encoding, but lacks specific command details and context to confirm malicious intent. The baseline data indicates common system behavior, but the event's lack of specific details prevents a definitive conclusion."
+}

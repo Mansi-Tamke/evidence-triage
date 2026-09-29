@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event is a standard PowerShell module execution by the SYSTEM account.",
+      "cites": ["E2", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1, MSP Detection Searcher, and programs using PowerShell directly without invocation of a dedicated interpreter.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell engine was hosted by wbem\rmiprvse.exe, which is a legitimate Windows component for WMI operations, not a malicious host.",
+      "cites": ["E10"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event is part of a widespread pattern of normal system activity, as the host accounts for 11,222 events in 8 of 15 recordings and the SYSTEM account is widespread across the baseline.",
+      "cites": ["E12", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test' in the pinned rule release, indicating it is not yet production-ready and may have false positives.",
+      "cites": ["E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not contain any network activity, URLs, or executable paths that could indicate malicious behavior.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the event shows normal system activity patterns. Without more specific evidence of malicious intent, the activity cannot be confirmed as malicious."
+}

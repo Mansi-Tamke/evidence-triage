@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule detects uncommon executables loading vss_ps.dll, but the process running esentutl.exe is a legitimate Windows system process.",
+      "cites": ["E13", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author states that vss_ps.dll is often abused by attackers, but the rule's publication status is 'test' and it has no false-positive conditions.",
+      "cites": ["E2", "E5", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The loaded module vss_ps.dll is signed by Microsoft and is a legitimate Windows component, but the rule's high severity and test status suggest potential false positives.",
+      "cites": ["E11", "E14", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host has a high volume of events (5,016 in 5 of 15 recordings) but the rule's test status and lack of false-positive conditions mean this activity is not uncommon.",
+      "cites": ["E17", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author describes this activity as part of the ATT&CK 'Impact' tactic (TA0040) for 'Inhibit System Recovery', but the evidence shows no malicious indicators.",
+      "cites": ["E6", "E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's evidence does not indicate whether this activity is malicious or benign, as the rule's test status and lack of false-positive conditions mean it cannot be confidently classified.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is in test status and has no false-positive conditions, but the activity is a legitimate Windows process loading a signed system component. The high volume of events on the host suggests this is normal behavior, but the rule's test status and lack of specific false-positive conditions prevent a definitive conclusion."
+}

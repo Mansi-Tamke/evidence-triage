@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell UAC bypass methods, but the command line does not contain any known malicious payloads or indicators of compromise.",
+      "cites": ["E2", "E17", "E18", "E19"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran with high integrity and was started by a legitimate Windows process (fodhelper.exe), which is common in Windows environments.",
+      "cites": ["E11", "E16", "E21"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline, and the host has a high number of events, indicating normal activity patterns.",
+      "cites": ["E27", "E24", "E25"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author does not specify false-positive conditions, but the activity matches common legitimate PowerShell usage patterns.",
+      "cites": ["E4", "E17", "E18", "E19"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event record was written by the SYSTEM account, which is the logging provider's identity, not the account the activity ran as.",
+      "cites": ["E23"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's prevalence in the baseline is high, but the activity does not show signs of malicious behavior that would be unusual for the host.",
+      "cites": ["E24", "E25", "E27", "E28"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the activity is consistent with legitimate PowerShell usage but the rule's detection criteria are not specific enough to confirm malicious intent without additional context."
+}

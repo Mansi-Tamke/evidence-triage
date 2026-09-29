@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The alert describes a PowerShell process launched by regsvr32.exe with a command-line that includes a URL to a potentially malicious launcher script",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The process is running as the SYSTEM account, which is a high-privilege account",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The command-line for the PowerShell process is encrypted, which is a common technique for hiding malicious payloads",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert does not provide enough information to determine whether the activity is malicious or benign",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert shows a PowerShell process launched by regsvr32.exe with an encrypted command-line that points to a URL. However, the URL is truncated and the full command-line is not provided, so it's impossible to determine if the URL is malicious. The process is running as SYSTEM, which is a high-privilege account, but this doesn't necessarily indicate malicious activity. Without more information, it"
+  }

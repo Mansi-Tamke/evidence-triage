@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects successful logon from public IP via SMB, which can indicate publicly-exposed SMB port (E1).",
+      "cites": ["E1"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has a known false positive: legitimate or intentional inbound connections from public IP addresses on SMB port (E3).",
+      "cites": ["E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in test status, meaning it's not yet fully validated (E4).",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon came from IP 1.2.3.4, which is a public IP address (E13).",
+      "cites": ["E13"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' was logged on with NTLM authentication (E15).",
+      "cites": ["E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The security identifier S-1-0-0 is the 'Nobody' identity, used where no security identifier applies (E16).",
+      "cites": ["E16"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives (E3) and is in test status (E4), so the evidence doesn't conclusively determine if this is malicious. The activity could be legitimate or unintentional."
+}

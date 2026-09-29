@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects shell open key manipulation for persistence and UAC bypass, but the activity is not inherently malicious as it could be a legitimate system configuration change.",
+      "cites": ["E2", "E8", "E9"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's high severity and test publication status suggest potential false positives, but the widespread use of SYSTEM and PowerShell in the baseline indicates common legitimate activity.",
+      "cites": ["E3", "E5", "E10", "E14", "E19", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The registry value written contains PowerShell parameters that suppress prompts and run in the background, but this is a common configuration for system processes and not necessarily malicious.",
+      "cites": ["E11", "E12", "E13"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of specific false-positive conditions in the rule and the widespread prevalence of the activity in the baseline indicate that this is not uniquely malicious.",
+      "cites": ["E4", "E16", "E17", "E19", "E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's ATT&CK mappings (Persistence and Privilege Escalation) are broad categories that could include legitimate system behavior, so the activity does not definitively indicate malicious intent.",
+      "cites": ["E6", "E7", "E8", "E9"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows widespread legitimate use of SYSTEM and PowerShell, but the rule's test status and lack of specific false-positive conditions mean the activity could be benign or malicious without further context."
+}

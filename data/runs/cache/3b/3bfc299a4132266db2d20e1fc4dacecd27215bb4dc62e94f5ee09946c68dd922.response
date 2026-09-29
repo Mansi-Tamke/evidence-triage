@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event uses the built-in Local System account (S-1-5-18) which is common and not suspicious.",
+      "cites": ["E1", "E2", "E11", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate system processes that may trigger this rule.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in test status and has a low severity level, indicating it may not be reliable for production environments.",
+      "cites": ["E7", "E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not show any external communication or executable execution, so it is not indicative of malicious activity.",
+      "cites": ["E17", "E18"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's author documents that this activity is common in legitimate system processes, with the host accounting for 11,222 events in 8 of 15 recordings.",
+      "cites": ["E12", "E13", "E14"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the event uses a common system account and shows no external communication. More evidence would be needed to confirm malicious intent."
+}

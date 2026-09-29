@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The alert indicates a process spawn of regsvr32.exe with a URL parameter pointing to an external server",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The process was spawned by PowerShell with high integrity level",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The user account used is SYSTEM with a high integrity level",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert does not provide sufficient evidence to determine if the activity is malicious or benign",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert shows regsvr32.exe being called with a URL parameter, but the URL is internal (10.10.10.5) and the process is being run by SYSTEM with high integrity. Without additional context on the legitimacy of the URL or the purpose of the regsvr32 call, it's impossible to determine if this is malicious or benign."
+}

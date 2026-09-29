@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The alert describes a PowerShell event that could be a false positive for the rule 'Alternate PowerShell Hosts - PowerShell Module' due to the rule's documented false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher.",
+      "cites": ["E2", "E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet production-ready and may have false positives.",
+      "cites": ["E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not contain command line, script text, or executable names, so it cannot be determined if the activity was malicious.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host is widespread in the baseline, but the event's context does not provide enough information to determine if this activity is malicious.",
+      "cites": ["E14", "E11"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and the event lacks command line/script details, making it impossible to confirm malicious intent without more context."
+}

@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule detects potential PowerShell commands in registry run keys, which is what this event shows.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'medium' and is in a test release, indicating it may not be fully validated.",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has a known false positive: legitimate admin or third-party scripts, so this activity could be benign.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event shows a PowerShell command running as SYSTEM, which is common for legitimate administrative tasks.",
+      "cites": ["E11", "E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell command is a self-contained script that does not interact with external resources, which is typical for legitimate scripts.",
+      "cites": ["E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's prevalence data shows that both SYSTEM and PowerShell are widespread in the baseline, but the absence of a specific prevalence figure for this event does not confirm it is malicious.",
+      "cites": ["E12", "E13", "E15", "E16", "E17"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and the activity appears to be a common administrative task. The prevalence data shows widespread usage but does not confirm malicious intent. More context about the specific command or environment would be needed to decide."
+}

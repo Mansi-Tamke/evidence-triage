@@ -2,10 +2,10 @@
   "citations": {
     "distinct_ids_per_verdict": {
       "max": 24,
-      "median": 10.5,
-      "min": 7,
-      "n": 18,
-      "total": 210
+      "median": 10,
+      "min": 5,
+      "n": 465,
+      "total": 4734
     },
     "ids_not_in_the_bundle": {
       "count": 0,
@@ -17,41 +17,41 @@
       "verified"
     ],
     "per_claim": {
-      "max": 8,
+      "max": 9,
       "median": 2,
       "min": 1,
-      "n": 99,
-      "total": 224
+      "n": 2643,
+      "total": 5226
     },
     "share_of_bundle_cited": {
-      "max": 0.812,
-      "median": 0.4485,
-      "min": 0.2,
-      "n": 18,
-      "total": 8.682
+      "max": 0.824,
+      "median": 0.414,
+      "min": 0.171,
+      "n": 465,
+      "total": 201.888
     },
-    "verdicts_measured": 18
+    "verdicts_measured": 465
   },
   "claims": {
     "cited_in_bare": {
       "count": 0,
       "note": "an id named when none was shown - the parser rejects these too"
     },
-    "notes_filled": 36,
+    "notes_filled": 623,
     "per_verdict": {
       "max": 6,
-      "median": 6.0,
-      "min": 2,
-      "n": 36,
-      "total": 187
+      "median": 6,
+      "min": 1,
+      "n": 623,
+      "total": 3462
     },
     "supports": {
-      "benign": 14,
-      "context": 165,
-      "malicious": 8
+      "benign": 465,
+      "context": 2833,
+      "malicious": 164
     },
     "uncited_in_bare": {
-      "count": 88,
+      "count": 819,
       "note": "expected: the bare view contains no ids to cite (section 7.3)"
     },
     "uncited_where_required": {
@@ -63,81 +63,89 @@
   "cost": {
     "basis": "first attempts that actually called a model; retried calls may reuse a warm prefix cache, and cache hits ran no model at all",
     "done_reasons": {
-      "stop": 36
+      "stop": 283
     },
     "generate_seconds": {
-      "max": 511.0,
-      "median": 158.0,
-      "min": 67.9,
-      "n": 36,
-      "total": 6633.1
+      "max": 1474.2,
+      "median": 162.7,
+      "min": 47.5,
+      "n": 283,
+      "total": 53705.9
     },
-    "model_calls": 36,
+    "model_calls": 283,
     "prefill_seconds": {
-      "max": 679.9,
-      "median": 112.95,
-      "min": 15.5,
-      "n": 36,
-      "total": 6122.4
+      "max": 1313.6,
+      "median": 108.2,
+      "min": 12.9,
+      "n": 283,
+      "total": 41353.3
     },
     "prompt_tokens": {
       "max": 5385,
-      "median": 2041.0,
-      "min": 1076,
-      "n": 36,
-      "total": 83842
+      "median": 1967,
+      "min": 1075,
+      "n": 283,
+      "total": 606283
     },
     "response_tokens": {
-      "max": 525,
-      "median": 412.0,
-      "min": 220,
-      "n": 36,
-      "total": 14231
+      "max": 657,
+      "median": 417,
+      "min": 169,
+      "n": 283,
+      "total": 116686
     },
     "retried_calls_excluded": 0,
     "seconds": {
-      "max": 1070.6,
-      "median": 301.45,
-      "min": 83.8,
-      "n": 36,
-      "total": 12783.2
+      "max": 1797.8,
+      "median": 293.9,
+      "min": 60.6,
+      "n": 283,
+      "total": 103249.5
     },
-    "served_from_cache": 0,
+    "served_from_cache": 349,
     "thinking_chars": {
       "n": 0
     }
   },
   "counts": {
-    "alerts": 18,
+    "alerts": 158,
     "by_configuration": {
       "bare": {
-        "parsed": 18,
-        "records": 18
+        "parsed": 158,
+        "records": 158
       },
       "evidence": {
-        "parsed": 18,
-        "records": 18
+        "parsed": 155,
+        "records": 158
+      },
+      "full": {
+        "parsed": 155,
+        "records": 158
+      },
+      "verified": {
+        "parsed": 155,
+        "records": 158
       }
     },
-    "failed": 0,
-    "parse_rate": 1.0,
-    "parsed": 36,
-    "records": 36
+    "failed": 9,
+    "parse_rate": 0.986,
+    "parsed": 623,
+    "records": 632
   },
   "decisions": {
     "abstain_reason": {
-      "conflicting_evidence": 3,
-      "insufficient_evidence": 33
+      "conflicting_evidence": 49,
+      "insufficient_evidence": 574
     },
     "confidence": {
       "max": 0.75,
       "median": 0.7,
       "min": 0.5,
-      "n": 36,
-      "total": 23.849999999999998
+      "n": 623,
+      "total": 434.15
     },
     "model_decision": {
-      "abstain": 36
+      "abstain": 623
     }
   },
   "determinism": {
@@ -153,23 +161,26 @@
       "context_overflow": 0,
       "empty_response": 0,
       "not_json": 0,
-      "schema_invalid": 0,
+      "schema_invalid": 9,
       "timeout": 0,
       "unknown_evidence_id": 0
     },
-    "total": 0
+    "total": 9
   },
   "note": "computed from run records and Module 2 outputs only; no label file is read",
   "report_version": "1",
   "thin_bundles": {
     "criterion": "alerts python -m enrich health reports as thin, identified from evidence coverage before any model existed",
     "decisions": {
-      "abstain": 4
+      "abstain": 20
     },
     "failed_to_parse": [],
     "in_this_run": [
       "A-176fab276208",
-      "A-75789d6fdef3"
+      "A-75789d6fdef3",
+      "A-872c9845867a",
+      "A-92f9573220c2",
+      "A-f8b9ad331da1"
     ],
     "note": "the evidence datasheet states Module 3 should abstain on these. Whether an abstention is CORRECT is Module 5's question and is not asked here"
   }

@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI (Application Layer Security) to disable script logging and execute HTTP requests.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author states it detects 'code fragments found in small and obfuscated AMSI bypass PowerShell scripts', which is a known technique for evading security tools.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The PowerShell script block contains a .NET HTTP client (System.Net.WebClient) used to download data from a remote server.",
+      "cites": ["E9"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script block contains a base64-encoded string that is at least 40 characters long, indicating obfuscated data.",
+      "cites": ["E10"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script block uses PowerShell's Invoke-Expression to execute downloaded data, which is a common technique for running malicious code.",
+      "cites": ["E12"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The event was recorded under the SYSTEM account, which is a legitimate account for system processes but can be abused by malware.",
+      "cites": ["E13"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is designed to detect obfuscated AMSI bypass scripts, but the evidence shows the activity is system-level and the script's purpose is unclear without more context. The rule's high severity and obfuscation patterns suggest potential malicious activity, but the absence of specific URLs, IPs, or executable names prevents definitive classification. The system account usage is common and not a"
+}

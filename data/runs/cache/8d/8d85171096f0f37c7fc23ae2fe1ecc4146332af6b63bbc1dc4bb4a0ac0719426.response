@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects process handle requests on LSASS with access mask 0x10, which is a known legitimate access for LSASS processes.",
+      "cites": ["E1", "E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's known false positive indicates that legitimate software can access LSASS for legitimate reasons, and this event involves a legitimate PowerShell process.",
+      "cites": ["E3", "E7", "E8"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline, with 3,464 events across 8 recordings, indicating normal user activity.",
+      "cites": ["E13"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The executable 'powershell.exe' is widespread in the baseline, with 3,602 events across 9 recordings, indicating normal user activity.",
+      "cites": ["E14"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet fully validated in production environments.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's known false positive explicitly states that legitimate software accessing LSASS is a valid scenario, which this event satisfies.",
+      "cites": ["E3"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows legitimate user activity with widespread processes, but the rule's test status and known false positive suggest this could be benign. However, the rule's detection criteria and lack of command line details prevent definitive classification."
+}

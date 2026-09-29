@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.5,
+  "claims": [
+    {
+      "statement": "The alert indicates a successful logon event with NTLM authentication for user pgustavo from IP 1.2.3.4",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon event is classified as a 'Public IP' remote logon by the rule that fired",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule that fired is a high-severity rule for external remote SMB logons from public IP addresses",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The event is an audit success event (EventID 4624) indicating a successful logon",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon type is 3, which typically indicates a network logon",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The authentication package used is NTLM, which is less secure than Kerberos",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert describes a successful logon event with NTLM authentication from a public IP address, but the alert does not provide enough context to determine if this activity is malicious. The rule that fired is for external remote SMB logons from public IP addresses, which is a high-severity rule, but the alert does not specify if the IP address 1.2.3.4 is actually public or if this logon is part of"
+}

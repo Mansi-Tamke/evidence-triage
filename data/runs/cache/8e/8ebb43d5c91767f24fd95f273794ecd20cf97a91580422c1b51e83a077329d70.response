@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event is a standard PowerShell module import by the Local System account.",
+      "cites": ["E2", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate system processes.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet production-ready and may have false positives.",
+      "cites": ["E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event involves a standard PowerShell module import by the Local System account, which is common for system processes.",
+      "cites": ["E14", "E15"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's author documents that this activity is a known false positive for legitimate system processes using PowerShell directly without invocation of a dedicated interpreter.",
+      "cites": ["E6"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event does not contain any external communication or command execution that would indicate malicious activity.",
+      "cites": ["E17", "E18"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the event is a standard system process activity. More evidence would be needed to confirm malicious intent."
+}

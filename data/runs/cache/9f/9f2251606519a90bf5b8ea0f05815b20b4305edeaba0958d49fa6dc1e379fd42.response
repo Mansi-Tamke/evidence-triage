@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects base64-encoded PowerShell commands, which is a known technique for obfuscation and command execution.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule has a known false positive for administrative script libraries, which could explain this activity as benign.",
+      "cites": ["E4"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is in a test publication status, indicating it may not be fully validated for all environments.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as a user account with a high prevalence in the baseline, suggesting it is common and possibly legitimate.",
+      "cites": ["E33"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event was recorded under the SYSTEM account, which is the logging provider's identity and not the user account that ran the process.",
+      "cites": ["E29"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line uses PowerShell's -NonInteractive and -WindowStyle hidden parameters, which are typical for legitimate administrative tasks but could also be used maliciously.",
+      "cites": ["E20", "E21"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "conflicting_evidence",
+  "notes": "The rule's false positive for administrative scripts (E4) and the user account's high prevalence (E33) suggest benign activity, but the rule's test status (E5) and the command line's obfuscation (E2) indicate potential malicious activity. The evidence points both ways, so the decision cannot be settled."
+}

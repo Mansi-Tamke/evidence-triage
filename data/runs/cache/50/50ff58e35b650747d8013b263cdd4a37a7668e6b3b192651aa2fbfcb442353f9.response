@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule fired for a high-severity event that detects PowerShell commandlets from exploitation frameworks, but the rule is marked as 'test' in the pinned release and has no false-positive conditions specified.",
+      "cites": ["E1", "E2", "E3", "E5", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule tags the activity as belonging to multiple ATT&CK techniques related to discovery and execution, but the specific commandlets used (Invoke-PsExec, Out-String, ForEach-Object) are common and non-malicious in legitimate PowerShell usage.",
+      "cites": ["E8", "E9", "E10", "E11", "E12", "E13", "E14", "E15", "E25"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline (4,978 events across 8 recordings), indicating legitimate user activity rather than malicious behavior.",
+      "cites": ["E21"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.theshire.local' has a high event count (47,426 events in 8 recordings) and logs to multiple providers with diverse executables, suggesting normal system activity.",
+      "cites": ["E18", "E19"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's test status and lack of false-positive conditions mean that the alert could be a false positive, but the evidence does not confirm whether the commandlets are malicious or benign.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is marked as 'test' and has no false-positive conditions, so the alert could be a false positive. The account and host are widespread, but the rule's detection logic is not specific enough to confirm malicious activity. The commandlets used are common in legitimate PowerShell scripts."
+}

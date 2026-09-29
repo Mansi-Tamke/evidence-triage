@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.6,
+  "claims": [
+    {
+      "statement": "The rule that fired is a high-severity rule for suspicious PowerShell invocations, but it has a known false positive for very special/sneaky PowerShell scripts.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status, which suggests it may not be fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread across the baseline, but the rule's false positive condition applies to very special/sneaky scripts, which may not be the case here.",
+      "cites": ["E13", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not contain any network activity or external communication, which is a common characteristic of benign PowerShell usage.",
+      "cites": ["E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's documentation indicates it detects suspicious command parameters, but the specific command used here is 'New-Object' with a type name that is a known cryptographic service provider, which is a common and legitimate PowerShell usage pattern.",
+      "cites": ["E7", "E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's false positive condition for 'very special/sneaky PowerShell scripts' is not met by this event, as the event does not show any external communication or network activity.",
+      "cites": ["E4", "E15"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the event shows no external communication and uses a common PowerShell command. Without more context on the specific script or command, it's unclear if this is malicious."
+}

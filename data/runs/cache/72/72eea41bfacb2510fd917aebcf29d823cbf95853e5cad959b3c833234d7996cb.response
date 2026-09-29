@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious process patterns used in NTDS.DIT exfiltration, but it is a test rule with no known false positives.",
+      "cites": ["E2", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran as the Administrator account with high integrity, which is common for legitimate administrative tasks.",
+      "cites": ["E15", "E20", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet production-ready and may have false positives.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is not uncommon on this host, as it logs 11,184 events in 1 of 15 recordings.",
+      "cites": ["E21"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule does not provide any specific false-positive conditions, so it may be triggered by legitimate administrative actions.",
+      "cites": ["E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of a prevalence figure for this activity means it is not rare, but the rule's test status suggests it may be a false positive.",
+      "cites": ["E24", "E21"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is a test rule with no known false positives, and the activity is common for administrative tasks. However, the rule's test status and lack of specific false-positive conditions make it difficult to determine if this is malicious or benign without more context."
+}

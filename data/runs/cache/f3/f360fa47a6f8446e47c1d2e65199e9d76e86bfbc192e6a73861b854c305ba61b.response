@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The alert describes a process execution of mshta.exe with a command line that runs a PowerShell command to get the sysmon service status.",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line uses a vbscript:Execute() to run a PowerShell command that retrieves the sysmon service status.",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert's rule is triggered for high severity with tags indicating potential malicious activity including attack.stealth and attack.t1140.",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity could be benign if the user is authorized to run sysmon service checks for system monitoring purposes.",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert does not provide evidence of malicious intent or context that would confirm the activity is malicious.",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is not clearly malicious because the sysmon service is a legitimate system monitoring service that could be checked by authorized users.",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert describes a process execution of mshta.exe with a command line that runs a PowerShell command to get the sysmon service status. The rule is triggered for high severity with tags indicating potential malicious activity, but the activity could be benign if the user is authorized to run sysmon service checks. The alert does not provide evidence of malicious intent or context that would rule"
+}

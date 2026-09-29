@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell command line parameters used in Empire, but it has a known false positive for other tools that incidentally use the same parameters.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status, which suggests it may not be fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains the -EncodedCommand parameter, indicating a base64-encoded script, but the full command line is truncated and not available for analysis.",
+      "cites": ["E17", "E33"],
+      "supports": "context"
+    },
+    {
+      "statement": "The parent process was invoked with a URL to a local network address (10.10.10.5), which is a private IP range, but this does not confirm malicious intent as it could be legitimate internal traffic.",
+      "cites": ["E20", "E23", "E24"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'MORDOR\\pgustavo', who is widespread in the baseline, but this does not indicate malicious activity as widespread users can be legitimate.",
+      "cites": ["E25", "E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell process was launched by regsvr32.exe, which is a legitimate Windows process, but the command line parameters suggest potential malicious activity.",
+      "cites": ["E14", "E15", "E16"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, the command line is truncated, and the private IP address could be legitimate internal traffic. The widespread nature of the user and process does not confirm malicious intent. Without full command line analysis, it's impossible to determine if this is malicious or benign."
+}

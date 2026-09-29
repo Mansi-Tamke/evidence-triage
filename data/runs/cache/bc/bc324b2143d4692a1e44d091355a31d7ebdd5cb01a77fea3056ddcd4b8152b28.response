@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule 'Suspicious PowerShell Parent Process' is a high-severity rule that detects suspicious PowerShell parent processes, but it has a known false positive for other scripts.",
+      "cites": ["E2", "E4", "E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a 'test' publication status, indicating it is not yet fully validated for production use.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'WORKSTATION5\\wardog', who has a history of 5,016 events across 5 of 15 recordings, suggesting a normal user behavior pattern.",
+      "cites": ["E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell process was started by a legitimate Windows executable 'mshta.exe' from the system directory, which is a common Windows process for executing scripts.",
+      "cites": ["E16", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell command executed was 'Get-Service sysmon', which is a common administrative task and not inherently malicious.",
+      "cites": ["E13"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity is part of the ATT&CK 'Execution' tactic and technique T1059.001 (PowerShell), but this does not confirm malicious intent as it is a common technique.",
+      "cites": ["E6", "E7"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the activity appears to be a legitimate administrative task. The user has a normal activity pattern, and the PowerShell command is common. However, the rule's false positive documentation and test status mean the evidence is not conclusive for malicious intent."
+}

@@ -1,0 +1,28 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule that fired is a high-severity rule for detecting suspicious PowerShell invocations, but it has known false positives for very special/sneaky scripts and is currently in a test publication status.",
+      "cites": ["E2", "E3", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.theshire.local' has a high event volume (47,426 events) and the user 'pgustavo' is widespread across the baseline (4,559 events), indicating normal user activity patterns.",
+      "cites": ["E10", "E13"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The PowerShell command payload is truncated, so we cannot verify the full command or its intent, which is critical for determining malicious intent.",
+      "cites": ["E16", "E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's ATT&CK mapping (T1059.001) and execution tactic (TA0002) are standard for PowerShell, but the presence of a high-severity rule with known false positives and test status does not confirm malicious activity.",
+      "cites": ["E6", "E7"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The truncated command payload prevents full analysis of the command's intent, and the rule's known false positives and test status mean the alert cannot be confirmed malicious without more evidence."
+}

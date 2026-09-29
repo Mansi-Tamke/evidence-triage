@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule fired for 'External Remote RDP Logon from Public IP' detects successful logons from public IPs via RDP, which can indicate publicly exposed RDP ports.",
+      "cites": ["E1"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents a known false positive: legitimate or intentional inbound connections from public IPs on the RDP port.",
+      "cites": ["E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon was authenticated through the 'Negotiate' package, which is typical for RDP connections.",
+      "cites": ["E20"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'WORKSTATION5$' ends in '$', indicating it is a computer account rather than a user account.",
+      "cites": ["E16"],
+      "supports": "context"
+    },
+    {
+      "statement": "The logon type 10 indicates a remote interactive logon, such as Remote Desktop.",
+      "cites": ["E22"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'WORKSTATION5$' is widespread in the baseline, with 487 events across 11 of 14 recordings, suggesting it is a legitimate system account.",
+      "cites": ["E26"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule has known false positives and the account is widespread, but the alert lacks specific indicators of malicious intent beyond the rule's detection. The rule's false positive documentation and prevalence data suggest benign activity, but the absence of additional context (e.g., user intent, specific attack patterns) prevents a definitive conclusion."
+}

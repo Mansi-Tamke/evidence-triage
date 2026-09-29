@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects potentially suspicious child processes of regsvr32.exe, but it has a known false positive that can rarely occur.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'high' but is in a 'test' publication status, indicating it may not be fully validated.",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains a PowerShell encoded command that is 1924 characters long, starting with '-enc SQBGACgAJABQAFMAVgBFAHIAcwBJAG8ATgBUAGEAQgBMAGUALgBQAFMAVgBFAFIAUwBJAE8AbgAuAE0AQQBKAG8AUgAgAC0ARwBlACAAMwAp...'",
+      "cites": ["E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains the URL http://10.10.10.5:8444/launcher.sct, which is a private IP address (RFC 1918) within a local network, not on the public internet.",
+      "cites": ["E20", "E23"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'MORDOR\\pgustavo', which is widespread in the pinned baseline (4,914 events across 8 of 14 recordings), but the host 'WORKSTATION5.mordor.local' has a low event count (2,124 events in 1 of 15 recordings).",
+      "cites": ["E25", "E27", "E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity belongs to the ATT&CK 'Stealth' tactic (TA0005) and technique T1218.010, 'System Binary Proxy Execution: Regsvr32', but the evidence does not confirm malicious intent beyond the rule's definition.",
+      "cites": ["E6", "E7"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the command line shows a potentially malicious PowerShell command with a private IP address. However, the evidence does not definitively confirm malicious intent due to the rule's false positive risk and the lack of additional context about the command's content."
+}

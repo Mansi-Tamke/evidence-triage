@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI, which is a known technique for evading security detection.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author does not specify any false-positive conditions, so the alert could be a false positive.",
+      "cites": ["E4"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is in a test publication status, which suggests it may not be fully validated for false positives.",
+      "cites": ["E5"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The PowerShell script block contains HTTP requests, which could be part of legitimate administrative tasks.",
+      "cites": ["E9"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The script block contains base64-encoded data, which is common in legitimate PowerShell scripts for encoding data.",
+      "cites": ["E10"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The script block uses PowerShell's backtick escape, which is a common feature in PowerShell and not indicative of malicious activity.",
+      "cites": ["E11"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "conflicting_evidence",
+  "notes": "The alert triggers a high-severity rule that detects obfuscated AMSI bypass scripts, but the rule's test status and lack of false-positive conditions make it difficult to determine if this is malicious. The presence of HTTP requests and base64 encoding could be legitimate, but the rule's context suggests potential malicious activity."
+}

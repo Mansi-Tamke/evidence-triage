@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule fired detects known malicious service installs that appear in cases of Cobalt Strike beacon privilege escalation or lateral movement",
+      "cites": ["E1"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author names no specific false-positive conditions, only a placeholder note",
+      "cites": ["E3"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command the service runs contains PowerShell's -EncodedCommand parameter with a base64-encoded script",
+      "cites": ["E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command the service runs contains PowerShell's -NoProfile parameter",
+      "cites": ["E13"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command the service runs contains PowerShell's -WindowStyle parameter set to run with no visible window",
+      "cites": ["E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread across the baseline, with 4,978 events in 8 of 14 recordings",
+      "cites": ["E19"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule detects Cobalt Strike activity but does not confirm the specific command is malicious. The widespread nature of the account and the presence of common PowerShell parameters do not definitively indicate malicious intent. The rule's test status and lack of false-positive conditions suggest potential for false positives, but the evidence does not confirm the activity is or"
+}

@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell command line parameters used in Empire, but it has a known false positive for other tools that incidentally use the same parameters.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status and is not yet officially released, which may indicate it is not fully validated.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity ran as the user 'THESHIRE\\pgustavo', who is widespread in the baseline but not necessarily malicious.",
+      "cites": ["E27"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell process was started by 'fodhelper.exe', a Windows system process that may be legitimate but could be part of a legitimate or malicious activity.",
+      "cites": ["E14", "E15", "E16"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line parameters used (-NonInteractive, -NoProfile, -WindowStyle Hidden) are common in legitimate PowerShell scripts but could be used for malicious purposes.",
+      "cites": ["E17", "E18", "E19"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status as 'test' and the presence of known false positives indicate that the evidence does not conclusively determine whether this activity is malicious or benign.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is in test status and has known false positives, so the evidence does not conclusively determine if this activity is malicious or benign."
+}

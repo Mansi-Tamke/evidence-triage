@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections looking for powershell.exe",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's known false positives include Citrix ConfigSync.ps1, MSP Detection Searcher, and programs using PowerShell directly without invocation of a dedicated interpreter",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'medium' and is in a test publication status",
+      "cites": ["E3", "E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell engine was hosted by 'C:\\windows\\system32\\wbem\\wmiprvse.exe', which is a legitimate Windows component for WMI operations",
+      "cites": ["E10"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event was recorded under the built-in Local System account (S-1-5-18), which is common for system-level operations",
+      "cites": ["E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is widespread in the pinned baseline, with 11,222 events across 8 of 15 recordings for this host type",
+      "cites": ["E12"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule is designed to detect potential bypasses but has known false positives. The event involves a legitimate system process (wmiprvse.exe) running under SYSTEM, which is common. The rule's false positive examples and widespread nature of the activity suggest benign behavior, but the truncated payload and lack of specific command details prevent definitive classification. The"
+  }

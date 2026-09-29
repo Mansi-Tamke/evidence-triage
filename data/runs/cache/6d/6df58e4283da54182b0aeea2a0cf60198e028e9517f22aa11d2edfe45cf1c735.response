@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event shows a standard PowerShell host (wmiprvse.exe) running as SYSTEM with no external communication.",
+      "cites": ["E1", "E2", "E10", "E11", "E14", "E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1, MSP Detection Searcher, and programs using PowerShell directly without invocation of a dedicated interpreter, which are common legitimate activities.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host (MORDORDC.theshire.local) is widespread in the baseline, with 11,222 events across 8 of 15 recordings, indicating this is a normal system activity pattern.",
+      "cites": ["E12", "E15"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's publication status is 'test' and it is tagged with ATT&CK technique T1059.001 (PowerShell), but the event shows no signs of malicious activity like external communication or unusual command execution.",
+      "cites": ["E7", "E9", "E17"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event's PowerShell payload was truncated, so the full command text is not available to confirm malicious intent.",
+      "cites": ["E18"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives for legitimate activities, and the event shows standard system behavior with no external communication. The truncated payload prevents full analysis, and the host's prevalence in the baseline suggests benign activity."
+}

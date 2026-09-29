@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell command line parameters used in Empire, but it has a known false positive for other tools that incidentally use the same parameters.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'high' but is in 'test' status in the pinned rule release, indicating it may not be fully validated.",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains PowerShell's -EncodedCommand parameter, which is a common feature for legitimate PowerShell scripts but can also be used for malicious payloads.",
+      "cites": ["E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran as the SYSTEM account, which is a common account for legitimate system processes but can also be used by malicious actors.",
+      "cites": ["E22"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is widespread in the pinned baseline, with the host accounting for 6,397 events in 8 of 15 recordings, suggesting it is common and not necessarily malicious.",
+      "cites": ["E23"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that the activity is not uncommon, as the host logs to 7 distinct providers and runs 19 distinct executables under 6 distinct accounts, indicating normal system behavior.",
+      "cites": ["E24"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the command line parameters used are common in legitimate PowerShell scripts. The activity is widespread in the baseline, but the rule's false positive documentation and test status suggest it may not be malicious. More specific evidence about the payload would be needed to confirm."
+}

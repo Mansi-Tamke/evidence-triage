@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.7,
+  "claims": [
+    {
+      "statement": "The alert indicates a PowerShell command invocation by user pgustavo on host WORKSTATION5.theshire.local",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The command invocation attempts to create a new object of type SysTEm.NET.WeBCLIEnT",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The command invocation uses a PowerShell module that is flagged as suspicious by the rule",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The alert's rule level is high, indicating potential severity",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The command invocation uses a base64-encoded string that may be a PowerShell command",
+      "cites": [],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity described does not provide sufficient evidence to determine if it is malicious or benign",
+      "cites": [],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert describes a PowerShell command invocation that attempts to create a WebClient object, but the command is encoded and the context is insufficient to determine malicious intent. The rule flags it as suspicious but the evidence does not confirm malicious activity."
+}

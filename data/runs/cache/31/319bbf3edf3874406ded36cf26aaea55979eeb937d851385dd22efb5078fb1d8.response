@@ -1,0 +1,33 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI, but the evidence does not confirm the script's malicious intent or behavior.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is published at severity level 'high' but has a 'test' status in the pinned rule release, indicating it may not be fully validated.",
+      "cites": ["E3", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The script block contains HTTP client code and base64 data, but no specific URLs or addresses are present, making it impossible to determine the target or payload.",
+      "cites": ["E9", "E10", "E19"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline but the rule does not specify false positives for this account, so prevalence alone does not confirm benign activity.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author describes it as detecting obfuscated AMSI bypass scripts, but the evidence does not confirm whether the script is malicious or benign without additional context.",
+      "cites": ["E2"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows the rule detects obfuscated scripts but lacks specific indicators of malicious intent. The script contains HTTP client code and base64 data without URLs, and the account is widespread but not exclusively benign. The rule's test status and lack of false-positive conditions mean the evidence does not conclusively determine malicious or benign activity."
+}

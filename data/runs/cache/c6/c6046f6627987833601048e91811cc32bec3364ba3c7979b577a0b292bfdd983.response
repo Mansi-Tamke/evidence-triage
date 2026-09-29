@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell execution with a base64-encoded command, which is a common technique for malicious payloads.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is published at a test status and has no specific false-positive conditions, so it may have false positives.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process ran as SYSTEM and was started by cmd.exe, which is a common benign activity for system processes.",
+      "cites": ["E25", "E16"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The command line contains multiple PowerShell parameters that are often used in malicious scripts to hide execution.",
+      "cites": ["E18", "E19", "E20", "E21", "E22"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule's author describes it as detecting a base64 payload, but the actual command line is truncated, so the full payload cannot be verified.",
+      "cites": ["E17", "E23", "E33"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is widespread in the baseline, but the rule's test status and lack of false-positive conditions suggest it may not be malicious.",
+      "cites": ["E26", "E29", "E30"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule detects PowerShell with base64 command, but the command line is truncated and the rule is in test status with no false-positive conditions. The activity is widespread but the rule's test status and truncation make it impossible to confirm if the payload is malicious."
+}

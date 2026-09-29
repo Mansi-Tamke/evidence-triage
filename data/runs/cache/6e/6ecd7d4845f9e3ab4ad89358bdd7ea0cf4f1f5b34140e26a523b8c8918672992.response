@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI, which is a known technique for evading security detection.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is published at severity level 'high' and tagged with ATT&CK tactics related to defense impairment and execution, indicating potential malicious intent.",
+      "cites": ["E3", "E6", "E7", "E8"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The PowerShell script block contains HTTP client operations and base64-encoded data, which may indicate data exfiltration or command-and-control communication.",
+      "cites": ["E9", "E10"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread across the baseline, but this does not confirm benign activity as the rule does not specify false positives for this account.",
+      "cites": ["E17", "E18"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', which suggests the rule may not be fully validated or could have false positives.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not contain any URLs, IPs, or ports, making it difficult to determine if the activity is malicious without additional context.",
+      "cites": ["E19"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule detects obfuscated PowerShell scripts that bypass AMSI, but the absence of URLs, IPs, or ports in the event makes it impossible to confirm malicious intent. The account is widespread, but the rule does not specify false positives for this account. The rule is in 'test' status, which may indicate false positives. More evidence about the command's destination is needed to determine if this "
+}

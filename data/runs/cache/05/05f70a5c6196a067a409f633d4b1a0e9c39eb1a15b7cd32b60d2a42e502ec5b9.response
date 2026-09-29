@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects potential CobaltStrike service installations that may indicate privilege escalation or lateral movement, but the rule's author states it is unlikely to be a false positive.",
+      "cites": ["E2"],
+      "supports": "context"
+    },
+    {
+      "statement": "The registry value written contains PowerShell's -EncodedCommand parameter with a base64-encoded script, which is a common technique for executing malicious payloads without visible windows.",
+      "cites": ["E14"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The registry value written also contains PowerShell's -NoProfile and -WindowStyle parameters, which are typical for stealthy command execution.",
+      "cites": ["E15", "E16"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process that ran was services.exe, a legitimate Windows system executable, but the registry value written is suspicious due to the encoded command.",
+      "cites": ["E13", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION6.theshire.local' has a high prevalence of the SYSTEM account and services.exe in the baseline, but the rule's test status and lack of specific false-positive conditions mean this activity could be benign.",
+      "cites": ["E21", "E22", "E23", "E24"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test status and has no specific false-positive conditions, so the activity could be a false positive despite the suspicious registry value.",
+      "cites": ["E5", "E4"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule is in test status and has no specific false-positive conditions, but the registry value contains encoded PowerShell commands which are suspicious. However, the prevalence of SYSTEM and services.exe in the baseline suggests this could be benign. The rule's author states it is unlikely to be a false positive, but the test status and lack of specific false-positive conditions mean more data,"
+  }

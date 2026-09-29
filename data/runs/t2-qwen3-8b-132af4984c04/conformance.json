@@ -41,12 +41,12 @@
     }
   },
   "cost": {
-    "basis": "first attempts only; retried calls may reuse a warm prefix cache",
+    "basis": "first attempts that actually called a model; retried calls may reuse a warm prefix cache, and cache hits ran no model at all",
     "done_reasons": {},
-    "first_attempt_calls": 1,
     "generate_seconds": {
       "n": 0
     },
+    "model_calls": 1,
     "prefill_seconds": {
       "n": 0
     },
@@ -72,6 +72,7 @@
       "n": 1,
       "total": 294.8
     },
+    "served_from_cache": 0,
     "thinking_chars": {
       "n": 0
     }

@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell spawned by WmiPrvSE, which could indicate lateral movement via WMI.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule has known false positives for AppvClient, CCM, and WinRM, which are legitimate system processes.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The activity ran as the user 'THESHIRE\\pgustavo', a common account in the baseline with 4,773 events across 8 recordings.",
+      "cites": ["E29", "E30"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The PowerShell command line uses -EncodedCommand, -NoProfile, and -WindowStyle 1, which are common in legitimate system processes.",
+      "cites": ["E20", "E21", "E22"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event was recorded under the NT AUTHORITY\\SYSTEM identity, which is the logging provider's own identity and not the account the activity ran as.",
+      "cites": ["E26"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's author documents that this activity is part of the ATT&CK Execution tactic (T1047) and technique T1059.001 (PowerShell), which are legitimate system behaviors.",
+      "cites": ["E9", "E10"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives for AppvClient, CCM, and WinRM, which are legitimate system processes. The user account is widespread in the baseline. The command line parameters are common in legitimate processes. However, the rule's detection logic is not specific enough to rule out malicious activity without more context."
+}

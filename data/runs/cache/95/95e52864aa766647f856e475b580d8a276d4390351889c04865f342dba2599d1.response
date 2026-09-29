@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event shows a standard PowerShell execution by the SYSTEM account without external communication.",
+      "cites": ["E2", "E10", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate system processes that run without invoking a dedicated interpreter.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event shows a standard PowerShell module query by the SYSTEM account using the wbemprvse.exe host, which is a common Windows component for WMI operations.",
+      "cites": ["E10", "E11", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet production-ready and may have false positives.",
+      "cites": ["E7"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not show any external communication or executable invocation, so it cannot be classified as malicious activity.",
+      "cites": ["E17", "E18"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's known false positives include legitimate system processes that run without invoking a dedicated interpreter, which is exactly what this event describes.",
+      "cites": ["E4", "E5", "E6"],
+      "supports": "benign"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The alert describes a standard PowerShell module query by SYSTEM using wbemprvse.exe, which is a common Windows WMI operation. The rule has known false positives for legitimate system processes, and the event shows no external communication. However, the rule's test status and prevalence data do not conclusively prove benign or malicious, so the decision is abstained."
+}

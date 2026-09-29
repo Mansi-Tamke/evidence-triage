@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event is a normal Windows PowerShell module operation by the SYSTEM account.",
+      "cites": ["E2", "E11", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate system processes.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell engine was hosted by wbem\rmiprvse.exe, a legitimate Windows component for managing system configurations.",
+      "cites": ["E10"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event is part of a normal Windows PowerShell module operation, as evidenced by the command 'Export-ModuleMember' from the DscResources module.",
+      "cites": ["E18", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'MORDORDC.theshire.local' is a common Windows host in the baseline, with 11,222 events across 8 of 15 recordings.",
+      "cites": ["E12", "E14"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's publication status is 'test', indicating it is not yet finalized and may have false positives.",
+      "cites": ["E7"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the event is a normal PowerShell module operation by SYSTEM. The evidence does not conclusively prove malicious activity, as the rule's false positives include legitimate system processes."
+}

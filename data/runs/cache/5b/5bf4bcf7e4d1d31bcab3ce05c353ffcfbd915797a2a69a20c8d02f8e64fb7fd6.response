@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule fired for a suspicious PowerShell execution with base64-encoded command line, which matches the rule's description of detecting command lines with base64 payloads.",
+      "cites": ["E1", "E2", "E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The parent process was a legitimate Windows system process (regsvr32.exe) that was invoked with a URL to a local network address, which is common for legitimate software updates or installations.",
+      "cites": ["E15", "E20", "E23"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The activity ran as a user account (MORDOR\\pgustavo) that is widespread in the baseline, but the event was logged under the SYSTEM account, which is the logging provider's identity and not the account the activity ran as.",
+      "cites": ["E25", "E26", "E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell command line includes parameters that are typically used for stealthy execution (no profile, hidden window), but these are also common in legitimate administrative tasks.",
+      "cites": ["E18", "E19", "E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status and has no specific false-positive conditions documented, so it may have legitimate false positives.",
+      "cites": ["E3", "E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The activity is not uniquely malicious because the command line was truncated, so the full command line cannot be analyzed for malicious content.",
+      "cites": ["E33"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "conflicting_evidence",
+  "notes": "The evidence shows both potential malicious indicators (base64 command line, local network URL) and benign indicators (legitimate Windows processes, widespread user account). The rule's test status and lack of false-positive conditions add uncertainty. The truncated command line prevents full analysis."
+}

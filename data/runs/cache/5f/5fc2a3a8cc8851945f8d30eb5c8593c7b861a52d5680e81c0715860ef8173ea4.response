@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event uses the built-in SYSTEM account with no external communication.",
+      "cites": ["E2", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate system processes.",
+      "cites": ["E4", "E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell engine was hosted by wbem\rmiprvse.exe, a standard Windows component for WMI, not a malicious process.",
+      "cites": ["E10"],
+      "supports": "context"
+    },
+    {
+      "statement": "The event does not show any external communication or network activity, which is necessary for malicious PowerShell execution.",
+      "cites": ["E17"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule's prevalence in the baseline is high (11,222 events in 8 of 15 recordings), indicating this activity is common and not malicious.",
+      "cites": ["E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The absence of a prevalence figure for this specific activity means it is not rare, but the baseline shows it is widespread.",
+      "cites": ["E16"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule's false positives and common usage of SYSTEM account with WMI indicate benign activity, but the truncated payload and lack of specific malicious indicators prevent a definitive conclusion."
+}

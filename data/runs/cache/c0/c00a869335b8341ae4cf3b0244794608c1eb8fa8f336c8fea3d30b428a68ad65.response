@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule detects PowerShell code written to the registry as a service, which is a high-severity activity in the ATT&CK Execution tactic.",
+      "cites": ["E2", "E3", "E6", "E7"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The registry value contains PowerShell's -EncodedCommand parameter with a base64-encoded script, indicating a potentially malicious command.",
+      "cites": ["E9"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The registry value contains PowerShell's -NoProfile and -WindowStyle parameters, which are common in legitimate system services but could be used for stealth.",
+      "cites": ["E10", "E11"],
+      "supports": "context"
+    },
+    {
+      "statement": "The process running is services.exe, a legitimate Windows system executable, but the context of the registry write suggests potential service execution.",
+      "cites": ["E8", "E12"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host is observed to have a high volume of system events, with the SYSTEM account being widespread across the baseline, indicating normal system activity.",
+      "cites": ["E14", "E17"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule is in a 'test' publication status, which means it may not be fully validated for false positives.",
+      "cites": ["E5"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The evidence shows potential malicious indicators (encoded command, service execution) but also strong benign context (SYSTEM account, widespread services.exe, high baseline activity). The rule's test status and lack of specific false-positive conditions make it difficult to conclusively determine malicious intent without more context."
+}

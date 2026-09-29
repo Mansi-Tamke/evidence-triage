@@ -1,0 +1,38 @@
+{
+  "model_decision": "abstain",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The rule that fired is a high-severity rule for detecting suspicious PowerShell parent processes, but it has a known false positive for other scripts.",
+      "cites": ["E2", "E4"],
+      "supports": "context"
+    },
+    {
+      "statement": "The rule is in a test publication status, which suggests it may not be fully validated or may have false positives.",
+      "cites": ["E5"],
+      "supports": "context"
+    },
+    {
+      "statement": "The command line contains a base64-encoded PowerShell command that is 1924 characters long, indicating a potentially malicious script execution.",
+      "cites": ["E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line includes the -EncodedCommand parameter, which is commonly used to execute scripts without visible windows, a behavior associated with malicious activity.",
+      "cites": ["E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line specifies a private IP address (10.10.10.5) for the launcher script, which is a common indicator of internal network activity, but this could be legitimate if the host is part of a private network.",
+      "cites": ["E23", "E24"],
+      "supports": "context"
+    },
+    {
+      "statement": "The account 'MORDOR\\pgustavo' is widespread in the baseline, but this does not necessarily indicate benign activity as the account is used by multiple users.",
+      "cites": ["E30"],
+      "supports": "context"
+    }
+  ],
+  "abstain_reason": "insufficient_evidence",
+  "notes": "The rule has known false positives and is in test status, but the command line shows encoded PowerShell commands. The private IP address could be legitimate, but the encoded command suggests potential malicious activity. Without more context on the network or the user's activity, it's impossible to determine if this is malicious or benign."
+}
