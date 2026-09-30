@@ -1,6 +1,6 @@
 {
   "counts": {
-    "labels": 64,
+    "labels": 146,
     "lookalike_alerts": 8,
     "real_alerts": 150
   },
@@ -22,13 +22,13 @@
     },
     {
       "check": "label schema",
-      "detail": "64 labels valid",
+      "detail": "146 labels valid",
       "status": "PASS"
     },
     {
       "check": "label coverage",
-      "detail": "82 of 140 scoreable alerts are still unlabelled (12 quarantined alert(s) unlabelled and not required)",
-      "status": "PENDING"
+      "detail": "all 140 scoreable alerts are labelled (12 quarantined alert(s) unlabelled and not required)",
+      "status": "PASS"
     },
     {
       "check": "pairs",
@@ -47,12 +47,12 @@
     },
     {
       "check": "class balance",
-      "detail": "benign 8, malicious 56 - minority class under 20%",
-      "status": "WARN"
+      "detail": "benign 43, malicious 103",
+      "status": "PASS"
     },
     {
       "check": "rationale quality",
-      "detail": "all 64 rationales describe their alert",
+      "detail": "all 146 rationales describe their alert",
       "status": "PASS"
     },
     {
@@ -63,8 +63,8 @@
   ],
   "status": {
     "FAIL": 0,
-    "PASS": 7,
-    "PENDING": 3,
-    "WARN": 1
+    "PASS": 9,
+    "PENDING": 2,
+    "WARN": 0
   }
 }

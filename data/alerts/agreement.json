@@ -12,25 +12,25 @@
     "lookalike_alerts": 8,
     "lookalike_labelled": 8,
     "real_alerts": 150,
-    "real_labelled": 56,
-    "real_unlabelled": 94
+    "real_labelled": 138,
+    "real_unlabelled": 12
   },
   "disagreements": [],
   "labellers": {
     "lookalike": 8,
-    "mansi": 56
+    "mansi": 138
   },
   "settled": {
     "by_label": {
-      "benign": 8,
-      "malicious": 56
+      "benign": 43,
+      "malicious": 103
     },
     "by_source": {
       "dataset_metadata": 55,
       "lookalike_template": 8,
-      "manual_review": 1
+      "manual_review": 83
     },
-    "total": 64
+    "total": 146
   },
   "suspect_rationales": []
 }
