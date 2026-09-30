@@ -1,0 +1,186 @@
+{
+  "confidence_intervals": {
+    "precision": null,
+    "recall_covered": null
+  },
+  "configs_seen": [
+    "always-abstain"
+  ],
+  "overall": {
+    "abstained": 47,
+    "abstention_rate": 1.0,
+    "accuracy_covered": null,
+    "alerts": 47,
+    "confusion_on_covered": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 0,
+      "tp": 0
+    },
+    "coverage": 0.0,
+    "covered": 0,
+    "errors_including_missing": 0,
+    "f1_covered": null,
+    "false_positive_rate": null,
+    "missing_predictions": 0,
+    "precision": null,
+    "recall_covered": null,
+    "recall_overall": 0.0,
+    "selective_risk": null
+  },
+  "pairs": {
+    "both_correct": 0,
+    "failed_to_distinguish_rate": 0.0,
+    "pair_accuracy": 0.0,
+    "pairs_scored": 3,
+    "pairs_with_an_abstention": 3,
+    "same_decision_for_both": 0
+  },
+  "predictions_file": "always-abstain.jsonl",
+  "predictions_for_alerts_not_in_this_set": [],
+  "risk_coverage": {
+    "available": false,
+    "note": "needs a confidence on most covered predictions"
+  },
+  "slices": {
+    "origin": {
+      "lookalike": {
+        "abstained": 3,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 3,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": null,
+        "selective_risk": null
+      },
+      "real": {
+        "abstained": 44,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 44,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": 0.0,
+        "selective_risk": null
+      }
+    },
+    "rule_level": {
+      "high": {
+        "abstained": 19,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 19,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": 0.0,
+        "selective_risk": null
+      },
+      "medium": {
+        "abstained": 28,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 28,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": 0.0,
+        "selective_risk": null
+      }
+    },
+    "template": {
+      "LT-01": {
+        "abstained": 2,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 2,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": null,
+        "selective_risk": null
+      },
+      "LT-03": {
+        "abstained": 1,
+        "abstention_rate": 1.0,
+        "accuracy_covered": null,
+        "alerts": 1,
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "coverage": 0.0,
+        "covered": 0,
+        "errors_including_missing": 0,
+        "f1_covered": null,
+        "false_positive_rate": null,
+        "missing_predictions": 0,
+        "precision": null,
+        "recall_covered": null,
+        "recall_overall": null,
+        "selective_risk": null
+      }
+    }
+  },
+  "split": "dev"
+}
