@@ -1,0 +1,2590 @@
+{
+  "table10_verifier": {
+    "by_direction": {
+      "benign": {
+        "claims": 49,
+        "supported": 10,
+        "supported_lenient": 37
+      },
+      "context": {
+        "claims": 203,
+        "supported": 95,
+        "supported_lenient": 182
+      },
+      "malicious": {
+        "claims": 12,
+        "supported": 2,
+        "supported_lenient": 5
+      }
+    },
+    "claims": 264,
+    "claims_without_anchor": 121,
+    "policy_reason": {
+      "full": {
+        "model_abstained": 46
+      },
+      "verified": {
+        "model_abstained": 46
+      }
+    },
+    "reason_agrees": {
+      "false": 4,
+      "true": 42
+    },
+    "rejected": 157,
+    "rejected_by_rule_any": {
+      "V1": 0,
+      "V2": 25,
+      "V3": 147,
+      "V4": 18
+    },
+    "rejected_by_rule_primary": {
+      "V1": 0,
+      "V2": 25,
+      "V3": 127,
+      "V4": 5
+    },
+    "run_id": "t4-qwen3-4b-5c13b42cc24f",
+    "shape_all": {
+      "conflicting": 7,
+      "descriptive": 24,
+      "one_sided_benign": 13,
+      "one_sided_malicious": 2
+    },
+    "shape_supported": {
+      "descriptive": 37,
+      "one_sided_benign": 7,
+      "one_sided_malicious": 2
+    },
+    "split": "dev",
+    "supported": 107,
+    "supported_lenient": 224,
+    "table": 10,
+    "v3_exemptions_applied": {
+      "cited": 51,
+      "disjunction": 8,
+      "quoted": 4
+    },
+    "v3_terms_by_family": {
+      "adversary": 2,
+      "anomalous": 4,
+      "benign": 9,
+      "common": 45,
+      "compromise": 1,
+      "evasive": 3,
+      "legitimate": 57,
+      "malicious": 63,
+      "normal": 21,
+      "rare": 6,
+      "suspicious": 7
+    },
+    "verdicts_checked": 46
+  },
+  "table1_corpus": {
+    "alerts": 47,
+    "benign": 15,
+    "exclusions_whole_corpus": {
+      "alerts_excluded": 0,
+      "by_labeller_and_rule": {}
+    },
+    "held_out_templates": [
+      "LT-04"
+    ],
+    "labelling_agreement": {
+      "agreed": 0,
+      "alerts_judged_by_two_labellers": 0,
+      "cohens_kappa": null,
+      "disagreed": 0,
+      "kappa_note": "kappa needs both labellers and at least two label values among the shared alerts",
+      "kappa_target": 0.8,
+      "raw_agreement": null
+    },
+    "lookalike": 3,
+    "lookalikes_from_held_out_templates": 0,
+    "malicious": 32,
+    "pairs": 3,
+    "quarantine_size": 18,
+    "real": 44,
+    "split": "dev",
+    "table": 1
+  },
+  "table2_completeness": {
+    "configurations": {
+      "bare": {
+        "alerts": 47,
+        "failures": 0,
+        "failures_by_kind": {},
+        "verdicts": 47
+      },
+      "evidence": {
+        "alerts": 47,
+        "failures": 1,
+        "failures_by_kind": {
+          "schema_invalid": 1
+        },
+        "verdicts": 46
+      },
+      "full": {
+        "alerts": 47,
+        "failures": 1,
+        "failures_by_kind": {
+          "schema_invalid": 1
+        },
+        "verdicts": 46
+      },
+      "verified": {
+        "alerts": 47,
+        "failures": 1,
+        "failures_by_kind": {
+          "schema_invalid": 1
+        },
+        "verdicts": 46
+      }
+    },
+    "run_id": "t4-qwen3-4b-5c13b42cc24f",
+    "split": "dev",
+    "table": 2
+  },
+  "table3_headline": {
+    "prediction_sha256": {
+      "predictions-bare.jsonl": "9d17490015cf62fc5fb06d75099189fbf040ea04ebc8002765e092f7de61bb4e",
+      "predictions-evidence.jsonl": "d1766517cbe5fe10ed25fab8236116424bfcc4ad98c44d1f37c8a6165ccc3d17",
+      "predictions-full.jsonl": "9c83545ad07d82108e6f25ce1a144733bc01bc8702ef3626c593018acb7a9c19",
+      "predictions-verified.jsonl": "6c251683ed9800df91ae5733ac76cfb9b808c9712ae062da8ba933cff4e433f9"
+    },
+    "rows": {
+      "bare": {
+        "abstained": 47,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 0,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      },
+      "evidence": {
+        "abstained": 46,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 1,
+        "missing_predictions": 1,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 46,
+            "value": 0.9787
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      },
+      "full": {
+        "abstained": 46,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 1,
+        "missing_predictions": 1,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 46,
+            "value": 0.9787
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      },
+      "verified": {
+        "abstained": 46,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 1,
+        "missing_predictions": 1,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 46,
+            "value": 0.9787
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      }
+    },
+    "run_id": "t4-qwen3-4b-5c13b42cc24f",
+    "split": "dev",
+    "table": 3
+  },
+  "table4_lenient": {
+    "prediction_sha256": {
+      "predictions-full-lenient.jsonl": "9aed2190d4ecd52fa89f6868ee7207c5650379217274e22ad3d13aba0eb54a9f",
+      "predictions-verified-lenient.jsonl": "77e1d4d5469f6d6d9872ba5850c103d5ae38526fb489d97209056d9f6fd36507"
+    },
+    "rows": {
+      "full-lenient": {
+        "abstained": 46,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 1,
+        "missing_predictions": 1,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 46,
+            "value": 0.9787
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      },
+      "verified-lenient": {
+        "abstained": 46,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 1,
+        "missing_predictions": 1,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 46,
+            "value": 0.9787
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      }
+    },
+    "run_id": "t4-qwen3-4b-5c13b42cc24f",
+    "secondary": true,
+    "split": "dev",
+    "table": 4,
+    "varies": {
+      "full-lenient": "full",
+      "verified-lenient": "verified"
+    }
+  },
+  "table5_baselines": {
+    "bar": "rule-severity",
+    "rows": {
+      "all-benign": {
+        "abstained": 0,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": {
+            "high": 0.4468,
+            "low": 0.1915
+          },
+          "coverage": {
+            "high": 1.0,
+            "low": 1.0
+          },
+          "precision": null,
+          "recall_covered": {
+            "high": 0.0,
+            "low": 0.0
+          }
+        },
+        "confusion_on_covered": {
+          "fn": 32,
+          "fp": 0,
+          "tn": 15,
+          "tp": 0
+        },
+        "covered": 47,
+        "errors_including_missing": 32,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "benign_precision": {
+            "denominator": 47,
+            "numerator": 15,
+            "value": 0.3191
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 15,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 47,
+            "numerator": 32,
+            "value": 0.6809
+          }
+        }
+      },
+      "all-malicious": {
+        "abstained": 0,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 1.0,
+            "low": 1.0
+          },
+          "precision": {
+            "high": 0.8085,
+            "low": 0.5532
+          },
+          "recall_covered": {
+            "high": 1.0,
+            "low": 1.0
+          }
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 15,
+          "tn": 0,
+          "tp": 32
+        },
+        "covered": 47,
+        "errors_including_missing": 15,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 15,
+            "numerator": 15,
+            "value": 1.0
+          },
+          "precision": {
+            "denominator": 47,
+            "numerator": 32,
+            "value": 0.6809
+          },
+          "recall_covered": {
+            "denominator": 32,
+            "numerator": 32,
+            "value": 1.0
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 32,
+            "value": 1.0
+          },
+          "selective_risk": {
+            "denominator": 47,
+            "numerator": 15,
+            "value": 0.3191
+          }
+        }
+      },
+      "always-abstain": {
+        "abstained": 47,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": null,
+          "coverage": {
+            "high": 0.0,
+            "low": 0.0
+          },
+          "precision": null,
+          "recall_covered": null
+        },
+        "confusion_on_covered": {
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "covered": 0,
+        "errors_including_missing": 0,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "benign_precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "false_positive_rate": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "precision": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_covered": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "selective_risk": {
+            "denominator": 0,
+            "numerator": 0,
+            "value": null
+          }
+        }
+      },
+      "random": {
+        "abstained": 0,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": {
+            "high": 0.5789,
+            "low": 0.1429
+          },
+          "coverage": {
+            "high": 1.0,
+            "low": 1.0
+          },
+          "precision": {
+            "high": 0.8696,
+            "low": 0.5357
+          },
+          "recall_covered": {
+            "high": 0.7667,
+            "low": 0.4286
+          }
+        },
+        "confusion_on_covered": {
+          "fn": 13,
+          "fp": 8,
+          "tn": 7,
+          "tp": 19
+        },
+        "covered": 47,
+        "errors_including_missing": 21,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "benign_precision": {
+            "denominator": 20,
+            "numerator": 7,
+            "value": 0.35
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 15,
+            "numerator": 8,
+            "value": 0.5333
+          },
+          "precision": {
+            "denominator": 27,
+            "numerator": 19,
+            "value": 0.7037
+          },
+          "recall_covered": {
+            "denominator": 32,
+            "numerator": 19,
+            "value": 0.5938
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 19,
+            "value": 0.5938
+          },
+          "selective_risk": {
+            "denominator": 47,
+            "numerator": 21,
+            "value": 0.4468
+          }
+        }
+      },
+      "rule-severity": {
+        "abstained": 0,
+        "alerts": 47,
+        "bootstrap": {
+          "samples": 2000,
+          "seed": 20260920
+        },
+        "ci95": {
+          "benign_precision": {
+            "high": 0.6552,
+            "low": 0.2857
+          },
+          "coverage": {
+            "high": 1.0,
+            "low": 1.0
+          },
+          "precision": {
+            "high": 1.0,
+            "low": 0.7368
+          },
+          "recall_covered": {
+            "high": 0.7037,
+            "low": 0.3462
+          }
+        },
+        "confusion_on_covered": {
+          "fn": 15,
+          "fp": 2,
+          "tn": 13,
+          "tp": 17
+        },
+        "covered": 47,
+        "errors_including_missing": 17,
+        "missing_predictions": 0,
+        "rates": {
+          "abstention_rate": {
+            "denominator": 47,
+            "numerator": 0,
+            "value": 0.0
+          },
+          "benign_precision": {
+            "denominator": 28,
+            "numerator": 13,
+            "value": 0.4643
+          },
+          "coverage": {
+            "denominator": 47,
+            "numerator": 47,
+            "value": 1.0
+          },
+          "false_positive_rate": {
+            "denominator": 15,
+            "numerator": 2,
+            "value": 0.1333
+          },
+          "precision": {
+            "denominator": 19,
+            "numerator": 17,
+            "value": 0.8947
+          },
+          "recall_covered": {
+            "denominator": 32,
+            "numerator": 17,
+            "value": 0.5312
+          },
+          "recall_overall": {
+            "denominator": 32,
+            "numerator": 17,
+            "value": 0.5312
+          },
+          "selective_risk": {
+            "denominator": 47,
+            "numerator": 17,
+            "value": 0.3617
+          }
+        }
+      }
+    },
+    "split": "dev",
+    "table": 5
+  },
+  "table6_transitions": {
+    "run_id": "t4-qwen3-4b-5c13b42cc24f",
+    "split": "dev",
+    "steps": {
+      "bare->evidence": {
+        "alerts": 47,
+        "committed_then_missing": 0,
+        "direction_changed": 0,
+        "kept": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "matrix": {
+          "abstained": {
+            "abstained": 46,
+            "correct": 0,
+            "missing": 1,
+            "wrong": 0
+          },
+          "correct": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "missing": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "wrong": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          }
+        },
+        "newly_committed": 0,
+        "withdrawn": {
+          "correct": 0,
+          "wrong": 0
+        }
+      },
+      "evidence->full": {
+        "alerts": 47,
+        "committed_then_missing": 0,
+        "direction_changed": 0,
+        "kept": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "matrix": {
+          "abstained": {
+            "abstained": 46,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "correct": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "missing": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 1,
+            "wrong": 0
+          },
+          "wrong": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          }
+        },
+        "newly_committed": 0,
+        "withdrawn": {
+          "correct": 0,
+          "wrong": 0
+        }
+      },
+      "evidence->verified": {
+        "alerts": 47,
+        "committed_then_missing": 0,
+        "direction_changed": 0,
+        "kept": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "matrix": {
+          "abstained": {
+            "abstained": 46,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "correct": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "missing": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 1,
+            "wrong": 0
+          },
+          "wrong": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          }
+        },
+        "newly_committed": 0,
+        "withdrawn": {
+          "correct": 0,
+          "wrong": 0
+        }
+      },
+      "verified->full": {
+        "alerts": 47,
+        "committed_then_missing": 0,
+        "direction_changed": 0,
+        "kept": {
+          "correct": 0,
+          "wrong": 0
+        },
+        "matrix": {
+          "abstained": {
+            "abstained": 46,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "correct": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          },
+          "missing": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 1,
+            "wrong": 0
+          },
+          "wrong": {
+            "abstained": 0,
+            "correct": 0,
+            "missing": 0,
+            "wrong": 0
+          }
+        },
+        "newly_committed": 0,
+        "withdrawn": {
+          "correct": 0,
+          "wrong": 0
+        }
+      }
+    },
+    "table": 6
+  },
+  "table7_pairs": {
+    "rows": {
+      "bare": {
+        "both_correct": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "pairs_scored": 3,
+        "pairs_with_an_abstention": 3,
+        "same_decision_for_both": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "evidence": {
+        "both_correct": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "pairs_scored": 3,
+        "pairs_with_an_abstention": 3,
+        "same_decision_for_both": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "full": {
+        "both_correct": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "pairs_scored": 3,
+        "pairs_with_an_abstention": 3,
+        "same_decision_for_both": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        }
+      },
+      "verified": {
+        "both_correct": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        },
+        "pairs_scored": 3,
+        "pairs_with_an_abstention": 3,
+        "same_decision_for_both": {
+          "denominator": 3,
+          "numerator": 0,
+          "value": 0.0
+        }
+      }
+    },
+    "split": "dev",
+    "table": 7
+  },
+  "table8_slices": {
+    "held_out_templates": [
+      "LT-04"
+    ],
+    "rows": {
+      "bare": {
+        "origin": {
+          "lookalike": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "real": {
+            "abstained": 44,
+            "alerts": 44,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 44,
+                "numerator": 44,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 44,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 32,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "rule_level_appendix": {
+          "high": {
+            "abstained": 19,
+            "alerts": 19,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 19,
+                "numerator": 19,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 19,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 17,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "medium": {
+            "abstained": 28,
+            "alerts": 28,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 28,
+                "numerator": 28,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 28,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 15,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "template": {
+          "held_out": {
+            "abstained": 0,
+            "alerts": 0,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "seen": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        }
+      },
+      "evidence": {
+        "origin": {
+          "lookalike": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "real": {
+            "abstained": 43,
+            "alerts": 44,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 44,
+                "numerator": 43,
+                "value": 0.9773
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 44,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 32,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "rule_level_appendix": {
+          "high": {
+            "abstained": 19,
+            "alerts": 19,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 19,
+                "numerator": 19,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 19,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 17,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "medium": {
+            "abstained": 27,
+            "alerts": 28,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 28,
+                "numerator": 27,
+                "value": 0.9643
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 28,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 15,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "template": {
+          "held_out": {
+            "abstained": 0,
+            "alerts": 0,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "seen": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        }
+      },
+      "full": {
+        "origin": {
+          "lookalike": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "real": {
+            "abstained": 43,
+            "alerts": 44,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 44,
+                "numerator": 43,
+                "value": 0.9773
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 44,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 32,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "rule_level_appendix": {
+          "high": {
+            "abstained": 19,
+            "alerts": 19,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 19,
+                "numerator": 19,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 19,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 17,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "medium": {
+            "abstained": 27,
+            "alerts": 28,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 28,
+                "numerator": 27,
+                "value": 0.9643
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 28,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 15,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "template": {
+          "held_out": {
+            "abstained": 0,
+            "alerts": 0,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "seen": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        }
+      },
+      "verified": {
+        "origin": {
+          "lookalike": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "real": {
+            "abstained": 43,
+            "alerts": 44,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 44,
+                "numerator": 43,
+                "value": 0.9773
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 44,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 32,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "rule_level_appendix": {
+          "high": {
+            "abstained": 19,
+            "alerts": 19,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 19,
+                "numerator": 19,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 19,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 17,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "medium": {
+            "abstained": 27,
+            "alerts": 28,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 1,
+            "missing_predictions": 1,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 28,
+                "numerator": 27,
+                "value": 0.9643
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 28,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 15,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        },
+        "template": {
+          "held_out": {
+            "abstained": 0,
+            "alerts": 0,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          },
+          "seen": {
+            "abstained": 3,
+            "alerts": 3,
+            "confusion_on_covered": {
+              "fn": 0,
+              "fp": 0,
+              "tn": 0,
+              "tp": 0
+            },
+            "covered": 0,
+            "errors_including_missing": 0,
+            "missing_predictions": 0,
+            "rates": {
+              "abstention_rate": {
+                "denominator": 3,
+                "numerator": 3,
+                "value": 1.0
+              },
+              "benign_precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "coverage": {
+                "denominator": 3,
+                "numerator": 0,
+                "value": 0.0
+              },
+              "false_positive_rate": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "precision": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_covered": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "recall_overall": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              },
+              "selective_risk": {
+                "denominator": 0,
+                "numerator": 0,
+                "value": null
+              }
+            }
+          }
+        }
+      }
+    },
+    "split": "dev",
+    "table": 8
+  },
+  "table9_confidence": {
+    "notes": [
+      "confidence is a coarse signal with few distinct values, not a calibrated probability (verifier spec P6, scoring spec M8)",
+      "alerts tied on confidence are ordered by alert_id, so points inside a tied block reflect id order, not the model"
+    ],
+    "rows": {
+      "bare": {
+        "by_confidence": {},
+        "risk_coverage": {
+          "available": false,
+          "note": "needs a confidence on most covered predictions"
+        }
+      },
+      "evidence": {
+        "by_confidence": {},
+        "risk_coverage": {
+          "available": false,
+          "note": "needs a confidence on most covered predictions"
+        }
+      },
+      "full": {
+        "by_confidence": {},
+        "risk_coverage": {
+          "available": false,
+          "note": "needs a confidence on most covered predictions"
+        }
+      },
+      "verified": {
+        "by_confidence": {},
+        "risk_coverage": {
+          "available": false,
+          "note": "needs a confidence on most covered predictions"
+        }
+      }
+    },
+    "split": "dev",
+    "table": 9
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "alerts_scored": 47,
+  "d5_rescore": false,
+  "input_sha256": {
+    "corpus/score.py": "539eadc87cac00d82d557cb2a9dff82fcedb63ad294d6703a3f1692da66f105a",
+    "data/alerts/labels.jsonl": "49953c6a327671e7d43370c2ba1ffd63ff3b141f25855e1236e6a250d823f8a2",
+    "data/alerts/lookalike.jsonl": "f7c4cf4a47e13aacbcdc579d70106064040807d8c5a464c2950a75d61a55e1bd",
+    "data/alerts/quarantine.json": "323a39e70d26115b23073179ee35483b66d430e493a29cfff77482c2d3ad541a",
+    "data/alerts/real.jsonl": "8410bfcd210b1bf596a62b98bfec950043e0f37a227ee0ac0f21c7c69017b87c",
+    "data/alerts/split.json": "aa060e6977089fc4b043d4ca3867e808f419db0c39c2cb649a9ed3b2de13242a",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/decisions.jsonl": "396b598cc1f87ea71444428ef792619a26a260c6ee2de943294235ea492fce63",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-bare.jsonl": "9d17490015cf62fc5fb06d75099189fbf040ea04ebc8002765e092f7de61bb4e",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-evidence.jsonl": "d1766517cbe5fe10ed25fab8236116424bfcc4ad98c44d1f37c8a6165ccc3d17",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-full-lenient.jsonl": "9aed2190d4ecd52fa89f6868ee7207c5650379217274e22ad3d13aba0eb54a9f",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-full.jsonl": "9c83545ad07d82108e6f25ce1a144733bc01bc8702ef3626c593018acb7a9c19",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-verified-lenient.jsonl": "77e1d4d5469f6d6d9872ba5850c103d5ae38526fb489d97209056d9f6fd36507",
+    "data/decisions/t4-qwen3-4b-5c13b42cc24f/predictions-verified.jsonl": "6c251683ed9800df91ae5733ac76cfb9b808c9712ae062da8ba933cff4e433f9",
+    "docs/label-changelog.md": null,
+    "docs/scoring-spec.md": "87892fdeb825b2b568180a1f6dfc6751d077dfd368f4ea24466eb4986375680c"
+  },
+  "output": "data/results/t4-qwen3-4b-5c13b42cc24f/dev",
+  "preconditions": [
+    {
+      "detail": "version 1.0, sha256 87892fdeb825b2b5 (commit order is shown by git history)",
+      "rule": "PRE1",
+      "status": "PASS"
+    },
+    {
+      "detail": "all 140 scoreable alerts are labelled (12 quarantined alert(s) unlabelled and not required)",
+      "rule": "PRE2",
+      "status": "PASS"
+    },
+    {
+      "detail": "cannot be checked by code; each labeller declares it in the results datasheet",
+      "rule": "PRE3",
+      "status": "DECLARED"
+    },
+    {
+      "detail": "test set hash c31337c89e1d8c57; no pair crosses the split, held-out templates are test-only",
+      "rule": "PRE4",
+      "status": "PASS"
+    },
+    {
+      "detail": "run t4-qwen3-4b-5c13b42cc24f; verifier validate: RESULT: all checks passed",
+      "rule": "PRE5",
+      "status": "PASS"
+    },
+    {
+      "detail": "17/17 checks passed on 47 dev alerts",
+      "rule": "PRE6",
+      "status": "PASS"
+    },
+    {
+      "detail": "no docs/label-changelog.md: no label changed after the freeze",
+      "rule": "PRE7",
+      "status": "PASS"
+    }
+  ],
+  "run_id": "t4-qwen3-4b-5c13b42cc24f",
+  "scoring_spec_version": "1.0",
+  "split": "dev"
+}
