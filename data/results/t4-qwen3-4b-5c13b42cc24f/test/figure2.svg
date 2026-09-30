@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" font-family="system-ui, sans-serif" font-size="12">
+<title>Figure 2 - Rejected claims by primary reason</title>
+<rect width="520" height="300" fill="#fcfcfb"/>
+<line x1="60" y1="240" x2="490" y2="240" stroke="#52514e"/>
+<g><title>V1: 0 claim(s)</title><rect x="86.9" y="240.0" width="53.8" height="0.0" rx="0" fill="#2a78d6"/></g>
+<text x="113.8" y="234.0" text-anchor="middle" fill="#0b0b0b">0</text>
+<text x="113.8" y="258" text-anchor="middle" fill="#0b0b0b">V1</text>
+<g><title>V2: 36 claim(s)</title><rect x="194.4" y="212.7" width="53.8" height="27.3" rx="4" fill="#2a78d6"/></g>
+<text x="221.2" y="206.7" text-anchor="middle" fill="#0b0b0b">36</text>
+<text x="221.2" y="258" text-anchor="middle" fill="#0b0b0b">V2</text>
+<g><title>V3: 277 claim(s)</title><rect x="301.9" y="30.0" width="53.8" height="210.0" rx="4" fill="#2a78d6"/></g>
+<text x="328.8" y="24.0" text-anchor="middle" fill="#0b0b0b">277</text>
+<text x="328.8" y="258" text-anchor="middle" fill="#0b0b0b">V3</text>
+<g><title>V4: 8 claim(s)</title><rect x="409.4" y="233.9" width="53.8" height="6.1" rx="0" fill="#2a78d6"/></g>
+<text x="436.2" y="227.9" text-anchor="middle" fill="#0b0b0b">8</text>
+<text x="436.2" y="258" text-anchor="middle" fill="#0b0b0b">V4</text>
+<text x="275.0" y="286" text-anchor="middle" fill="#52514e">primary reason for rejection (321 rejected of 518 claims)</text>
+</svg>
