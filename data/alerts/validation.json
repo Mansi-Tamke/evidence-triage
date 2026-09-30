@@ -37,13 +37,13 @@
     },
     {
       "check": "split integrity",
-      "detail": "no split yet - run `python -m corpus split`",
-      "status": "PENDING"
+      "detail": "test set hash c31337c89e1d8c57",
+      "status": "PASS"
     },
     {
       "check": "split leakage",
-      "detail": "no split yet",
-      "status": "PENDING"
+      "detail": "no pair crosses the split, held-out templates are test-only",
+      "status": "PASS"
     },
     {
       "check": "class balance",
@@ -63,8 +63,8 @@
   ],
   "status": {
     "FAIL": 0,
-    "PASS": 9,
-    "PENDING": 2,
+    "PASS": 11,
+    "PENDING": 0,
     "WARN": 0
   }
 }
