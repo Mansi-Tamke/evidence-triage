@@ -100,8 +100,18 @@ def test_streaming_is_off():
 
 
 def test_the_schema_is_sent_when_decoding_is_constrained():
+    """The schema sent is the one the prompt's version is decoded under: s2 before t5."""
     body = backend()[0].request_body(spec(), params(format_constrained=True))
-    assert body["format"] == schema.verdict_schema()
+    assert body["format"] == schema.verdict_schema("s2")
+
+
+def test_a_t5_prompt_is_decoded_under_the_schema_with_no_abstention():
+    """Study 2 spec C1: the grammar sent with a t5 prompt cannot emit "abstain"."""
+    t5 = PromptSpec(version="t5", text="The whole assembled prompt.\n")
+    body = backend()[0].request_body(t5, params(format_constrained=True))
+    assert body["format"] == schema.verdict_schema("s3")
+    assert "abstain" not in body["format"]["properties"]["model_decision"]["enum"]
+    assert "abstain_reason" not in body["format"]["properties"]
 
 
 def test_no_schema_is_sent_when_decoding_is_unconstrained():

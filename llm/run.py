@@ -139,13 +139,16 @@ def run_id_for(prompt_version: str, model_id: str, model_digest: str,
     one place and accumulate. Re-invoking the same command therefore resumes rather than starting
     something new, which is what makes a ten-hour run survivable.
     """
+    # The schema is the one THIS prompt version is decoded under, not whichever is current, so a
+    # Study 1 (t4, s2) run id derives the same today as on the day it was recorded.
+    schema_version = schema.schema_version_for(prompt_version)
     fingerprint = canon.digest({
         "prompt_version": prompt_version,
         "model_id": model_id,
         "model_digest": model_digest,
         "params_sha256": params.sha256,
-        "schema_version": schema.SCHEMA_VERSION,
-        "schema_sha256": schema.digest(),
+        "schema_version": schema_version,
+        "schema_sha256": schema.digest(schema_version),
     })
     safe_model = "".join(c if c.isalnum() else "-" for c in model_id).strip("-")
     return f"{prompt_version}-{safe_model}-{fingerprint[:12]}"
@@ -345,7 +348,8 @@ def execute_one(alert_id: str, configuration: Configuration, run_index: int, *,
                                                 f"the model saw it. Response discarded."),
                          **measured)
 
-    outcome = parse.parse_for_bundle(completion.response, bundle, configuration)
+    outcome = parse.parse_for_bundle(completion.response, bundle, configuration,
+                                     prompt_version=spec.version)
     if not outcome.ok:
         detail = outcome.failure.detail
         if completion.truncated_output:
@@ -450,7 +454,7 @@ def manifest(run_id: str, *, backend: Backend, params: Params,
         "prompt": {
             "version": prompt_version,
             "instruction_digests": {
-                name: prompt.instruction_digest(configuration)
+                name: prompt.instruction_digest(configuration, prompt_version)
                 for name, configuration in (("evidence", Configuration.EVIDENCE),
                                             ("bare", Configuration.BARE))},
         },
@@ -458,7 +462,8 @@ def manifest(run_id: str, *, backend: Backend, params: Params,
                   "backend": backend.describe()},
         "params": params.model_dump(mode="json"),
         "params_sha256": params.sha256,
-        "schema": {"version": schema.SCHEMA_VERSION, "sha256": schema.digest()},
+        "schema": {"version": schema.schema_version_for(prompt_version),
+                   "sha256": schema.digest(schema.schema_version_for(prompt_version))},
         "budget": {"num_ctx": params.num_ctx, "output_reserve": params.output_reserve,
                    "prompt_budget_tokens": prompt_budget(params),
                    "chars_per_token_floor": CHARS_PER_TOKEN_FLOOR},
@@ -608,7 +613,8 @@ def run(backend_name: str = "replay", model: str = "", model_digest: str = "",
 
     print(f"llm triage  run {run_id}")
     print(f"  backend        {backend.describe()}")
-    print(f"  prompt         {prompt.PROMPT_VERSION}, schema {schema.SCHEMA_VERSION}")
+    print(f"  prompt         {prompt.PROMPT_VERSION}, "
+          f"schema {schema.schema_version_for(prompt.PROMPT_VERSION)}")
     print(f"  params         {params.sha256[:12]}  num_ctx {params.num_ctx}, "
           f"budget {prompt_budget(params)} tokens")
     print(f"  selection      {len(alert_ids)} alert(s) x {len(configurations)} "

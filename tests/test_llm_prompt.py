@@ -271,12 +271,20 @@ def test_every_alert_gets_a_distinct_prompt(real_views):
 # The output contract must describe the schema that actually exists
 # --------------------------------------------------------------------------- #
 
-def test_every_verdict_field_is_named_in_the_output_contract():
-    """If ModelVerdict gains a field and the prompt does not mention it, the model cannot know
-    to emit it, and every response fails validation for a reason no message explains."""
-    contract = prompt.OUTPUT_CONTRACT
+@pytest.mark.parametrize("version", sorted(prompt.TEXTS))
+def test_every_verdict_field_is_named_in_the_output_contract(version):
+    """If the schema gains a field and the prompt does not mention it, the model cannot know
+    to emit it, and every response fails validation for a reason no message explains. And the
+    reverse: a field the version's schema does not have must not be asked for."""
+    from llm import schema
+    _, contract = prompt.TEXTS[version]
+    asked = schema.verdict_schema(schema.schema_version_for(version))["properties"]
     for field in m.ModelVerdict.model_fields:
-        assert field in contract, f"the prompt never names the verdict field {field!r}"
+        if field in asked:
+            assert field in contract, f"{version} never names the verdict field {field!r}"
+        else:
+            assert field not in contract, (
+                f"{version} names {field!r}, which its schema does not have")
     for field in m.MODEL_SUPPLIED_CLAIM_FIELDS:
         assert field in contract, f"the prompt never names the claim field {field!r}"
     for field in m.PARSER_ASSIGNED_CLAIM_FIELDS:
@@ -284,11 +292,79 @@ def test_every_verdict_field_is_named_in_the_output_contract():
             f"the prompt asks for {field!r}, which the parser assigns (section 3.1)")
 
 
-def test_every_enum_value_is_named_in_the_output_contract():
-    contract = prompt.OUTPUT_CONTRACT
-    for enum in (m.Decision, m.AbstainReason, m.Support):
-        for member in enum:
-            assert member.value in contract, f"the prompt never names {member.value!r}"
+@pytest.mark.parametrize("version", sorted(prompt.TEXTS))
+def test_every_enum_value_is_named_in_the_output_contract(version):
+    from llm import schema
+    _, contract = prompt.TEXTS[version]
+    schema_version = schema.schema_version_for(version)
+    values = list(schema.decisions(schema_version)) + [s.value for s in m.Support]
+    if schema.allows_abstain(schema_version):
+        values += [r.value for r in m.AbstainReason]
+    for value in values:
+        assert f'"{value}"' in contract, f"{version} never names {value!r}"
+
+
+# --------------------------------------------------------------------------- #
+# Study 2: t5, the forced lean (docs/study2-spec.md section 2)
+# --------------------------------------------------------------------------- #
+
+def test_t5_never_offers_declining():
+    """C1/C3: the t5 instructions give the model no way to abstain and no invitation to."""
+    for configuration in m.Configuration:
+        text = prompt.instructions(configuration, "t5").lower()
+        for word in ("abstain", "decline", "insufficient_evidence", "conflicting_evidence",
+                     "outside_scope"):
+            assert word not in text, f"{configuration.value}: t5 says {word!r}"
+
+
+def test_t5_says_the_choice_is_checked_and_can_be_withdrawn():
+    """C3: abstention moves to the policy, and the model is told so."""
+    text = prompt.instructions(m.Configuration.EVIDENCE, "t5")
+    assert "You must choose one of the two" in text
+    assert "withdraws your choice" in text
+
+
+def test_t5_changes_only_what_the_study_2_spec_allows():
+    """C4: confidence definition, claim contract, the cap and both citation blocks are t4's.
+
+    The contracts are compared line by line. Every line t5 drops or adds must be one of the
+    declared changes: the model_decision line, the abstain_reason block, and the one sentence
+    about declining.
+    """
+    import difflib
+    _, t4 = prompt.TEXTS["t4"]
+    _, t5 = prompt.TEXTS["t5"]
+    removed = [l[1:] for l in difflib.ndiff(t4.splitlines(), t5.splitlines()) if l.startswith("- ")]
+    added = [l[1:] for l in difflib.ndiff(t4.splitlines(), t5.splitlines()) if l.startswith("+ ")]
+    allowed_removed = ("model_decision", "abstain_reason", '"insufficient_evidence"',
+                       '"conflicting_evidence"', '"outside_scope"', "settle", "Apply the distinction",
+                       "Give at least one claim even when you decline", "is itself a claim",
+                       "whichever of these three", "ways at once, so more", "however much were added")
+    for line in removed:
+        assert any(token in line for token in allowed_removed), f"t5 drops an undeclared line: {line!r}"
+    for line in added:
+        assert ("model_decision" in line or "must give one of the two" in line
+                or line.strip() == "Give at least one claim."), f"t5 adds an undeclared line: {line!r}"
+    assert prompt.citation_rules(m.Configuration.EVIDENCE) == prompt.CITATION_RULES_EVIDENCE
+    assert prompt.citation_rules(m.Configuration.BARE) == prompt.CITATION_RULES_BARE
+
+
+@pytest.mark.parametrize("version", sorted(prompt.TEXTS))
+def test_each_stored_version_differs_between_bare_and_evidence_in_one_hunk(version):
+    diff = prompt.instruction_diff(version)
+    hunks = [line for line in diff.splitlines() if line.startswith("@@")]
+    assert len(hunks) == 1, f"{version}: expected one hunk, got {len(hunks)}"
+
+
+def test_t4_still_reassembles_to_the_text_study_1_was_run_under():
+    """Making t5 current must not change one byte of what Study 1's records were built from."""
+    for configuration in m.Configuration:
+        assert prompt.instruction_digest(configuration, "t4") == prompt.pinned_digest(configuration, "t4")
+
+
+def test_an_unknown_version_has_no_text():
+    with pytest.raises(ValueError):
+        prompt.instructions(m.Configuration.EVIDENCE, "t3")
 
 
 def test_the_contract_states_the_declared_ceilings():
@@ -305,6 +381,14 @@ def test_the_contract_requires_at_least_one_claim_even_when_abstaining():
 # --------------------------------------------------------------------------- #
 # Freezing: rules P5 and P6
 # --------------------------------------------------------------------------- #
+
+@pytest.mark.parametrize("version", sorted(prompt.TEXTS))
+def test_every_stored_text_matches_its_pinned_digest(version):
+    for configuration in m.Configuration:
+        pinned = prompt.pinned_digest(configuration, version)
+        assert pinned, f"{configuration.value} has no pinned digest for {version}"
+        assert pinned == prompt.instruction_digest(configuration, version)
+
 
 def test_the_instruction_text_matches_its_pinned_digest():
     """Editing the prompt without bumping PROMPT_VERSION fails here.

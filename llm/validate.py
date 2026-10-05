@@ -155,21 +155,21 @@ def validate_run(directory: Path, views: dict[str, dict], bundles: dict[str, dic
         findings.check(record.bundle_hash == bundles[alert_id]["bundle_hash"],
                        f"{tag}: bundle_hash does not match bundles.jsonl")
 
-        # 5. The prompt re-assembles, byte for byte, to the digest recorded - but ONLY for the
-        #    current prompt version.
+        # 5. The prompt re-assembles, byte for byte, to the digest recorded - for every version
+        #    whose text prompt.py still holds (t4, Study 1, and t5, Study 2: prompt.TEXTS).
         #
-        #    Rule P6 keeps the DIGEST of every superseded instruction text, not the text itself, so
-        #    `prompt.build` can only ever produce the current wording. prompt_sha256 covers the
+        #    Rule P6 keeps only the DIGEST of the pilot texts t1-t3, so `prompt.build` cannot
+        #    produce their wording. prompt_sha256 covers the
         #    instructions AND the view together, so a pinned instruction digest is not enough to
         #    recompute it. A record written under a superseded version is therefore unverifiable on
         #    this one point, by design, and saying so is more useful than either skipping it in
         #    silence or reporting it as a failure. Everything else about such a record - its cache
         #    key, view hash, bundle hash, cached bytes and re-parse - is checked exactly as usual.
         #
-        #    This is tolerable only because superseded versions are pilots that no result uses: the
-        #    frozen version is the one every scored verdict comes from. If a future run had to be
-        #    reproducible across versions, prompt.py would need to keep the old TEXTS.
-        if record.prompt_version == prompt.PROMPT_VERSION:
+        #    This is tolerable only because those versions are pilots that no result uses. The two
+        #    scored versions keep their texts, which is what lets Study 1 stay verifiable after
+        #    Study 2 made t5 current.
+        if record.prompt_version in prompt.TEXTS:
             rebuilt = prompt.build(entry["text"][view_name.value], Configuration(configuration),
                                    version=record.prompt_version)
             findings.check(rebuilt.sha256 == record.prompt_sha256,
@@ -216,7 +216,8 @@ def validate_run(directory: Path, views: dict[str, dict], bundles: dict[str, dic
         # 8. Re-parsing the cached bytes reproduces the recorded outcome. This is the one that
         #    would catch a verdict edited by hand after the fact.
         outcome = parse.parse_for_bundle(held.response, bundles[alert_id],
-                                         configuration=Configuration(configuration))
+                                         configuration=Configuration(configuration),
+                                         prompt_version=record.prompt_version)
         findings.check(outcome.ok == record.parse_ok,
                        f"{tag}: re-parsing the cached response "
                        f"{'succeeds' if outcome.ok else 'fails'}, but the record says "

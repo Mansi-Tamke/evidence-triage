@@ -203,6 +203,28 @@ def validate(payload: dict) -> tuple[ModelVerdict | None, ParseOutcome | None]:
     return verdict, None
 
 
+def check_decision_permitted(verdict: ModelVerdict,
+                             prompt_version: str | None) -> ParseOutcome | None:
+    """A decision the run's schema does not allow is a schema failure (study 2 spec C1).
+
+    Under s3 the grammar cannot emit "abstain", so this should never fire on a constrained run.
+    It is checked anyway: a rule that rests only on the runtime honouring a grammar is a rule
+    about the runtime. `None` means the caller did not say which prompt the response answers,
+    and nothing beyond ModelVerdict is checked - the behaviour every Study 1 caller had.
+    """
+    if prompt_version is None:
+        return None
+    from llm import schema
+    version = schema.schema_version_for(prompt_version)
+    permitted = schema.decisions(version)
+    if verdict.model_decision.value not in permitted:
+        return fail(FailureKind.SCHEMA_INVALID,
+                    f"model_decision: {verdict.model_decision.value!r} is not permitted under "
+                    f"prompt {prompt_version} (schema {version}), which allows only "
+                    f"{', '.join(permitted)}")
+    return None
+
+
 def check_citations(verdict: ModelVerdict, valid: frozenset[str],
                     configuration: Configuration, withheld: int = 0) -> ParseOutcome | None:
     """Rules R1, R2 and R3. EXISTENCE only - support is Module 4's question."""
@@ -228,7 +250,7 @@ def check_citations(verdict: ModelVerdict, valid: frozenset[str],
 # --------------------------------------------------------------------------- #
 
 def parse(raw: bytes, *, valid_ids: frozenset[str], configuration: Configuration,
-          withheld: int = 0) -> ParseOutcome:
+          withheld: int = 0, prompt_version: str | None = None) -> ParseOutcome:
     """Raw response bytes to a ParseOutcome. The checks run in FAILURE_PRECEDENCE order."""
     text, failure = decode(raw)
     if failure is not None:
@@ -240,16 +262,20 @@ def parse(raw: bytes, *, valid_ids: frozenset[str], configuration: Configuration
     if failure is not None:
         return failure
     assert verdict is not None
+    failure = check_decision_permitted(verdict, prompt_version)
+    if failure is not None:
+        return failure
     failure = check_citations(verdict, valid_ids, configuration, withheld)
     if failure is not None:
         return failure
     return ParseOutcome(verdict=verdict)
 
 
-def parse_for_bundle(raw: bytes, bundle_record: dict,
-                     configuration: Configuration) -> ParseOutcome:
+def parse_for_bundle(raw: bytes, bundle_record: dict, configuration: Configuration,
+                     prompt_version: str | None = None) -> ParseOutcome:
     """The convenience form the run harness uses: take the ids from the bundle itself."""
     return parse(raw,
                  valid_ids=evidence_ids(bundle_record),
                  configuration=configuration,
-                 withheld=withheld_count(bundle_record))
+                 withheld=withheld_count(bundle_record),
+                 prompt_version=prompt_version)

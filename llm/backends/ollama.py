@@ -216,7 +216,8 @@ class OllamaBackend(Backend):
         # default decide, and a default is not a recorded parameter.
         body["think"] = params.think
         if params.format_constrained:
-            body["format"] = schema.verdict_schema()
+            # The schema this prompt version is decoded under (s2 for Study 1, s3 for Study 2).
+            body["format"] = schema.verdict_schema(schema.schema_version_for(prompt.version))
         return body
 
     def complete(self, prompt: PromptSpec, params: Params) -> Completion:

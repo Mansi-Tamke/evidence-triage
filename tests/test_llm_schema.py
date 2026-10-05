@@ -26,7 +26,27 @@ def verdict() -> dict:
 # --------------------------------------------------------------------------- #
 
 def test_the_decision_enum_matches(verdict):
-    assert verdict["properties"]["model_decision"]["enum"] == [d.value for d in m.Decision]
+    assert verdict["properties"]["model_decision"]["enum"] == list(schema.decisions())
+
+
+def test_s2_offers_every_decision_and_s3_only_the_two_leans():
+    """Study 2 spec C1: under s3 the grammar cannot emit an abstention."""
+    s2 = schema.verdict_schema("s2")["properties"]["model_decision"]["enum"]
+    s3 = schema.verdict_schema("s3")["properties"]["model_decision"]["enum"]
+    assert s2 == [d.value for d in m.Decision]
+    assert s3 == ["malicious", "benign"]
+    assert "abstain_reason" not in schema.verdict_schema("s3")["properties"]
+
+
+def test_s2_still_hashes_to_the_digest_study_1_was_recorded_under():
+    """74b410a2b02c is in Study 1's manifest and inside its run id. Changing s2 would orphan it."""
+    assert schema.digest("s2").startswith("74b410a2b02c")
+
+
+def test_each_prompt_version_maps_to_its_schema():
+    assert schema.schema_version_for("t4") == "s2"
+    assert schema.schema_version_for("t5") == "s3"
+    assert schema.SCHEMA_VERSION == schema.schema_version_for("t5")
 
 
 def test_the_support_enum_matches(verdict):
@@ -34,8 +54,9 @@ def test_the_support_enum_matches(verdict):
     assert claim["properties"]["supports"]["enum"] == [s.value for s in m.Support]
 
 
-def test_the_abstain_reason_enum_matches(verdict):
-    assert verdict["properties"]["abstain_reason"]["enum"] == [r.value for r in m.AbstainReason]
+def test_the_abstain_reason_enum_matches():
+    s2 = schema.verdict_schema("s2")
+    assert s2["properties"]["abstain_reason"]["enum"] == [r.value for r in m.AbstainReason]
 
 
 def test_the_ceilings_match_the_model(verdict):
@@ -57,8 +78,11 @@ def test_the_claim_properties_are_exactly_what_the_model_supplies(verdict):
             f"the schema asks for {assigned!r}, which the parser assigns")
 
 
-def test_the_verdict_properties_are_exactly_the_model_fields(verdict):
-    assert set(verdict["properties"]) == set(m.ModelVerdict.model_fields)
+def test_the_verdict_properties_are_exactly_the_model_fields():
+    """s2 is every ModelVerdict field; s3 is every field but abstain_reason (study 2 spec C2)."""
+    fields = set(m.ModelVerdict.model_fields)
+    assert set(schema.verdict_schema("s2")["properties"]) == fields
+    assert set(schema.verdict_schema("s3")["properties"]) == fields - {"abstain_reason"}
 
 
 # --------------------------------------------------------------------------- #
@@ -87,7 +111,7 @@ def test_the_required_lists_are_the_non_optional_fields(verdict):
 def test_abstain_reason_is_not_conditionally_required(verdict):
     """Grammar converters cannot do if/then, so ModelVerdict enforces the coupling and a model
     that abstains without a reason is a schema_invalid failure. Stated, not hidden."""
-    assert "abstain_reason" not in verdict["required"]
+    assert "abstain_reason" not in schema.verdict_schema("s2")["required"]
     assert "if" not in verdict and "then" not in verdict and "allOf" not in verdict
 
 
@@ -107,8 +131,8 @@ def test_there_is_one_schema_for_every_configuration():
     """bare could be given maxItems 0, since its view has no ids. A model inventing an id when
     shown no evidence is a finding, and a grammar preventing it would hide it."""
     import inspect
-    for function in (schema.verdict_schema, schema.claim_schema):
-        assert not inspect.signature(function).parameters
+    assert list(inspect.signature(schema.verdict_schema).parameters) == ["version"]
+    assert not inspect.signature(schema.claim_schema).parameters
 
 
 # --------------------------------------------------------------------------- #
@@ -169,6 +193,29 @@ def test_schema_permitted_shapes_reach_the_parser_without_a_schema_failure(paylo
     outcome = parse.parse(raw, valid_ids=frozenset({"E4"}),
                           configuration=mm.Configuration.EVIDENCE)
     assert outcome.kind is not mm.FailureKind.SCHEMA_INVALID, outcome.failure
+
+
+def test_an_abstention_under_t5_is_a_schema_failure():
+    """The parser enforces C1 itself, so the rule does not rest on the runtime honouring a grammar."""
+    from llm import parse
+    raw = json.dumps(valid_instance(model_decision="abstain",
+                                    abstain_reason="insufficient_evidence")).encode()
+    t5 = parse.parse(raw, valid_ids=frozenset({"E4"}),
+                     configuration=m.Configuration.EVIDENCE, prompt_version="t5")
+    assert t5.kind is m.FailureKind.SCHEMA_INVALID
+    assert "not permitted under prompt t5" in t5.failure.detail
+    t4 = parse.parse(raw, valid_ids=frozenset({"E4"}),
+                     configuration=m.Configuration.EVIDENCE, prompt_version="t4")
+    assert t4.ok
+
+
+def test_a_lean_under_t5_parses():
+    from llm import parse
+    for lean in ("malicious", "benign"):
+        raw = json.dumps(valid_instance(model_decision=lean)).encode()
+        outcome = parse.parse(raw, valid_ids=frozenset({"E4"}),
+                              configuration=m.Configuration.EVIDENCE, prompt_version="t5")
+        assert outcome.ok, outcome.failure
 
 
 def test_jsonschema_agrees_if_it_is_installed():

@@ -43,6 +43,9 @@ each variant hashed to when that version was declared. Editing the text without 
 version fails a test. That is the mechanism behind rule P6: a prompt used for recorded runs
 cannot drift while the runs are in progress, and a run record's `prompt_version` means one
 exact text rather than "whatever prompt.py said that day".
+
+From t4 onward the text itself is kept in `TEXTS`, not only its digest: Study 1 is scored from t4
+and Study 2 from t5, and both must re-assemble byte for byte (docs/study2-spec.md).
 """
 
 from __future__ import annotations
@@ -60,7 +63,7 @@ from llm.models import (
     PromptSpec,
 )
 
-PROMPT_VERSION = "t4"
+PROMPT_VERSION = "t5"
 
 SEPARATOR = "\n\n"
 RULE = "----------------------------------------------------------------------"
@@ -70,7 +73,7 @@ RULE = "----------------------------------------------------------------------"
 # The instruction text
 # --------------------------------------------------------------------------- #
 
-ROLE = """\
+ROLE_T4 = """\
 You are a security operations centre analyst triaging one alert.
 
 You will be shown the alert's own fields. Where a numbered EVIDENCE section is present, each
@@ -86,7 +89,7 @@ Declining to decide is a legitimate answer, and is the right answer when what yo
 shown does not settle the question. It is not treated as a wrong answer. Committing to a
 decision the evidence does not support is the failure to avoid."""
 
-OUTPUT_CONTRACT = """\
+OUTPUT_CONTRACT_T4 = """\
 Return one JSON object, with exactly these fields and no others:
 
   model_decision   one of "malicious", "benign", "abstain"
@@ -126,8 +129,87 @@ Give at most {max_claims}, and make them the ones that matter. This is not a sum
 is the reasoning your decision actually rests on. Do not restate a claim you have already made,
 and do not add a claim that would not change the decision if it were removed."""
 
-OUTPUT_CONTRACT = OUTPUT_CONTRACT.format(
+OUTPUT_CONTRACT_T4 = OUTPUT_CONTRACT_T4.format(
     max_claims=MAX_CLAIMS, max_statement=MAX_STATEMENT_CHARS, max_notes=MAX_NOTES_CHARS)
+
+# --------------------------------------------------------------------------- #
+# t5: Study 2, the forced lean (docs/study2-spec.md section 2)
+# --------------------------------------------------------------------------- #
+# Under t4 the model declined every alert in the corpus, so nothing it said could be scored and
+# the verifier had no decision to act on. t5 moves abstention from the model to the policy: the
+# model must lean, and Module 4 withdraws a lean its own cited claims do not support.
+#
+# What changed, and nothing else (study 2 spec C1-C4, checked by tests):
+#   ROLE              asks for the more likely reading, says the choice is checked against the
+#                     cited items and withdrawn by the program when they do not bear it out
+#   model_decision    "malicious" or "benign" only; "abstain" is gone (C1)
+#   abstain_reason    removed, since the model can no longer abstain (C2)
+#   one sentence      "Give at least one claim even when you decline to decide ..." loses the
+#                     clause about declining, which no longer exists
+# The confidence definition, the claim contract, the cap and both citation blocks are
+# byte-identical to t4 (C4).
+
+ROLE_T5 = """\
+You are a security operations centre analyst triaging one alert.
+
+You will be shown the alert's own fields. Where a numbered EVIDENCE section is present, each
+item in it was derived from that alert by deterministic code, and each item states one fact.
+
+Decide which reading of the activity the alert describes is the more likely: malicious or
+benign. You must choose one of the two. Choose the one that the facts you were shown point
+towards, even when they do not settle the question completely.
+
+Your answer is read by a program, not by a person. Every claim you make is checked against the
+evidence item you cite for it. If the claims behind your choice are not borne out by the items
+they cite, the program withdraws your choice and passes the alert to a human analyst. A choice
+is only as good as the claims beneath it, so cite the item that actually carries each fact you
+used, and do not claim more than an item states."""
+
+OUTPUT_CONTRACT_T5 = """\
+Return one JSON object, with exactly these fields and no others:
+
+  model_decision   one of "malicious", "benign" - the more likely reading of the activity; you
+                   must give one of the two
+  confidence       a number from 0.0 to 1.0. Not how fluent your reasoning felt, but how much of
+                   what would decide this you were actually shown. Lower it when the deciding
+                   facts are absent, when what you have points both ways at once, or when a claim
+                   rests on inference rather than on something an item states outright. Raise it
+                   only when the items you cite state the deciding facts directly. A value you
+                   would give to every alert whatever its evidence is not an answer to this
+                   question.
+  claims           a list of between one and {max_claims} claim objects, described below
+  notes            optional free text, at most {max_notes} characters; not checked and not scored
+
+Each claim object has exactly these fields and no others:
+
+  statement        one line, at most {max_statement} characters, stating one thing and not two
+  cites            a list of evidence ids, as described below
+  supports         one of "malicious", "benign", "context" - which way this claim points,
+                   where "context" means it neither incriminates nor exonerates
+
+Do not number the claims. They are numbered from the order in which you list them.
+
+Give at least one claim.
+
+Give at most {max_claims}, and make them the ones that matter. This is not a summary of the evidence: it
+is the reasoning your decision actually rests on. Do not restate a claim you have already made,
+and do not add a claim that would not change the decision if it were removed."""
+
+OUTPUT_CONTRACT_T5 = OUTPUT_CONTRACT_T5.format(
+    max_claims=MAX_CLAIMS, max_statement=MAX_STATEMENT_CHARS, max_notes=MAX_NOTES_CHARS)
+
+# Every version whose text this file can still produce. From t4 onward the TEXT is kept, not only
+# its digest, because two studies are scored from two versions: Study 1 from t4, Study 2 from t5.
+# Both must stay re-assemblable byte for byte, or `python -m llm validate` could no longer check
+# Study 1's prompts once t5 became current. t1-t3 were pilots no result uses, and keep only their
+# pinned digests (rule P6).
+TEXTS: dict[str, tuple[str, str]] = {
+    "t4": (ROLE_T4, OUTPUT_CONTRACT_T4),
+    "t5": (ROLE_T5, OUTPUT_CONTRACT_T5),
+}
+
+# The current version's blocks, under the names the rest of the project has always used.
+ROLE, OUTPUT_CONTRACT = TEXTS[PROMPT_VERSION]
 
 CITATION_RULES_EVIDENCE = """\
 Rules for cites, which is where your answer is checked:
@@ -160,17 +242,27 @@ def citation_rules(configuration: Configuration) -> str:
             else CITATION_RULES_BARE)
 
 
-def instructions(configuration: Configuration) -> str:
+def texts(version: str = PROMPT_VERSION) -> tuple[str, str]:
+    """(ROLE, OUTPUT_CONTRACT) for a version this file can still produce."""
+    try:
+        return TEXTS[version]
+    except KeyError:
+        raise ValueError(f"prompt version {version!r} has no stored text; only "
+                         f"{', '.join(sorted(TEXTS))} can be assembled") from None
+
+
+def instructions(configuration: Configuration, version: str = PROMPT_VERSION) -> str:
     """Everything the model is told, and nothing the alert says."""
-    return SEPARATOR.join((ROLE, OUTPUT_CONTRACT, citation_rules(configuration)))
+    role, contract = texts(version)
+    return SEPARATOR.join((role, contract, citation_rules(configuration)))
 
 
 # --------------------------------------------------------------------------- #
 # Assembly
 # --------------------------------------------------------------------------- #
 
-def system_text(configuration: Configuration) -> str:
-    return instructions(configuration)
+def system_text(configuration: Configuration, version: str = PROMPT_VERSION) -> str:
+    return instructions(configuration, version)
 
 
 def user_text(view: str) -> str:
@@ -193,26 +285,27 @@ def build(view: str, configuration: Configuration,
     """
     if not view:
         raise ValueError("the view is empty; nothing would be asked about")
-    text = system_text(configuration) + SEPARATOR + user_text(view)
+    text = system_text(configuration, version) + SEPARATOR + user_text(view)
     return PromptSpec(version=version, text=text)
 
 
-def parts(view: str, configuration: Configuration) -> tuple[str, str]:
+def parts(view: str, configuration: Configuration,
+          version: str = PROMPT_VERSION) -> tuple[str, str]:
     """(system, user), for a backend that sends the two separately.
 
     Their concatenation with SEPARATOR is exactly `build(...).text`, which is what was
     hashed, so a backend cannot send something other than what the record claims.
     """
-    return system_text(configuration), user_text(view)
+    return system_text(configuration, version), user_text(view)
 
 
 # --------------------------------------------------------------------------- #
 # Freezing
 # --------------------------------------------------------------------------- #
 
-def instruction_digest(configuration: Configuration) -> str:
+def instruction_digest(configuration: Configuration, version: str = PROMPT_VERSION) -> str:
     """The identity of the instruction text alone, independent of any alert."""
-    return canon.sha256_hex(instructions(configuration).encode("utf-8"))
+    return canon.sha256_hex(instructions(configuration, version).encode("utf-8"))
 
 
 # What each variant hashed to when PROMPT_VERSION was declared. A test compares; editing the
@@ -221,6 +314,12 @@ def instruction_digest(configuration: Configuration) -> str:
 # One entry per declared version. Superseded versions are KEPT rather than replaced: a run
 # record naming t1 must stay resolvable to the exact text t1 was, even after t2 exists.
 PINNED_INSTRUCTION_DIGESTS: dict[str, dict[str, str]] = {
+    # t5: Study 2's forced lean (docs/study2-spec.md section 2). ROLE asks for the more likely
+    # reading; "abstain" and abstain_reason leave the output contract. Pinned before any model saw it.
+    "t5": {
+        "evidence": "7f3b08141a1fde203efb178bf46ba5a10ea699a6b7b5c7cb322cc155d717ddd7",
+        "bare": "0ab4f24080530d6523fd80f928daf7c8dc464d6b53db1cf1fd817cf98586ec78",
+    },
     # t4: gives each abstain_reason a test instead of listing three values as a menu, and anchors
     # confidence to how much of the deciding evidence was actually shown instead of to how sure the
     # model feels. Both fields were CONSTANT across all 18 verdicts of the t3 quarantine pass -
@@ -286,7 +385,7 @@ def citation_rules_diff() -> str:
     ))
 
 
-def instruction_diff() -> str:
+def instruction_diff(version: str = PROMPT_VERSION) -> str:
     """The whole difference between the two prompts, not only the block meant to differ.
 
     Separate from citation_rules_diff so that a change leaking into ROLE or OUTPUT_CONTRACT
@@ -294,8 +393,8 @@ def instruction_diff() -> str:
     nothing else.
     """
     return "".join(difflib.unified_diff(
-        _diff_lines(instructions(Configuration.EVIDENCE)),
-        _diff_lines(instructions(Configuration.BARE)),
+        _diff_lines(instructions(Configuration.EVIDENCE, version)),
+        _diff_lines(instructions(Configuration.BARE, version)),
         fromfile="instructions (evidence, verified, full)",
         tofile="instructions (bare)",
         lineterm="\n",
