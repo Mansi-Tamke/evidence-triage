@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Study:** 2 (follow-up to the Module 5 result of 2026-09-30)
-**Version:** 1.0
+**Version:** 1.1 (see section 10)
 **Written:** 2026-10-05, before any Study 2 code, prompt or model call existed
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -106,18 +106,26 @@ D3, Study 2 stops and that is reported as its result.
 
 ## 6. Runs
 
-**R1 — Dev, once, as a rehearsal.** All 47 dev alerts, both views, prompt `t5`. Its purpose is to
-prove the pipeline end to end. Nothing in the prompt, the verifier or the policy may change after
-dev is scored. A defect that stops scoring may be fixed only if the fix touches no rule, and it is
-recorded in section 10.
+**R1 — Dev rehearsal, once, on a fixed subset of 10 dev alerts.** Both views, prompt `t5`. Its only
+purpose is to prove the pipeline end to end (run, verifier, scoring) before test is touched. The
+subset is the 10 dev alerts whose ids sort first, fixed here before any Study 2 output exists and
+chosen without reference to labels:
+
+`A-17df13f6b51a, A-180dfbe790de, A-2a7de1eb138d, A-306e903848cd, A-31fadaedd032,`
+`A-360093edcf7c, A-3629663beef8, A-3e7c7d475fac, A-402ffc4b382d, A-45a0289b9120`
+
+Dev figures from this rehearsal are **not reported as results** anywhere: on 10 alerts they would
+mean little, and the other 37 dev alerts have no Study 2 prediction by design. Nothing in the
+prompt, the verifier or the policy may change after the rehearsal is scored. A defect that stops
+scoring may be fixed only if the fix touches no rule, and it is recorded in section 10.
 
 **R2 — Test, once.** All 93 test alerts, both views. Scored once by `python -m scoring`. No
 directory such as `test-d5-*` may ever exist for Study 2.
 
 **R3 — Calls.** `verified` and `full` reuse the `evidence` response from the cache (rule D3 of the
 triage spec), so each alert needs two model calls. Expected: about 36 quarantine calls per draft,
-94 dev calls and 186 test calls. At Study 1's measured rate this is roughly 20-30 CPU hours in
-total. The harness is resumable, so runs may be split across sessions.
+20 dev-rehearsal calls and 186 test calls. At Study 1's measured rate (about 6 minutes per call)
+this is roughly 24 CPU hours in total. The harness is resumable, so runs may be split across sessions.
 
 **R4 — Failures** are counted exactly as in Study 1: a record with no parsed verdict is an error,
 never a decision, and is not retried (triage spec D9).
@@ -169,3 +177,4 @@ finding, that this model under `t4` declined everything, stands as reported.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-10-05 | First version, written before any Study 2 code, prompt or model call. |
+| 1.1 | 2026-10-05 | R1: the dev rehearsal is cut from all 47 dev alerts to a fixed subset of 10 (listed in R1), to save about 8 CPU hours; R3's call estimate updated to match. Dev was never a reported result, only a pipeline check, so no measurement changes. Made after the `t5` prompt and `s3` schema were committed (`02b99dc`) while the first quarantine run (`t5-qwen3-4b-0421dae44801`, step 4) was in progress. No Study 2 output had been read by anyone, and the change concerns only dev, which the quarantine run never touches. Stated so the commit timestamp is not read as earlier than it is. |
