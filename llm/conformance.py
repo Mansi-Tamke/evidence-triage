@@ -301,8 +301,8 @@ def summarise(payload: dict, echo=print) -> None:
              f"{determinism['disagreeing_pairs']} disagreeing")
     cost = payload["cost"]
     if cost["served_from_cache"]:
-        echo(f"  cache           {cost['served_from_cache']} of {len(records)} record(s) served "
-             f"from the response cache, no model call (rule D3)")
+        echo(f"  cache           {cost['served_from_cache']} of {counts['records']} record(s) "
+             f"served from the response cache, no model call (rule D3)")
     if cost["seconds"].get("n"):
         echo(f"  cost            {cost['seconds']['total']:.0f}s over "
              f"{cost['seconds']['n']} model call(s), "

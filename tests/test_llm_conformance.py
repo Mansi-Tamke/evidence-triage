@@ -335,3 +335,24 @@ def test_the_real_runs_report_cleanly():
         counts = payload["counts"]
         assert counts["parsed"] + counts["failed"] == counts["records"]
         assert payload["citations"]["ids_not_in_the_bundle"]["count"] == 0
+
+
+def test_the_printed_summary_survives_a_run_with_cache_hits():
+    """A NameError in the cache line reached the full-corpus run because every earlier run had
+    served_from_cache == 0, so the branch never executed. The summary is printed code like any
+    other and needs a test that takes that branch. Driven from a real report rather than a
+    hand-built payload, so it exercises the shape the code actually receives."""
+    reports = sorted(paths.RUNS.glob("*/conformance.json"))
+    with_hits = []
+    for path in reports:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("cost", {}).get("served_from_cache"):
+            with_hits.append(payload)
+    if not with_hits:
+        pytest.skip("no run has served anything from the cache yet")
+    for payload in with_hits:
+        lines: list[str] = []
+        conformance.summarise(payload, echo=lines.append)
+        printed = "\n".join(lines)
+        assert "served from the response cache" in printed
+        assert "model call(s)" in printed

@@ -97,6 +97,30 @@ def real_run_directory() -> Path:
     return directories[-1]
 
 
+SAMPLE = 12
+
+def sample_run(tmp_path: Path, mutate=None, extra=None) -> Path:
+    """A small run directory copied from the real records, optionally tampered with.
+
+    Bounded on purpose. The full-corpus run holds 632 records and one pass over it is ~14,700
+    checks, most of the cost being a re-parse of every cached response through the strict models.
+    Six tests each doing that turned this file into minutes. The properties under test are per
+    record, so a dozen records exercise them exactly as well; the one test that must see the whole
+    run is the end-to-end subprocess test at the bottom.
+    """
+    source = real_run_directory() / "records.jsonl"
+    rows = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
+    rows = rows[:SAMPLE]
+    if mutate is not None:
+        mutate(rows)
+    if extra is not None:
+        rows = [*rows, extra(rows)]
+    (tmp_path / "records.jsonl").write_text(
+        "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in rows),
+        encoding="ascii")
+    return tmp_path
+
+
 @pytest.fixture(scope="module")
 def inputs():
     if not paths.VIEWS.is_file() or not paths.BUNDLES.is_file():
@@ -105,66 +129,50 @@ def inputs():
     return load_inputs()
 
 
-def test_the_recorded_runs_re_derive(inputs):
+def test_the_recorded_runs_re_derive(tmp_path, inputs):
+    """A sample of the real records, untouched, must re-derive cleanly. The whole run is covered by
+    test_validate_passes_on_the_real_runs_and_reports_a_clean_audit."""
     findings = v.Findings()
-    v.validate_run(real_run_directory(), inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path), inputs.views, inputs.bundles, findings)
     assert findings.problems == []
     assert findings.checked > 0
 
 
 def test_a_tampered_cache_key_is_caught(tmp_path, inputs):
     """The check that makes the records evidence rather than assertion."""
-    source = real_run_directory() / "records.jsonl"
-    lines = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
-    lines[0]["cache_key"] = "0" * 64
-    target = tmp_path / "records.jsonl"
-    target.write_text("".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n"
-                             for r in lines), encoding="ascii")
+    def tamper(rows):
+        rows[0]["cache_key"] = "0" * 64
     findings = v.Findings()
-    v.validate_run(tmp_path, inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path, tamper), inputs.views, inputs.bundles, findings)
     assert any("does not re-derive" in p for p in findings.problems)
 
 
 def test_a_tampered_verdict_is_caught(tmp_path, inputs):
     """Editing a recorded verdict by hand must not survive: the cached bytes are re-parsed."""
-    source = real_run_directory() / "records.jsonl"
-    lines = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
-    edited = next((r for r in lines if r.get("verdict")), None)
-    if edited is None:
-        pytest.skip("no parsed verdict in the latest run")
-    edited["verdict"]["confidence"] = 0.123456
-    target = tmp_path / "records.jsonl"
-    target.write_text("".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n"
-                             for r in lines), encoding="ascii")
+    def tamper(rows):
+        edited = next((r for r in rows if r.get("verdict")), None)
+        if edited is None:
+            pytest.skip("no parsed verdict in the sample")
+        edited["verdict"]["confidence"] = 0.123456
     findings = v.Findings()
-    v.validate_run(tmp_path, inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path, tamper), inputs.views, inputs.bundles, findings)
     assert any("different verdict" in p for p in findings.problems)
 
 
 def test_a_tampered_view_hash_is_caught(tmp_path, inputs):
-    source = real_run_directory() / "records.jsonl"
-    lines = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
-    lines[0]["view_sha256"] = "f" * 64
-    (tmp_path / "records.jsonl").write_text(
-        "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in lines),
-        encoding="ascii")
+    def tamper(rows):
+        rows[0]["view_sha256"] = "f" * 64
     findings = v.Findings()
-    v.validate_run(tmp_path, inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path, tamper), inputs.views, inputs.bundles, findings)
     assert any("view_sha256" in p for p in findings.problems)
 
 
 def test_records_from_two_prompt_versions_in_one_directory_are_refused(tmp_path, inputs):
     """A run directory is the unit of comparability, so mixed versions inside one is an error."""
-    source = real_run_directory() / "records.jsonl"
-    lines = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
-    if len(lines) < 2:
-        pytest.skip("need two records")
-    lines[1]["prompt_version"] = "t0-not-a-real-version"
-    (tmp_path / "records.jsonl").write_text(
-        "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n" for r in lines),
-        encoding="ascii")
+    def tamper(rows):
+        rows[1]["prompt_version"] = "t0-not-a-real-version"
     findings = v.Findings()
-    v.validate_run(tmp_path, inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path, tamper), inputs.views, inputs.bundles, findings)
     assert any("more than one prompt version" in p for p in findings.problems)
 
 
@@ -196,25 +204,23 @@ def test_a_cache_key_that_differs_between_evidence_configurations_is_caught(tmp_
     """Section 13.7. The ablation costs 316 calls instead of 632 only because the three
     configurations sharing the evidence view share one cache key. If that ever stops being true the
     ablation is paying twice for the same call and rule D3 has been broken."""
-    source = real_run_directory() / "records.jsonl"
-    rows = [json.loads(line) for line in source.read_text(encoding="ascii").splitlines() if line]
-    template = next((r for r in rows if r["configuration"] == "evidence"), None)
-    if template is None:
-        pytest.skip("no evidence record in the latest run")
-    twin = dict(template)
-    twin["configuration"] = "verified"          # shares the evidence view, so must share the key
-    twin["cache_key"] = "1" * 64                # ... and here it does not
-    (tmp_path / "records.jsonl").write_text(
-        "".join(json.dumps(r, sort_keys=True, separators=(",", ":")) + "\n"
-                for r in [*rows, twin]), encoding="ascii")
+    def add_disagreeing_twin(rows):
+        template = next((r for r in rows if r["configuration"] == "evidence"), None)
+        if template is None:
+            pytest.skip("no evidence record in the sample")
+        twin = dict(template)
+        twin["configuration"] = "verified"      # shares the evidence view, so must share the key
+        twin["cache_key"] = "1" * 64            # ... and here it does not
+        return twin
     findings = v.Findings()
-    v.validate_run(tmp_path, inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path, extra=add_disagreeing_twin),
+                   inputs.views, inputs.bundles, findings)
     assert any("different cache keys" in p for p in findings.problems)
 
 
-def test_the_real_runs_share_one_cache_key_across_the_evidence_configurations(inputs):
+def test_the_real_runs_share_one_cache_key_across_the_evidence_configurations(tmp_path, inputs):
     findings = v.Findings()
-    v.validate_run(real_run_directory(), inputs.views, inputs.bundles, findings)
+    v.validate_run(sample_run(tmp_path), inputs.views, inputs.bundles, findings)
     assert not any("different cache keys" in p for p in findings.problems)
 
 
