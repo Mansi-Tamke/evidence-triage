@@ -1,0 +1,22 @@
+{
+  "model_decision": "benign",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects uncommon executables loading vss_ps.dll, but lsass.exe is a legitimate Windows process that is expected to load this DLL for system operations.",
+      "cites": ["E13", "E15", "E16", "E17", "E22"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule's author describes vss_ps.dll as being used by the Volume Shadow Copy Service for legitimate system operations, and the binary's signature is valid for Microsoft Windows.",
+      "cites": ["E8", "E9", "E11", "E14"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The activity is widespread across the pinned baseline, with lsass.exe and system accounts being common in Windows environments, indicating this is a normal system behavior.",
+      "cites": ["E18", "E21", "E22", "E23"],
+      "supports": "benign"
+    }
+  ],
+  "notes": "The rule's high severity and test status suggest potential false positives, but the evidence shows legitimate system behavior. The prevalence data indicates this is common in Windows environments."
+}

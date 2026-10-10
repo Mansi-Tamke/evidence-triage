@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The alert indicates a high-level security event related to the EseRecoveryWriter service in the Windows registry, which is associated with credential access and potential data exfiltration.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The event involves the esentutl.exe process, which is a Windows utility for managing ESE (Exchange Server) database files, often used in email systems, but can be abused for credential extraction.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The registry key HKLM\\System\\CurrentControlSet\\Services\\VSS\\Diag\\EseRecoveryWriter\\BACKUPCOMPLETE is a known path for EseRecoveryWriter, which is part of the Windows Volume Shadow Copy Service and can be exploited to access sensitive data.",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's rule is tagged with attack.credential-access and attack.t1003.002 (credential access via shadow copy), indicating malicious intent. The esentutl.exe process is commonly associated with credential extraction in targeted attacks."
+}

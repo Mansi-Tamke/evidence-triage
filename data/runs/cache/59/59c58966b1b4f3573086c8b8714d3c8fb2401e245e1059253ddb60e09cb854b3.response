@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The alert indicates potential credential dumping via LSASS using rundll32.exe, which is a common technique for extracting credentials from the LSASS process.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The event shows a process (rundll32.exe) attempting to access the LSASS process with high privileges (0x1fffff), which is typical for credential dumping activities.",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's rule specifically targets credential dumping via LSASS (attack.credential-access), and the event details show rundll32.exe accessing lsass.exe with high privileges, which is a known indicator of malicious activity. The confidence is high because the rule is well-defined and the event matches the pattern of credential dumping."
+}

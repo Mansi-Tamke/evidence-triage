@@ -1,0 +1,27 @@
+{
+  "model_decision": "benign",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The process was created by the SYSTEM account, which is a legitimate administrative account with high privileges",
+      "cites": [],
+      "supports": "benign"
+    },
+    {
+      "statement": "The process is a PowerShell command that was executed with elevated privileges (as indicated by the -noP -sta -w 1 flags)",
+      "cites": [],
+      "supports": "benign"
+    },
+    {
+      "statement": "The process was started by cmd.exe, which is a standard Windows command prompt process",
+      "cites": [],
+      "supports": "benign"
+    },
+    {
+      "statement": "The process is running in the System integrity level, which is expected for system processes",
+      "cites": [],
+      "supports": "benign"
+    }
+  ],
+  "notes": "The alert is for 'Net WebClient Casing Anomalies' but the evidence shows a legitimate system process (PowerShell) being started by cmd.exe with SYSTEM privileges. The command is encrypted but this is common for PowerShell scripts. The process is running in the system context with expected integrity level."
+}

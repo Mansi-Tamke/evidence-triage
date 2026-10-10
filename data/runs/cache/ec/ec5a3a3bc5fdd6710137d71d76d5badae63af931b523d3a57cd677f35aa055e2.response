@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The process lsass.exe loaded the VSS_PS.dll from the Windows System32 directory, which is a known proxy/stub for the Volume Shadow Copy Service.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The event indicates a high-level alert for suspicious activity related to the Volume Shadow Copy Service, which is often associated with data exfiltration or ransomware attacks.",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's title and tags indicate a high-risk event (attack.t1490) related to VSS_PS.dll loading, which is typically a sign of malicious activity such as ransomware. The process is running as SYSTEM, but the context of the alert suggests this is not benign."
+}

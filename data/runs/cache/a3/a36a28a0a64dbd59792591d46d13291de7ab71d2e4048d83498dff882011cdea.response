@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects network connections initiated by regsvr32.exe, which is a known technique for executing malicious payloads via COM objects.",
+      "cites": ["E2", "E8", "E9"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The activity ran as the user 'MORDOR\\pgustavo', a common account in the environment with widespread usage across multiple recordings.",
+      "cites": ["E14", "E19"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The event was logged under the NT AUTHORITY\\SYSTEM account, indicating the system itself recorded the event rather than the user account, which is typical for system-level monitoring.",
+      "cites": ["E15"],
+      "supports": "context"
+    },
+    {
+      "statement": "The host 'WORKSTATION5.mordor.local' has a low event count (2,124 events in 1 of 15 recordings), suggesting it is not a highly active host but still within normal operational ranges.",
+      "cites": ["E16", "E17"],
+      "supports": "context"
+    }
+  ],
+  "notes": "The rule specifically targets regsvr32.exe for network connections as a potential stealth technique (T1218.010), and the prevalence of the user account suggests benign activity. However, the rule's test status and lack of command line details reduce confidence."
+}

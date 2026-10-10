@@ -1,0 +1,112 @@
+{
+  "budget": {
+    "chars_per_token_floor": 2.5,
+    "num_ctx": 8192,
+    "output_reserve": 1024,
+    "prompt_budget_tokens": 7168
+  },
+  "cache_keys": [
+    "055383e4d931ce46b4a87bfa0ad37166a714b581f9560f9ec759de530a54c089",
+    "0c80d85166b8f5d86e370d3428aeb7e33da6d9a3bba9f055b67bf227e6d90725",
+    "1200d6422ff23fc28c3b9ac9fd6ffe820d8cec872fe2c52a6194cfeb64fec65c",
+    "179798673be1fe044cfa7f6da33e489b9a9d8c7b78f19a2e40646cafed869494",
+    "1820f6b1ac722ba408d72fd219a351eda4ea691953b6d767193ce3555057dfad",
+    "221b1c2523fd21cb0b1f988745d5e8c1f85e813913e85eb6bbb29389f5194ea7",
+    "2585dd089c6dacfd08477f97aa15752dc5f109eaec1a703db95ead9a0cad54e8",
+    "2b95256a695d445ef9045c5ae1ffd3988b49aa87a48f9e7aa060fd7291e2c2e3",
+    "2bce4dfa32e5547c185df19affa263781c3751a06dc7ab3610e4c424aae7d934",
+    "3934a3cd6c5fa191172df1a950343330315c95e4878d5f6fbdc07f37bee3973c",
+    "455ea6390a32aff7f474eaa9e7aa80f99000b2b696431b0f0b8ef16691568e64",
+    "49f00390bc5ff4605025ecf45913aefbd5c6226618aad71be8e10108b7246dde",
+    "59c58966b1b4f3573086c8b8714d3c8fb2401e245e1059253ddb60e09cb854b3",
+    "61e048b38d682bb8c2d09df75ab29d8ca7a257e0f48e4d1d3a7640c44bab81fd",
+    "6821115d00581686d8771c0a89dc1c0f1ffef6afca107e07198986bfbe33ee80",
+    "69276c002b821a494f33ea10535db12914d664fd9527077a444cadb84f1cff1d",
+    "6a44ca43cbdefae31120e176d3cf4b9a5decb64749f26c5b989ab0ecfdabe71b",
+    "875401503cf567015e70a592c495109ecd3843190333127f1532e637869d3b19",
+    "8c02ad45648cf24307e832ff9ca2685919413b5542861be72d3a171f6fc7b617",
+    "8de545134deeb02a668f73220195ccd8dc8a4953d465bff2e20ece1ea9d28678",
+    "8e2f75e6bc94881c67e206cf07132aec905bb173d802a232afa05d548ab1e7e5",
+    "94ac42917599a4ea84c6c605a2313e7f35a23be7526f74388824589c719ae1b9",
+    "9bf510836eefe71627924659ff4a9d9cda69d70de41112151887a550b2e5e651",
+    "a36a28a0a64dbd59792591d46d13291de7ab71d2e4048d83498dff882011cdea",
+    "ad45cf18b8fe871ce724076851f7f2b7d061a0f2311603e281410d58f45de171",
+    "b1518a6be0626bde0931703c7d5d1993f6982da63b7a987d2dfd96bcdd49a4ce",
+    "b3d765c6ef0eba0369fe861858a0b658b0cbbb6892ed1af399b27800b140a840",
+    "be8a42b6c656fc470b626ca64d386620d84c8a905dc7c1c8801c43b6234489c7",
+    "bf32c39ae286dcb4b2642809a121fdb9a8a94d9b325fe4b7ea35effd19fc500f",
+    "c0ce7efddb46a351ccb035a1c1d6ecb88b8b32392ede540b171296ef93ff7233",
+    "cdf3340b84f9cdae89d087fb04b6b87882377caf8e54a6e275f6ecdb762d236b",
+    "cfc4aee860d57e4bb9a214f99eda8fd1e6241a095fe008ab35abd0538d2150cc",
+    "e0d7b57176b70e5f3d2cd0eda335446e91f2ea05aebc46225e5eb611b8865d8e",
+    "ec5a3a3bc5fdd6710137d71d76d5badae63af931b523d3a57cd677f35aa055e2",
+    "eddee2c4a9698dd9c4f6a8991435b1022d086208b6c3a044fe3314c57bb6c6d0",
+    "f81bbdc958cceb87e6d891763cd5c6d7238f6f780ce6d59732fe95249eb7511b"
+  ],
+  "counts": {
+    "alerts": 18,
+    "by_configuration": {
+      "bare": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      },
+      "evidence": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      },
+      "full": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      },
+      "verified": {
+        "by_kind": {},
+        "failed": 0,
+        "parsed": 18,
+        "records": 18
+      }
+    },
+    "failed": 0,
+    "parsed": 72,
+    "records": 72
+  },
+  "evidence": {
+    "bundles_sha256": "88d0d8240752afb452f4f2ffe681b6d47c391cfd05356619aa9580c0a08468eb",
+    "views_sha256": "ebf605775afe03618f5da8465e6acdff3a3dd8a4c9699532ac8728b312543330"
+  },
+  "model": {
+    "backend": "cached(ollama:qwen3:4b@359d7dd4bcdab3d86b8)",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+    "id": "qwen3:4b"
+  },
+  "params": {
+    "format_constrained": true,
+    "max_output_tokens": 1024,
+    "num_ctx": 8192,
+    "seed": 20260923,
+    "stop": [],
+    "temperature": 0.0,
+    "think": false,
+    "top_p": 1.0
+  },
+  "params_sha256": "415695125ca1659f7fea5da1caef780ac73ffb3dece63b785ffb0e1e35b53fa7",
+  "prompt": {
+    "instruction_digests": {
+      "bare": "0ab4f24080530d6523fd80f928daf7c8dc464d6b53db1cf1fd817cf98586ec78",
+      "evidence": "7f3b08141a1fde203efb178bf46ba5a10ea699a6b7b5c7cb322cc155d717ddd7"
+    },
+    "version": "t5"
+  },
+  "quarantine_sha256": "d5d4b27d63527c555e55ca39ba86dd4200fc26f11144fd6b421df22ee063a1c1",
+  "run_id": "t5-qwen3-4b-0421dae44801",
+  "run_version": "1",
+  "schema": {
+    "sha256": "9ae36c4792aa3c342601f6ff08fd37cbf20b32a6c02f0663bf40dcf8483e9e18",
+    "version": "s3"
+  }
+}

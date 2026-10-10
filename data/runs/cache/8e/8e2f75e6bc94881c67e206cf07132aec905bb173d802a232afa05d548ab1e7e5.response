@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious child processes of shell and scripting processes, including PowerShell, and this event shows a PowerShell process spawning a schtasks.exe process with a command line that executes a base64-encoded script",
+      "cites": ["E2", "E19", "E20", "E21", "E22", "E23", "E24", "E25", "E26", "E27", "E28"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule has known false positives for administrative scripts and Microsoft SCCM, but the command line shows a PowerShell process running with -NonInteractive and -WindowStyle hidden, which is typical for malicious activity",
+      "cites": ["E4", "E5", "E21", "E22", "E23", "E24", "E25", "E26"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The activity ran as a user account that is widespread in the baseline, but the rule's high severity and ATT&CK tags indicate this is more likely malicious than benign",
+      "cites": ["E29", "E34", "E3"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The rule's known false positives (E4, E5) are less likely to apply here because the command line shows a PowerShell process running with -NonInteractive and -WindowStyle hidden, which is typical for malicious activity. The high severity (E3) and ATT&CK tags (E7, E9, E10, E11) support malicious activity."
+}

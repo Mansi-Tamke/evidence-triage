@@ -1,0 +1,22 @@
+{
+  "model_decision": "benign",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects alternate PowerShell hosts potentially bypassing detections, but this event shows no command line or script text, so it cannot be a malicious PowerShell invocation.",
+      "cites": ["E2", "E17"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The rule has known false positives including Citrix ConfigSync.ps1 and MSP Detection Searcher, which are legitimate administrative tools, indicating this event is likely benign.",
+      "cites": ["E4", "E5"],
+      "supports": "benign"
+    },
+    {
+      "statement": "The account 'pgustavo' is widespread in the baseline (3,464 events across 8 recordings), suggesting this is a normal user activity rather than malicious behavior.",
+      "cites": ["E14"],
+      "supports": "benign"
+    }
+  ],
+  "notes": "The event lacks command line/script text (E17) and the account is widespread (E14), with known false positives (E4, E5) supporting benign interpretation. The rule's description (E2) indicates it's for detecting bypasses, but this event doesn't show invocation details."
+}

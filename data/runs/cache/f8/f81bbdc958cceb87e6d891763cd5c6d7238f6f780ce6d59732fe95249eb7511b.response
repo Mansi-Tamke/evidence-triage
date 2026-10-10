@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.75,
+  "claims": [
+    {
+      "statement": "The user pgustavo executed a PowerShell command that triggered an alert for alternate PowerShell hosts",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The alert was triggered by a medium-level rule for PowerShell module execution, which is associated with attack execution and the T1059.001 technique (command injection)",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert specifically mentions 'Alternate PowerShell Hosts - PowerShell Module' as the rule that fired, which is a known indicator of malicious activity. The rule level is medium and tags include attack.execution and attack.t1059.001, both indicating potential malicious behavior."
+}

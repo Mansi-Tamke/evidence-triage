@@ -1,0 +1,12 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The alert indicates potential credential dumping via LSASS, as the SYSTEM account accessed lsass.exe with high privileges",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's rule title explicitly states 'Potential Credential Dumping Activity Via LSASS', and the SYSTEM account accessing lsass.exe with high privileges (0x1fffff) is a known indicator of credential dumping. The rule is tagged with attack.credential-access and attack.t1003.001 (credential dumping), which further supports malicious intent."
+}

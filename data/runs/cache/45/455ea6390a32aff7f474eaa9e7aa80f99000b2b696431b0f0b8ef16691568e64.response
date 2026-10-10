@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects potential credential dumping activity by identifying process access requests to LSASS with specific call traces and access masks, which is a common technique used by credential dumping tools like Mimikatz.",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The call stack shows the activity involves rundll32.exe accessing lsass.exe with the high access mask 0x1fffff, which is typical for credential dumping tools to extract credentials.",
+      "cites": ["E9", "E12"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule explicitly associates this activity with Mimikatz (ATT&CK S0002), a well-known credential dumping tool.",
+      "cites": ["E6"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is tagged as part of the ATT&CK 'Credential Access' tactic (TA0006) and technique T1003.001, which specifically targets OS credential dumping via LSASS memory.",
+      "cites": ["E7", "E8"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The evidence shows the rule is designed to detect credential dumping, the call stack matches known patterns, and the rule explicitly links this to Mimikatz. The host's activity is not unusually rare (E16) but the rule's test status (E5) and lack of false positives (E4) suggest this is a genuine threat. Confidence is high because the evidence directly points to malicious activity without ambiguity."
+}

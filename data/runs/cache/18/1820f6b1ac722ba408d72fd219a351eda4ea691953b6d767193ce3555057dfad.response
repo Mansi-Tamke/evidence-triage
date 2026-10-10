@@ -1,0 +1,32 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects obfuscated PowerShell scripts that bypass AMSI (Application Layer Security) to execute commands",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The PowerShell script block uses a .NET WebClient object to download data from a remote server",
+      "cites": ["E9"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script block contains a base64-encoded string that is at least 40 characters long, indicating obfuscated data",
+      "cites": ["E10"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script block uses PowerShell's backtick escape to obfuscate code, which is a common technique in malicious scripts",
+      "cites": ["E11"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script block uses Invoke-Expression to execute the downloaded data, which is a typical malicious behavior",
+      "cites": ["E12"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The host is not particularly unusual (2,124 events in 15 recordings), and the user is widespread (4,914 events), but the specific obfuscation patterns and the use of AMSI bypass techniques strongly indicate malicious activity. The rule's high severity and specific detection of obfuscated scripts point to malicious intent."
+}

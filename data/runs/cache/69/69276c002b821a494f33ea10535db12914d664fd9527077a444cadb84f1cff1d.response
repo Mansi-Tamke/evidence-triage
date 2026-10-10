@@ -1,0 +1,32 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The command line contains PowerShell's -EncodedCommand parameter, which takes a base64 string in place of readable script text, indicating obfuscated command execution.",
+      "cites": ["E23"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line contains PowerShell's -NoProfile parameter, which skips the user's startup profile, a common technique to avoid leaving traces.",
+      "cites": ["E24"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line contains PowerShell's -WindowStyle parameter set to run with no visible window, hiding the process from the user.",
+      "cites": ["E25"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The parent process's command line also contains obfuscated command execution and no visible window parameters, suggesting a coordinated malicious activity.",
+      "cites": ["E26", "E27", "E28"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule detects suspicious SYSTEM user process creation and is known to have false positives for administrative activity, monitoring activity, and scripts, but the specific command line parameters point to malicious intent.",
+      "cites": ["E2", "E4", "E5", "E6"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The rule's known false positives (administrative, monitoring, scripts) are less likely here because the command line parameters (obfuscated, no profile, hidden window) are typical of malicious PowerShell scripts. The prevalence data shows the host is active but not unusually high for SYSTEM accounts. The rule's high severity and ATT&CK tags (T1003, T1027, T1134) align with malicious activity."
+}

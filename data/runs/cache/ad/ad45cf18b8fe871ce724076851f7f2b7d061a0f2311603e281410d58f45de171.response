@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The PowerShell script disables script block logging and invocation logging to hide command execution from monitoring",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script disables AMSI (Application Layer Security Interface) to bypass security detection",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script uses a base64-encoded string to fetch a login page from a remote server",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script performs a custom XOR-based data transformation to obfuscate the downloaded data",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert is triggered by a high-level rule for suspicious PowerShell invocations. The script disables logging and AMSI, which are common techniques to evade detection. The base64 string and XOR transformation indicate data exfiltration or command execution. These actions are typical of malicious activity."
+}

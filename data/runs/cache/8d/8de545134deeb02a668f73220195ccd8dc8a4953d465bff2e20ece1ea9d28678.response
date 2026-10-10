@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects the presence of 'Wscript', 'Shell', and 'Run' in the command line, which could indicate suspicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process was started by a command prompt (cmd.exe) which is a common tool for legitimate administrative tasks but can be abused for malicious purposes",
+      "cites": ["E15", "E16"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The binary 'mshta.exe' is a legitimate Windows component used for running HTML applications, but its use in this context with a PowerShell command suggests potential malicious intent",
+      "cites": ["E13", "E14", "E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The activity was performed by a user account that is not a system account but has a history of legitimate activity on the host",
+      "cites": ["E19", "E20"],
+      "supports": "context"
+    }
+  ],
+  "notes": "The rule's known false positive mentions inline scripting by third-party apps or admins, but the specific command structure and context here (using mshta to run PowerShell) align more with malicious activity than benign use. The user account has a history of activity but the command's structure is suspicious."
+}

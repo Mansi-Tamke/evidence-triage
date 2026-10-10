@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The PowerShell command line contains a base64-encoded string that is likely a malicious payload",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command is executed with elevated privileges (IntegrityLevel: High) and by a user account with SYSTEM domain",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The command line shows a base64-encoded string that is a PowerShell command, which is suspicious for malicious activity. The use of SYSTEM domain with elevated privileges indicates potential privilege escalation or malicious execution."
+}

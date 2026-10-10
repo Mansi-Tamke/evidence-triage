@@ -1,0 +1,32 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The command line contains a base64-encoded PowerShell command that executes a Windows Update check via the registry",
+      "cites": ["E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line uses -NonInteractive, -NoProfile, and -WindowStyle Hidden to run without user interaction",
+      "cites": ["E18", "E19", "E20"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The parent process was invoked to run a PowerShell command that checks Windows Update and encodes it for execution",
+      "cites": ["E15"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The activity ran as a user account (THESHIRE\\pgustavo) that is widespread in the baseline",
+      "cites": ["E25", "E30"],
+      "supports": "context"
+    },
+    {
+      "statement": "The PowerShell executable is widespread in the baseline, but this is a legitimate Windows process",
+      "cites": ["E24", "E31"],
+      "supports": "context"
+    }
+  ],
+  "notes": "The rule specifically detects base64-encoded PowerShell commands, which are often used for malicious payloads. The command line shows a Windows Update check being encoded, which is a common technique for malware to hide its activity. The widespread nature of the user and PowerShell in the baseline does not negate the malicious intent of the encoded command."
+}

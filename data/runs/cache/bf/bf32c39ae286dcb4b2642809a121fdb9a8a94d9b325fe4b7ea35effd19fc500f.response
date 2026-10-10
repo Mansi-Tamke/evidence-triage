@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.95,
+  "claims": [
+    {
+      "statement": "The PowerShell script attempts to disable script block logging and script block invocation logging by modifying the Group Policy settings",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script sets the AmsiUtils.AmsiInitFailed field to true, bypassing Windows Defender's Application Guard",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script uses a base64-encoded string to construct a URL for a login process, indicating an attempt to communicate with a remote server",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The script downloads data from a remote server and executes it in the context of the current user",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert is triggered by a high-level rule for AMSI bypass, which is a known technique for evading security software. The script disables logging, bypasses AMSI, and downloads and executes remote data, all indicators of malicious activity."
+}

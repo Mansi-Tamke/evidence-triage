@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The PowerShell command was encoded in Base64 and executed with elevated privileges",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command was run by a user account with SYSTEM privileges",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command was executed in a hidden window and with elevated integrity level",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The command was encoded in Base64 (as per the rule title) and executed by a user with SYSTEM privileges, which is unusual for legitimate PowerShell usage. The command was run in a hidden window and with high integrity level, which are common indicators of malicious activity."
+}

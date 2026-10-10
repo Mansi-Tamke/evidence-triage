@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The alert indicates a PowerShell process was created by the SYSTEM user via a command prompt command, which is suspicious because SYSTEM users typically do not initiate PowerShell processes unless for legitimate administrative tasks.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The PowerShell command was encrypted (using -enc), which is a common technique used by attackers to obfuscate malicious commands.",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command was executed with elevated privileges (as SYSTEM), which is unusual for a typical PowerShell process creation event.",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's rule is tagged as high severity with attack.credential-access, attack.privilege-escalation, attack.stealth, attack.t1134, attack.t1003, attack.t1027, indicating potential malicious activity. The encrypted PowerShell command suggests obfuscation, a common tactic in malicious payloads."
+}

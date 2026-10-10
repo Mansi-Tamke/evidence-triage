@@ -1,0 +1,27 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The command line contains a PowerShell -EncodedCommand parameter with a base64 string that is 1929 characters long, indicating obfuscated malicious code execution",
+      "cites": ["E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule specifically detects PowerShell command lines with suspicious casing in the Net.Webclient string, which is a known obfuscation technique for malicious payloads",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process ran as the SYSTEM account, which is common for malicious activities but also legitimate system processes",
+      "cites": ["E25"],
+      "supports": "context"
+    },
+    {
+      "statement": "The parent process was cmd.exe, which is a legitimate Windows command prompt, but it was used to start PowerShell with obfuscated commands",
+      "cites": ["E14", "E15"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The rule is designed to detect obfuscated PowerShell commands with suspicious casing in Net.Webclient, and the command line shows a long encoded command. The SYSTEM account usage is common for both benign and malicious activities, so it's context. The parent process being cmd.exe is legitimate but used here to run obfuscated PowerShell, which is suspicious."
+}

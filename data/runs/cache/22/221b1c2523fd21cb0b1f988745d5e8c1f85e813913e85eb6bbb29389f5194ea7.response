@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The event shows a PowerShell command being executed via a WScript.Shell object to run a command that retrieves the sysmon service",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command is executed by a user with high integrity level (WORKSTATION5\\wardog) using a command prompt process",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The command is a known technique for privilege escalation or service manipulation, and the use of WScript.Shell to run PowerShell commands is a common indicator of malicious activity."
+}

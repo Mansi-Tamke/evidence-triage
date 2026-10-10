@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The command line of schtasks.exe contains a PowerShell command that executes a base64-decoded string from the Windows registry key HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\debug",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line uses PowerShell with -NonI and -W hidden to run in the background without user interaction",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process is spawned by a PowerShell process with elevated privileges (IntegrityLevel: Medium)",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The command line shows a base64-encoded string being decoded from the registry, which is suspicious for malicious activity. The use of hidden PowerShell windows and the context of the task scheduler suggests an attempt to run code without user interaction."
+}

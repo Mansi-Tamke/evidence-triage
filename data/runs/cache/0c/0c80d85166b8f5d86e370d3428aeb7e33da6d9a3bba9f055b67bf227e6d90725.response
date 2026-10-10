@@ -1,0 +1,32 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects suspicious PowerShell command line parameters used in Empire, which are common in malicious activity",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The command line contains a base64-encoded PowerShell command (1919 characters) with the -EncodedCommand parameter, indicating a hidden script execution",
+      "cites": ["E17"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process ran with -NonInteractive, -NoProfile, and -WindowStyle Hidden parameters, which suppress user interaction and are typical for stealthy malicious processes",
+      "cites": ["E18", "E19", "E20"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The parent process was invoked with the same stealth parameters, suggesting a multi-stage malicious process",
+      "cites": ["E21", "E22", "E23"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The activity was observed on a host with a high volume of events (47,426 events in 8 of 15 recordings), but the specific user account 'pgustavo' is widespread (4,559 events across 8 recordings), which does not indicate unusual behavior",
+      "cites": ["E27", "E30"],
+      "supports": "context"
+    }
+  ],
+  "notes": "The evidence shows the rule is designed to detect malicious Empire activity, and the command line parameters are classic indicators of hidden PowerShell execution. The widespread nature of the user and host does not contradict the malicious intent, as the rule's false positive documentation (E4) notes other tools can trigger it, but the specific command line structure is highly suspicious."
+}

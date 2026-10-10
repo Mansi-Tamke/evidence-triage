@@ -1,0 +1,17 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The event indicates a SetValue operation on the VSS Diag publisher key, which is a known technique for credential access",
+      "cites": [],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process esentutl.exe is a legitimate Windows utility but has been observed in credential theft scenarios",
+      "cites": [],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The alert's rule specifically tags this as an attack.credential-access and attack.t1003.002 (credential access via shadow copy), indicating malicious intent. The rule's high severity and specific tags provide strong context for malicious activity."
+}

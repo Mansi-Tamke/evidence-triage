@@ -1,0 +1,22 @@
+{
+  "model_decision": "malicious",
+  "confidence": 0.85,
+  "claims": [
+    {
+      "statement": "The rule detects the volume shadow copy service initialization and processing via esentutl, which is a known method for credential dumping",
+      "cites": ["E2"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The rule is tagged as part of the ATT&CK 'Credential Access' tactic (TA0006) and specifically targets OS Credential Dumping: Security Account Manager (T1003.002)",
+      "cites": ["E6", "E7"],
+      "supports": "malicious"
+    },
+    {
+      "statement": "The process involved is a legitimate Windows system executable (esentutl.exe) but the context of its use matches a known malicious pattern for credential access",
+      "cites": ["E8", "E9"],
+      "supports": "malicious"
+    }
+  ],
+  "notes": "The rule's high severity and specific ATT&CK tagging indicate malicious intent. The prevalence data shows this activity is common but the rule's focus on credential access makes it suspicious. No false positives are noted, but the rule's design targets malicious activity."
+}
