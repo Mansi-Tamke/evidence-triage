@@ -166,12 +166,27 @@ def validate_file(path: Path) -> list[Findings]:
         if len(set(checked)) > 1:
             f["7 configurations agree"].fail(f"{alert_id}: claim checks differ between verified and full")
 
-    # 1, 2-3, 5, 10 - rebuild from the run records
-    runs = frozen_runs()
-    if len(runs) != 1:
-        f["1 traces to run record"].fail(f"expected one frozen run, found {len(runs)}")
-        return list(f.values())
-    run_dir = paths.RUNS / runs[0][0]
+    # 1, 2-3, 5, 10 - rebuild from the run records. A production file is filed under its own
+    # run id (data/decisions/<run_id>/), so when that run exists it names the run to rebuild
+    # from, and the run must be one of the studies' frozen prompts. Otherwise - the development
+    # file, or a file whose run is not in data/runs - it is rebuilt from Study 1's frozen run, as
+    # before Study 2 existed.
+    named = paths.RUNS / path.parent.name
+    if path.parent.parent == paths.DECISIONS and (named / "manifest.json").is_file():
+        run_dir = named
+        manifest_path = run_dir / "manifest.json"
+        version = (json.loads(manifest_path.read_text(encoding="utf-8")).get("prompt")
+                   or {}).get("version")
+        if version not in paths.PRODUCTION_PROMPT_VERSIONS:
+            f["1 traces to run record"].fail(f"run {path.parent.name} is under prompt {version}, "
+                                             f"not a study prompt {paths.PRODUCTION_PROMPT_VERSIONS}")
+            return list(f.values())
+    else:
+        runs = frozen_runs()
+        if len(runs) != 1:
+            f["1 traces to run record"].fail(f"expected one frozen run, found {len(runs)}")
+            return list(f.values())
+        run_dir = paths.RUNS / runs[0][0]
     source = {}
     for d in decisions:
         own = d["derived_from_configuration"] or d["configuration"]

@@ -71,8 +71,9 @@ def check_reference_store() -> Result:
     return Result(name, bool(spaces), f"{len(spaces)} namespace(s): {', '.join(spaces)}")
 
 
-def frozen_runs() -> list[tuple[str, int]]:
-    """Run directories whose manifest names the frozen prompt, with their record counts."""
+def frozen_runs(version: str = paths.FROZEN_PROMPT_VERSION) -> list[tuple[str, int]]:
+    """Run directories whose manifest names `version` (Study 1's frozen t4 unless told otherwise),
+    with their record counts."""
     found: list[tuple[str, int]] = []
     if not paths.RUNS.is_dir():
         return found
@@ -85,7 +86,7 @@ def frozen_runs() -> list[tuple[str, int]]:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
             continue
-        if (manifest.get("prompt") or {}).get("version") != paths.FROZEN_PROMPT_VERSION:
+        if (manifest.get("prompt") or {}).get("version") != version:
             continue
         with records_path.open("rb") as handle:
             count = sum(1 for line in handle if line.strip())

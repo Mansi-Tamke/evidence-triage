@@ -49,6 +49,13 @@ QUARANTINE = llm_paths.QUARANTINE
 # Records under any other prompt version are pilots (t1-t3) and are never processed.
 FROZEN_PROMPT_VERSION = "t4"
 
+# Study 2 (docs/study2-spec.md) runs prompt t5 through this SAME verifier, frozen at spec 1.7:
+# section 3 of that spec freezes V1-V4 and P2-P5, so nothing in Module 4 changes except which
+# run it is pointed at. Study 1 stays the default everywhere, so every Study 1 command behaves
+# exactly as before.
+STUDY_PROMPT_VERSIONS: dict[str, str] = {"1": FROZEN_PROMPT_VERSION, "2": "t5"}
+PRODUCTION_PROMPT_VERSIONS: tuple[str, ...] = tuple(STUDY_PROMPT_VERSIONS.values())
+
 REQUIRED_INPUTS: tuple[tuple[str, Path], ...] = (
     ("evidence bundles", BUNDLES),
     ("evidence manifest", EVIDENCE_MANIFEST),

@@ -89,6 +89,25 @@ def load_records(run_dir: Path) -> dict[tuple[str, str], RunRecord]:
     return records
 
 
+def complete_alerts(records: dict[tuple[str, str], RunRecord]) -> list[str]:
+    """Study 2: the alerts its batch has reached, each required to have BOTH arms.
+
+    Study 1 ran every bundle, so F2 could demand all 158. Study 2 runs a declared selection
+    (the quarantine, the 10-alert dev rehearsal, the test split - study 2 spec R1-R2), and
+    Module 4 may not open the split or the quarantine to learn which (G2, G3). So F2 is applied
+    per alert instead: an alert with one arm and not the other means the batch is still running,
+    and nothing is written. Whether the test split is complete is Module 5's question, because
+    Module 5 is allowed to know what the test split is.
+    """
+    alerts = {alert_id for alert_id, _ in records}
+    half = sorted(a for a in alerts
+                  if (a, "bare") not in records or (a, "evidence") not in records)
+    if half:
+        raise ProductionError(f"F2: {len(half)} alert(s) have one arm but not the other, first "
+                              f"{half[0]}; the batch is still running")
+    return sorted(alerts)
+
+
 @dataclass(frozen=True)
 class Produced:
     decisions_path: Path
@@ -158,7 +177,7 @@ def predictions(decisions: list[dict], variant: str = "strict") -> dict[str, lis
     return out
 
 
-def run(run_dir: Path | None = None) -> Produced:
+def run(run_dir: Path | None = None, study: str = "1") -> Produced:
     from verifier.check import frozen_runs
     from verifier.validate import VerifierAudit
 
@@ -166,13 +185,18 @@ def run(run_dir: Path | None = None) -> Produced:
     audit.arm()                                         # G4: before anything is read
     try:
         check_frozen()
+        if study not in paths.STUDY_PROMPT_VERSIONS:
+            raise ProductionError(f"unknown study {study!r}; "
+                                  f"known: {', '.join(paths.STUDY_PROMPT_VERSIONS)}")
+        version = paths.STUDY_PROMPT_VERSIONS[study]
         if run_dir is None:
-            runs = frozen_runs()
+            runs = frozen_runs(version)
             if len(runs) != 1:
-                raise ProductionError(f"expected one run under prompt "
-                                      f"{paths.FROZEN_PROMPT_VERSION}, found {len(runs)}")
+                raise ProductionError(f"expected one run under prompt {version}, "
+                                      f"found {len(runs)}")
             run_dir = paths.RUNS / runs[0][0]
-        decisions = build(run_dir)
+        ids = None if study == "1" else complete_alerts(load_records(run_dir))
+        decisions = build(run_dir, ids)
         exported = {**predictions(decisions), **predictions(decisions, "lenient")}
     finally:
         audit.armed = False
@@ -193,14 +217,15 @@ def run(run_dir: Path | None = None) -> Produced:
     return Produced(target, decisions, written)
 
 
-def main(echo=print) -> int:
+def main(echo=print, study: str = "1") -> int:
     from collections import Counter
     try:
-        produced = run()
+        produced = run(study=study)
     except ProductionError as exc:
         echo(f"ERROR: {exc}")
         return 1
-    echo(f"production pass under frozen spec {FROZEN_SPEC_VERSION}, audit clean")
+    echo(f"production pass, study {study} (prompt {paths.STUDY_PROMPT_VERSIONS[study]}), under "
+         f"frozen spec {FROZEN_SPEC_VERSION}, audit clean")
     echo(f"  wrote {paths.relative(produced.decisions_path)}  {len(produced.decisions)} records")
     for config in CONFIGURATIONS:
         rows = [d for d in produced.decisions if d["configuration"] == config]

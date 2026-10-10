@@ -25,7 +25,7 @@ import json
 from pathlib import Path
 from typing import Callable
 
-from scoring import SPEC_VERSION, behaviour, preconditions, report, tables
+from scoring import SPEC_VERSION, behaviour, preconditions, report, study2, tables
 from scoring.inputs import Inputs, ScoringError, load
 from scoring.paths import SCORED_SPLITS, Paths
 
@@ -44,8 +44,8 @@ def write_json(obj, path: Path) -> None:
 
 
 def build_tables(inputs: Inputs, paths: Paths) -> dict:
-    """Every table of Section 6, and no others."""
-    return {
+    """Every table of Section 6 and, for a Study 2 run only, Table S2-1 (study 2 spec 7)."""
+    built = {
         "table1_corpus": tables.table1_corpus(inputs, paths),
         "table2_completeness": tables.table2_completeness(inputs),
         "table3_headline": tables.table3_headline(inputs),
@@ -57,6 +57,9 @@ def build_tables(inputs: Inputs, paths: Paths) -> dict:
         "table9_confidence": tables.table9_confidence(inputs),
         "table10_verifier": behaviour.table10_verifier(inputs),
     }
+    if inputs.run_dir is not None and study2.is_study_2(paths, inputs.run_dir):
+        built["table_s2_1"] = study2.table_s2_1(inputs)
+    return built
 
 
 def input_hashes(paths: Paths, run_dir: Path) -> dict:
@@ -120,6 +123,14 @@ def score_split(split: str, paths: Paths, run_id: str | None = None, d5_rescore:
 
     try:
         inputs = load(paths, split, run_dir)
+        if study2.is_study_2(paths, run_dir) and split == "test":
+            missing = study2.test_split_incomplete(inputs)
+            if missing:
+                echo(f"[NOT READY] Study 2 R2: {len(missing)} of {len(inputs.ids)} test alert(s) "
+                     f"have no bare or no evidence decision, first {missing[0]}. Test is scored "
+                     "once, so it is not scored before the batch reaches every test alert.")
+                echo("RESULT: nothing was written")
+                return EXIT_NOT_READY
         results = build_tables(inputs, paths)
     except ScoringError as exc:
         echo(f"[FAIL] {exc}")
@@ -155,6 +166,16 @@ def score_split(split: str, paths: Paths, run_id: str | None = None, d5_rescore:
         echo(f"  {name:9s} coverage {r['coverage']['numerator']}/{r['coverage']['denominator']}   "
              f"precision {r['precision']['numerator']}/{r['precision']['denominator']}   "
              f"errors incl. missing {row['errors_including_missing']}")
+    if "table_s2_1" in results:
+        for key, c in results["table_s2_1"]["comparisons"].items():
+            d = c["precision_difference"]
+            shown = ("undefined" if d is None else
+                     f"{d['point']:+g} [{d['ci95_low']:+g}, {d['ci95_high']:+g}]")
+            tag = f"   {c['hypothesis']}: {c['verdict']}" if c["hypothesis"] else ""
+            echo(f"  S2-1 {key:22s} precision difference {shown}{tag}")
+        if split == "dev":
+            echo("  NOTE  Study 2 dev is the 10-alert rehearsal (study 2 spec R1): the other "
+                 "dev alerts have no prediction by design, and no dev figure is reported.")
     echo(f"RESULT: written -> {paths.relative(out)}/ "
          "(results.json, manifest.json, report.md, figure1.svg, figure2.svg)")
     return EXIT_OK

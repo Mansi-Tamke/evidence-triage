@@ -203,6 +203,9 @@ def render_markdown(results: dict, manifest: dict) -> str:
         out += [f"{label}: `{json.dumps(t10[key], sort_keys=True)}`."]
     out += [f"Policy reasons: `{json.dumps(t10['policy_reason'], sort_keys=True)}`.", ""]
 
+    if "table_s2_1" in results:
+        out += render_s2_1(results["table_s2_1"])
+
     out += ["## Figures", "", "![Figure 1 - Coverage against precision](figure1.svg)", "",
             "*Figure 1 - Coverage against precision (malicious), with 95% bootstrap intervals "
             "on both axes. A point whose precision is undefined sits below the axis, hollow. Points "
@@ -210,6 +213,30 @@ def render_markdown(results: dict, manifest: dict) -> str:
             "![Figure 2 - Why claims were rejected](figure2.svg)", "",
             f"*Figure 2 - Rejected claims by primary reason. {NOTES['C1']}*", ""]
     return "\n".join(out)
+
+
+def render_s2_1(t: dict) -> list[str]:
+    """Study 2 spec section 7: the effect of verification, with paired intervals."""
+    out = ["## Table S2-1 - The effect of verification (Study 2)", "",
+           f"*Declared in {t['declared_in']} before any Study 2 output existed. Differences use a "
+           "95% paired bootstrap (2,000 resamples, seed 20260920). A hypothesis is supported only "
+           "when the interval lies wholly above zero.*", ""]
+    rows = []
+    for key, c in t["comparisons"].items():
+        d = c["precision_difference"]
+        diff = "not estimable" if d is None else (
+            f"{d['point']:+g} [{d['ci95_low']:+g}, {d['ci95_high']:+g}]")
+        after, before = t["arms"][c["after"]], t["arms"][c["before"]]
+        rows.append([f"{c['after']} vs {c['before']}",
+                     rate(before["rates"]["precision"]), rate(after["rates"]["precision"]), diff,
+                     rate(before["rates"]["coverage"]), rate(after["rates"]["coverage"]),
+                     c["withdrawn_correct"], c["withdrawn_wrong"],
+                     f"{c['hypothesis']}: {c['verdict']}" if c["hypothesis"] else "-"])
+    out += table(["comparison", "precision before", "precision after", "difference [95% paired]",
+                  "coverage before", "coverage after", "withdrawn: correct", "withdrawn: wrong",
+                  "hypothesis"], rows)
+    out += [f"*{NOTES['C1']}*", ""]
+    return out
 
 
 # ---- figures ----------------------------------------------------------------------------------
