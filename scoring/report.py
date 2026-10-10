@@ -221,8 +221,11 @@ def render_s2_1(t: dict) -> list[str]:
            f"*Declared in {t['declared_in']} before any Study 2 output existed. Differences use a "
            "95% paired bootstrap (2,000 resamples, seed 20260920). A hypothesis is supported only "
            "when the interval lies wholly above zero.*", ""]
+    from scoring.study2 import COMPARISONS
     rows = []
-    for key, c in t["comparisons"].items():
+    # In declared order (H1 first), not the alphabetical order results.json stores keys in.
+    for key in [k for k, *_ in COMPARISONS if k in t["comparisons"]]:
+        c = t["comparisons"][key]
         d = c["precision_difference"]
         diff = "not estimable" if d is None else (
             f"{d['point']:+g} [{d['ci95_low']:+g}, {d['ci95_high']:+g}]")

@@ -2,7 +2,7 @@
 
 **Project:** Evidence-Grounded LLM Framework for High-Precision Alert Triage in SOCs
 **Study:** 2 (follow-up to the Module 5 result of 2026-09-30)
-**Version:** 1.1 (see section 10)
+**Version:** 1.2 (see section 10)
 **Written:** 2026-10-05, before any Study 2 code, prompt or model call existed
 **Authors:** Mansi Tamke, Pratiksha Paithankar
 
@@ -106,26 +106,36 @@ D3, Study 2 stops and that is reported as its result.
 
 ## 6. Runs
 
-**R1 — Dev rehearsal, once, on a fixed subset of 10 dev alerts.** Both views, prompt `t5`. Its only
-purpose is to prove the pipeline end to end (run, verifier, scoring) before test is touched. The
-subset is the 10 dev alerts whose ids sort first, fixed here before any Study 2 output exists and
-chosen without reference to labels:
+**R1 — No dev result; the pipeline is rehearsed without one** (revision 1.2). The 10-alert dev
+rehearsal of revision 1.1 is dropped, to save about 2 CPU hours. It had been started and was
+stopped partway when this decision reached the person running it; the few dev records it wrote
+stay in the run file, as every record does, and are **never scored or reported**. The Study 2
+datasheet lists them. In place of the rehearsal, on 2026-10-10, in an isolated copy whose outputs
+were not kept in the repository:
 
-`A-17df13f6b51a, A-180dfbe790de, A-2a7de1eb138d, A-306e903848cd, A-31fadaedd032,`
-`A-360093edcf7c, A-3629663beef8, A-3e7c7d475fac, A-402ffc4b382d, A-45a0289b9120`
+1. Module 4's production pass (`--study 2`) ran over the 72 quarantine records: audit clean, and
+   `verifier validate` passed all ten checks on the 72 decisions it wrote. The quarantine is
+   development data, so looking at it is allowed (D2).
+2. Module 5 was exercised end to end on the test split with **synthetic** decisions: Study 1's test
+   decision records with their leans replaced by a fixed pattern on the alert id, independent of
+   any label. That produced every table including S2-1 and its report, and passed
+   `scoring validate` (all eight checks). Its numbers measure nothing and were discarded.
+3. With only quarantine decisions present, scoring test refused under R2 (93 of 93 test alerts
+   missing) and wrote nothing, as intended.
 
-Dev figures from this rehearsal are **not reported as results** anywhere: on 10 alerts they would
-mean little, and the other 37 dev alerts have no Study 2 prediction by design. Nothing in the
-prompt, the verifier or the policy may change after the rehearsal is scored. A defect that stops
-scoring may be fixed only if the fix touches no rule, and it is recorded in section 10.
+The cost, stated plainly: no labelled Study 2 decision passes through Module 5 before test. A
+defect that crashes scoring on test writes nothing, so it can be fixed and test scored without
+breaking R2; a defect that gives wrong numbers without crashing is guarded only by the tests and
+by `scoring validate`. Scoring dev for Study 2 is not attempted: with most dev alerts absent by
+design, Table 2's completeness check refuses it, which the rehearsal also confirmed.
 
 **R2 — Test, once.** All 93 test alerts, both views. Scored once by `python -m scoring`. No
 directory such as `test-d5-*` may ever exist for Study 2.
 
 **R3 — Calls.** `verified` and `full` reuse the `evidence` response from the cache (rule D3 of the
-triage spec), so each alert needs two model calls. Expected: about 36 quarantine calls per draft,
-20 dev-rehearsal calls and 186 test calls. At Study 1's measured rate (about 6 minutes per call)
-this is roughly 24 CPU hours in total. The harness is resumable, so runs may be split across sessions.
+triage spec), so each alert needs two model calls. Expected: 36 quarantine calls (one draft was
+enough) and 186 test calls, roughly 22 CPU hours at Study 1's measured rate of about 6 minutes per
+call, plus whatever the stopped dev rehearsal had used. The harness is resumable, so runs may be split across sessions.
 
 **R4 — Failures** are counted exactly as in Study 1: a record with no parsed verdict is an error,
 never a decision, and is not retried (triage spec D9).
@@ -178,3 +188,4 @@ finding, that this model under `t4` declined everything, stands as reported.
 |---|---|---|
 | 1.0 | 2026-10-05 | First version, written before any Study 2 code, prompt or model call. |
 | 1.1 | 2026-10-05 | R1: the dev rehearsal is cut from all 47 dev alerts to a fixed subset of 10 (listed in R1), to save about 8 CPU hours; R3's call estimate updated to match. Dev was never a reported result, only a pipeline check, so no measurement changes. Made after the `t5` prompt and `s3` schema were committed (`02b99dc`) while the first quarantine run (`t5-qwen3-4b-0421dae44801`, step 4) was in progress. No Study 2 output had been read by anyone, and the change concerns only dev, which the quarantine run never touches. Stated so the commit timestamp is not read as earlier than it is. |
+| 1.2 | 2026-10-10 | R1: the 10-alert dev rehearsal is dropped and replaced by the model-free rehearsal R1 now describes; R3 updated. Made after the quarantine pass had been seen and `t5` frozen, and after Modules 4-5 were wired to Study 2. The dev run had already been started and was stopped partway; its records are kept and never scored. No test alert had been sent to the model under `t5`. The rehearsal found one cosmetic defect (Table S2-1 rows printed in alphabetical rather than declared order), fixed in `scoring/report.py`; no rule changed. |

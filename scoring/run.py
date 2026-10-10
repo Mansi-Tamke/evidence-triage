@@ -167,15 +167,15 @@ def score_split(split: str, paths: Paths, run_id: str | None = None, d5_rescore:
              f"precision {r['precision']['numerator']}/{r['precision']['denominator']}   "
              f"errors incl. missing {row['errors_including_missing']}")
     if "table_s2_1" in results:
-        for key, c in results["table_s2_1"]["comparisons"].items():
+        for key, c in results["table_s2_1"]["comparisons"].items():  # declared order (dict)
             d = c["precision_difference"]
             shown = ("undefined" if d is None else
                      f"{d['point']:+g} [{d['ci95_low']:+g}, {d['ci95_high']:+g}]")
             tag = f"   {c['hypothesis']}: {c['verdict']}" if c["hypothesis"] else ""
             echo(f"  S2-1 {key:22s} precision difference {shown}{tag}")
         if split == "dev":
-            echo("  NOTE  Study 2 dev is the 10-alert rehearsal (study 2 spec R1): the other "
-                 "dev alerts have no prediction by design, and no dev figure is reported.")
+            echo("  NOTE  Study 2 has no dev result (study 2 spec R1, revision 1.2); "
+                 "no dev figure is reported.")
     echo(f"RESULT: written -> {paths.relative(out)}/ "
          "(results.json, manifest.json, report.md, figure1.svg, figure2.svg)")
     return EXIT_OK
